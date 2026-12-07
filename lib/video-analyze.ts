@@ -17,6 +17,11 @@ import {
   getAnthropicApiKey,
   getClaudeModel,
 } from "@/lib/claude";
+import {
+  inferCaptionLayout,
+  sanitizeCaptionLayout,
+  type CaptionLayoutHint,
+} from "@/lib/edit-caption-layout";
 import { repairWordTimings } from "@/lib/edit-overlay";
 
 const execFileAsync = promisify(execFile);
@@ -29,6 +34,8 @@ export type VideoVisionBrief = {
   formatGuess: string | null;
   whyItWorks: string | null;
   frameNotes: string[];
+  /** Face-aware burn-in placement from the sampled frames. */
+  captionLayout: CaptionLayoutHint | null;
 };
 
 export type TranscriptWord = {
@@ -48,6 +55,8 @@ export type AnalyzedVideo = {
   whyItWorks: string | null;
   frameNotes: string[];
   fileName: string;
+  /** Where burn-ins should sit so they stay clear of the speaker. */
+  captionLayout?: CaptionLayoutHint | null;
 };
 
 export function getOpenAiKey(): string | null {
@@ -307,6 +316,7 @@ export async function visionBriefFromFrames(args: {
       formatGuess: null,
       whyItWorks: null,
       frameNotes: [],
+      captionLayout: null,
     };
   }
 
@@ -355,6 +365,14 @@ export async function visionBriefFromFrames(args: {
       'visualBrief (string) — 2-4 sentences on framing, setting, overlays, energy',
       'whyItWorks (string) — 1-3 sentences on retention / edit opportunities',
       "frameNotes (string[]) — one short note per sampled frame in order",
+      "captionLayout (object) — where on-screen text should sit so it NEVER covers the face:",
+      "  faceTop, faceBottom, faceY — 0-1 vertical fractions of the frame (average across frames)",
+      "  captionY — best centre Y for burn-in captions (readable, clear of face/mouth)",
+      "  hookY — best centre Y for the opening hook (usually top band 0.10-0.18)",
+      "  captionSlot — one of: above-head | mid | chest | lower | bottom",
+      "Rules for captionLayout: talking-head close-up → lower or chest (captionY ≈ 0.68-0.76);",
+      "face low in frame → above-head; full-body / standing → mid/chest; no person → mid.",
+      "Prefer the largest empty band that stays between y 0.22 and 0.82.",
     ].join("\n"),
   });
 
@@ -375,6 +393,12 @@ export async function visionBriefFromFrames(args: {
     ? parsed!.frameNotes.filter((x): x is string => typeof x === "string")
     : [];
 
+  const captionLayout =
+    sanitizeCaptionLayout(parsed?.captionLayout) ??
+    inferCaptionLayout(
+      typeof parsed?.formatGuess === "string" ? parsed.formatGuess : null,
+    );
+
   return {
     visualBrief:
       typeof parsed?.visualBrief === "string" ? parsed.visualBrief : text || null,
@@ -384,6 +408,7 @@ export async function visionBriefFromFrames(args: {
     whyItWorks:
       typeof parsed?.whyItWorks === "string" ? parsed.whyItWorks : null,
     frameNotes,
+    captionLayout,
   };
 }
 
@@ -423,5 +448,7 @@ export async function analyzeLocalVideoFile(args: {
     whyItWorks: vision.whyItWorks,
     frameNotes: vision.frameNotes,
     fileName: args.fileName,
+    captionLayout:
+      vision.captionLayout ?? inferCaptionLayout(vision.formatGuess),
   };
 }

@@ -51,3 +51,6 @@ next-env.d.ts
 # large local B-roll / style packs (keep index + thumbs)
 /public/style-refs/**/*.mp4
 /public/style-refs/engage-captions.mp4
+
+# Local Netlify folder
+.netlify

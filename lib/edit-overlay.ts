@@ -20,6 +20,10 @@ import {
   type PopupKind,
 } from "@/lib/edit-graphics";
 import {
+  sanitizeCaptionLayout,
+  type CaptionLayoutHint,
+} from "@/lib/edit-caption-layout";
+import {
   DEFAULT_ADJUST,
   DEFAULT_OUTPUT,
   cssGrade,
@@ -35,11 +39,18 @@ import {
   DEFAULT_HOOK_LOOK,
   drawHookSvg,
   isHookTemplateId,
+  LETTERBOX_BAR,
+  letterboxClipCenterY,
+  parseHookField,
   parseHookLines,
   sanitizeHookLook,
   type HookLook,
   type HookTemplateId,
 } from "@/lib/edit-hooks";
+import {
+  isBgMusicBedChoice,
+  type BgMusicBedChoice,
+} from "@/lib/edit-music-catalog";
 import {
   CALLOUT_MOTION_OFF,
   CALLOUT_MOTION_ON,
@@ -64,6 +75,9 @@ export {
   captionStyleHookLook,
   DEFAULT_HOOK_LOOK,
   HOOK_SIZES,
+  LETTERBOX_BAR,
+  letterboxClipCenterY,
+  letterboxFrameYFromClip,
   parseHookLines,
   composeHookDisplayLines,
 } from "@/lib/edit-hooks";
@@ -243,7 +257,7 @@ export type CaptionFontId = string;
 export type CaptionSizeId = "sm" | "md" | "lg" | "xl";
 
 /** How captions sit on footage — stroke is optional, not required. */
-export type CaptionEffectId = "stroke" | "shadow" | "glow" | "none" | "box";
+export type CaptionEffectId = "stroke" | "shadow" | "glow" | "none" | "box" | "glass";
 
 export type CaptionTemplateId =
   | "engage"
@@ -271,6 +285,8 @@ export type CaptionLook = {
   effect: CaptionEffectId;
   /** Used for shadow + glow (defaults to black / accent). */
   shadowColor: string;
+  /** Pill/box fill when effect === "box" (e.g. pink karaoke). */
+  boxColor: string;
   /**
    * Optional second font for the active / emphasised word —
    * e.g. bold sans + handwriting punch.
@@ -292,8 +308,17 @@ export type CaptionLook = {
   scale: number;
   /** Degrees; captions rotate around their centre. */
   rotate: number;
+  /**
+   * Caption chunk length. `0` = auto (4–5 words). `1` = one word at a time
+   * (Italic Impact). Caps at 8.
+   */
+  wordsPerChunk: number;
+  /**
+   * When true, long phrases wrap to two centered lines before shrinking.
+   * When false, stay on one line (Bare Karaoke). Auto when unset.
+   */
+  wrapLines: boolean;
 };
-
 export type EditLayers = {
   captions: boolean;
   zooms: boolean;
@@ -301,6 +326,8 @@ export type EditLayers = {
   hook: boolean;
   inserts: boolean;
   popups: boolean;
+  /** Cinematic top/bottom black bars (letterbox-serif template). */
+  letterbox: boolean;
 };
 
 export type EditDoc = {
@@ -334,6 +361,18 @@ export type EditDoc = {
   /** Export resolution. */
   output: OutputSettings;
   audioCleanup: boolean;
+  /**
+   * Mix a curated viral BG bed under the voice (live + export).
+   * Off by default — opt in from the Music tab.
+   */
+  bgMusic: boolean;
+  /** `"auto"` lets AI pick; otherwise a catalog bed id. */
+  bgMusicBed: BgMusicBedChoice;
+  /**
+   * Face band from analysis — used when applying templates so burn-ins
+   * sit mid / lower / above-head instead of covering the speaker.
+   */
+  captionLayout?: CaptionLayoutHint | null;
 };
 
 export const HOOK_SECONDS = 2.2;
@@ -355,32 +394,38 @@ export const CAPTION_FONTS: {
   charW: number;
   kind: "display" | "sans" | "serif" | "script" | "mono";
 }[] = [
+  // Brand / site (downloaded into /public/caption-fonts).
+  // Use single quotes around multi-word names — SVG attrs are double-quoted.
+  { id: "area", label: "Area Normal", family: "'Area Normal', Helvetica, Arial, sans-serif", weight: 600, charW: 0.56, kind: "display" },
+  { id: "neue-haas", label: "Neue Haas", family: "'Neue Haas Grotesk', 'Helvetica Neue', Helvetica, sans-serif", weight: 400, charW: 0.54, kind: "sans" },
+  { id: "raleway", label: "Raleway", family: "Raleway, Helvetica, Arial, sans-serif", weight: 700, charW: 0.56, kind: "sans" },
+  { id: "geist", label: "Geist", family: "Geist, Helvetica, Arial, sans-serif", weight: 700, charW: 0.56, kind: "sans" },
+  { id: "inter", label: "Inter", family: "Inter, Helvetica, Arial, sans-serif", weight: 700, charW: 0.55, kind: "sans" },
   { id: "operator", label: "Operator Black", family: "Arial Black, Arial, Helvetica, sans-serif", weight: 900, charW: 0.74, kind: "display" },
   { id: "impact", label: "Impact", family: "Impact, Haettenschweiler, Arial Black, sans-serif", weight: 700, charW: 0.62, kind: "display" },
-  { id: "anton", label: "Condensed Punch", family: '"DIN Condensed", "Arial Narrow", Impact, sans-serif', weight: 700, charW: 0.52, kind: "display" },
-  { id: "rounded", label: "Rounded Bold", family: '"Arial Rounded MT Bold", Arial, Helvetica, sans-serif', weight: 700, charW: 0.72, kind: "display" },
+  { id: "anton", label: "Condensed Punch", family: "'DIN Condensed', 'Arial Narrow', Impact, sans-serif", weight: 700, charW: 0.52, kind: "display" },
+  { id: "rounded", label: "Rounded Bold", family: "'Arial Rounded MT Bold', Arial, Helvetica, sans-serif", weight: 700, charW: 0.72, kind: "display" },
   { id: "clean", label: "Helvetica", family: "Helvetica, Arial, sans-serif", weight: 700, charW: 0.58, kind: "sans" },
   { id: "arial", label: "Arial", family: "Arial, Helvetica, sans-serif", weight: 700, charW: 0.56, kind: "sans" },
-  { id: "avenir", label: "Avenir", family: '"Avenir Next", Avenir, Helvetica, sans-serif', weight: 700, charW: 0.58, kind: "sans" },
+  { id: "avenir", label: "Avenir", family: "'Avenir Next', Avenir, Helvetica, sans-serif", weight: 700, charW: 0.58, kind: "sans" },
   { id: "futura", label: "Futura", family: "Futura, Helvetica, sans-serif", weight: 700, charW: 0.62, kind: "sans" },
-  { id: "geist", label: "Geist", family: "Geist, Helvetica, Arial, sans-serif", weight: 700, charW: 0.56, kind: "sans" },
-  { id: "sf", label: "SF Compact", family: '"SF Compact", "Helvetica Neue", Helvetica, sans-serif', weight: 700, charW: 0.56, kind: "sans" },
-  { id: "din", label: "DIN Alternate", family: '"DIN Alternate", Helvetica, sans-serif', weight: 700, charW: 0.58, kind: "sans" },
+  { id: "sf", label: "SF Compact", family: "'SF Compact', 'Helvetica Neue', Helvetica, sans-serif", weight: 700, charW: 0.56, kind: "sans" },
+  { id: "din", label: "DIN Alternate", family: "'DIN Alternate', Helvetica, sans-serif", weight: 700, charW: 0.58, kind: "sans" },
   { id: "verdana", label: "Verdana", family: "Verdana, Geneva, sans-serif", weight: 700, charW: 0.62, kind: "sans" },
-  { id: "trebuchet", label: "Trebuchet", family: '"Trebuchet MS", Helvetica, sans-serif', weight: 700, charW: 0.56, kind: "sans" },
+  { id: "trebuchet", label: "Trebuchet", family: "'Trebuchet MS', Helvetica, sans-serif", weight: 700, charW: 0.56, kind: "sans" },
   { id: "serif", label: "Georgia", family: "Georgia, Times New Roman, serif", weight: 700, charW: 0.62, kind: "serif" },
   { id: "didot", label: "Didot", family: "Didot, Georgia, serif", weight: 700, charW: 0.58, kind: "serif" },
   { id: "baskerville", label: "Baskerville", family: "Baskerville, Georgia, serif", weight: 700, charW: 0.58, kind: "serif" },
-  { id: "hand", label: "Handwriting", family: '"Bradley Hand", "Segoe Print", "Comic Sans MS", cursive', weight: 700, charW: 0.68, kind: "script" },
-  { id: "marker", label: "Marker", family: '"Marker Felt", "Comic Sans MS", cursive', weight: 700, charW: 0.7, kind: "script" },
-  { id: "script", label: "Brush Script", family: '"Brush Script MT", "Segoe Script", cursive', weight: 400, charW: 0.55, kind: "script" },
-  { id: "noteworthy", label: "Noteworthy", family: 'Noteworthy, "Comic Sans MS", cursive', weight: 700, charW: 0.65, kind: "script" },
-  { id: "chancery", label: "Chancery", family: '"Apple Chancery", "Segoe Script", cursive', weight: 400, charW: 0.6, kind: "script" },
-  { id: "chalkboard", label: "Chalkboard", family: '"Chalkboard SE", Chalkboard, sans-serif', weight: 700, charW: 0.62, kind: "script" },
-  { id: "comic", label: "Comic", family: '"Comic Sans MS", "Chalkboard SE", sans-serif', weight: 700, charW: 0.62, kind: "script" },
+  { id: "hand", label: "Handwriting", family: "'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive", weight: 700, charW: 0.68, kind: "script" },
+  { id: "marker", label: "Marker", family: "'Marker Felt', 'Comic Sans MS', cursive", weight: 700, charW: 0.7, kind: "script" },
+  { id: "script", label: "Brush Script", family: "'Brush Script MT', 'Segoe Script', cursive", weight: 400, charW: 0.55, kind: "script" },
+  { id: "noteworthy", label: "Noteworthy", family: "Noteworthy, 'Comic Sans MS', cursive", weight: 700, charW: 0.65, kind: "script" },
+  { id: "chancery", label: "Chancery", family: "'Apple Chancery', 'Segoe Script', cursive", weight: 400, charW: 0.6, kind: "script" },
+  { id: "chalkboard", label: "Chalkboard", family: "'Chalkboard SE', Chalkboard, sans-serif", weight: 700, charW: 0.62, kind: "script" },
+  { id: "comic", label: "Comic", family: "'Comic Sans MS', 'Chalkboard SE', sans-serif", weight: 700, charW: 0.62, kind: "script" },
   { id: "copperplate", label: "Copperplate", family: "Copperplate, Papyrus, fantasy", weight: 700, charW: 0.7, kind: "display" },
-  { id: "typewriter", label: "Typewriter", family: '"American Typewriter", Courier, monospace', weight: 700, charW: 0.66, kind: "mono" },
-  { id: "mono", label: "Courier", family: '"Courier New", Courier, monospace', weight: 700, charW: 0.7, kind: "mono" },
+  { id: "typewriter", label: "Typewriter", family: "'American Typewriter', Courier, monospace", weight: 700, charW: 0.66, kind: "mono" },
+  { id: "mono", label: "Courier", family: "'Courier New', Courier, monospace", weight: 700, charW: 0.7, kind: "mono" },
   { id: "menlo", label: "Menlo", family: "Menlo, Monaco, monospace", weight: 700, charW: 0.66, kind: "mono" },
 ];
 
@@ -401,6 +446,7 @@ export const CAPTION_EFFECTS: {
   { id: "glow", label: "Glow", hint: "Colour bloom" },
   { id: "none", label: "None", hint: "Bare type" },
   { id: "box", label: "Box", hint: "Pill behind" },
+  { id: "glass", label: "Glass", hint: "Frosted diagonal split" },
 ];
 
 export const CAPTION_TEMPLATES: {
@@ -640,6 +686,7 @@ export function applyCaptionTemplate(
     mixFont: t.look.mixFont ?? "",
     effect: t.look.effect ?? look.effect,
     shadowColor: t.look.shadowColor ?? look.shadowColor,
+    boxColor: t.look.boxColor ?? look.boxColor,
     strokeColor: t.look.strokeColor ?? look.strokeColor,
     casing,
     uppercase: casing === "upper",
@@ -690,6 +737,7 @@ export function defaultLook(styleId: EditStyleId, theme?: EditThemeId): CaptionL
     strokeColor: "#000000",
     effect: styleId === "captions" ? "shadow" : "stroke",
     shadowColor: "#000000",
+    boxColor: "#0B0B0B",
     mixFont: styleId === "captions" ? "didot" : "",
     casing: "default",
     uppercase: false,
@@ -701,6 +749,8 @@ export function defaultLook(styleId: EditStyleId, theme?: EditThemeId): CaptionL
     y: styleId === "captions" ? 0.52 : 0.82,
     scale: 1,
     rotate: 0,
+    wordsPerChunk: 0,
+    wrapLines: false,
   };
   switch (theme) {
     case "big-type":
@@ -839,11 +889,66 @@ export function defaultLayers(styleId: EditStyleId): EditLayers {
     hook: true,
     inserts: motion,
     popups: motion,
+    letterbox: false,
   };
 }
 
 export function cleanWord(w: string): string {
   return w.replace(/^[^\p{L}\p{N}$%]+|[^\p{L}\p{N}$%]+$/gu, "");
+}
+
+/** Where to paint `"` when speech is quoting a comment / what someone said. */
+export type CommentQuoteMark = "open" | "close" | "both";
+
+/**
+ * After comment / says / said / called… wrap the next punch word(s) in quotes
+ * on captions (e.g. they commented lazy → "lazy").
+ */
+export function detectCommentQuoteMarks(
+  words: { word: string }[],
+): Map<number, CommentQuoteMark> {
+  const marks = new Map<number, CommentQuoteMark>();
+  const trigger =
+    /^(comment|comments|commented|commenting|saying|says|said|called|calls)$/i;
+  const skip =
+    /^(that|like|just|me|you|they|people|someone|somebody|and|or|a|an|the|to|is|are|was|were|it|this|my|your|about)$/i;
+  const stop =
+    /^(and|but|so|because|when|if|then|which|who|what|how|why|i|we|he|she)$/i;
+
+  for (let i = 0; i < words.length; i++) {
+    if (!trigger.test(cleanWord(words[i]!.word))) continue;
+    let j = i + 1;
+    while (j < words.length && skip.test(cleanWord(words[j]!.word))) j++;
+    if (j >= words.length) continue;
+    const start = j;
+    let end = start;
+    while (end < words.length && end < start + 3) {
+      const raw = words[end]!.word;
+      const cw = cleanWord(raw);
+      if (!cw) break;
+      if (end > start && stop.test(cw)) break;
+      end++;
+      if (/[.!?,;:]$/.test(raw.trim())) break;
+    }
+    if (end <= start) continue;
+    const last = end - 1;
+    if (start === last) marks.set(start, "both");
+    else {
+      marks.set(start, "open");
+      marks.set(last, "close");
+    }
+  }
+  return marks;
+}
+
+export function applyCommentQuotes(
+  word: string,
+  mark?: CommentQuoteMark,
+): string {
+  if (!word || !mark) return word;
+  if (mark === "both") return `"${word}"`;
+  if (mark === "open") return `"${word}`;
+  return `${word}"`;
 }
 
 export function round2(n: number): number {
@@ -1078,29 +1183,102 @@ export function repeatStumbleCuts(words: EditWord[]): EditRange[] {
   return raw;
 }
 
+/** Pacing → how long a pause must be before we cut it. */
+export type CutPacingId = "tight-jump-cut" | "documentary" | "smooth";
+
+export type SilenceCutOpts = {
+  /**
+   * Only cut gaps longer than this (seconds). Breaths / brief hesitations stay.
+   * Default ~1.0s — real dead air / mistakes, not micro jump-cuts.
+   */
+  maxGap?: number;
+  /** Drop proposed cuts shorter than this — tiny fragments look like glitches. */
+  minCut?: number;
+  /** Lead-in: trim silence before first word if longer than this. */
+  headIdle?: number;
+  /** Outro: trim silence after last word if longer than this. */
+  tailIdle?: number;
+  /** Leave this much audio on each side of a cut so consonants aren't clipped. */
+  breathPad?: number;
+  /**
+   * Only bridge keep-windows shorter than this into neighbouring cuts.
+   * Must stay tiny — never swallow real spoken fragments.
+   */
+  absorbKeepUnder?: number;
+  audioSilences?: EditRange[];
+};
+
+/** Conservative defaults — seamless talking-head, not Hormozi stutter-cut. */
+export const DEFAULT_SILENCE_CUT_OPTS: Required<
+  Omit<SilenceCutOpts, "audioSilences">
+> = {
+  maxGap: 1.0,
+  minCut: 0.45,
+  headIdle: 0.4,
+  tailIdle: 0.55,
+  breathPad: 0.07,
+  absorbKeepUnder: 0.12,
+};
+
+export function cutOptsForPacing(pacing?: CutPacingId | string | null): SilenceCutOpts {
+  switch (pacing) {
+    case "tight-jump-cut":
+      return { maxGap: 0.78, minCut: 0.38, headIdle: 0.32, tailIdle: 0.45 };
+    case "documentary":
+      return { maxGap: 1.15, minCut: 0.5, headIdle: 0.45, tailIdle: 0.65 };
+    case "smooth":
+    default:
+      return { ...DEFAULT_SILENCE_CUT_OPTS };
+  }
+}
+
 /**
- * Jump-cut dead air to match engage-style talking-head rhythm
- * (Hormozi / kinetic reels: snappy keep ranges, no micro-stutters).
+ * Common-sense cuts only:
+ * - Useless lead-in / trailing dead air
+ * - Real pauses (longer than a breath) — not brief hesitations
+ * - False-start / repeated stuck lines
  *
- * - Cut gaps ≥ maxGap (default 0.32s — breath pauses from watched takes)
- * - Cut repeated false-starts / stuck lines (`repeatStumbleCuts`)
- * - Keep a tiny breath pad on each side so consonants aren't clipped
- * - Drop cuts shorter than minCut; merge overlapping / adjacent cuts
- * - Never leave keep windows under ~0.2s (absorbs them into neighbouring cuts)
- * - Optional audioSilences: ffmpeg silencedetect ranges snapped into word gaps
+ * Never micro-cut for “energy”. Prefer fewer, longer, seamless removals.
  */
 export function silenceCuts(
   words: EditWord[],
   durationSec: number,
-  maxGap = 0.32,
-  audioSilences?: EditRange[],
+  maxGapOrOpts: number | SilenceCutOpts = DEFAULT_SILENCE_CUT_OPTS.maxGap,
+  audioSilencesLegacy?: EditRange[],
 ): EditRange[] {
   if (!words.length) return [];
-  const pad = 0.05;
-  const minCut = 0.18;
+
+  // Back-compat: silenceCuts(words, dur, 0.32) and silenceCuts(words, dur, 0.32, silences)
+  const opts: SilenceCutOpts =
+    typeof maxGapOrOpts === "number"
+      ? {
+          ...DEFAULT_SILENCE_CUT_OPTS,
+          maxGap: maxGapOrOpts,
+          // Legacy callers used 0.32 = aggressive; map very low values up so old
+          // “Remove Silences” buttons don’t suddenly go nuclear if they pass nothing.
+          ...(maxGapOrOpts < 0.5
+            ? { maxGap: Math.max(maxGapOrOpts, 0.72), minCut: 0.35 }
+            : {}),
+          audioSilences: audioSilencesLegacy,
+        }
+      : { ...DEFAULT_SILENCE_CUT_OPTS, ...maxGapOrOpts };
+
+  const maxGap = opts.maxGap ?? DEFAULT_SILENCE_CUT_OPTS.maxGap;
+  const minCut = opts.minCut ?? DEFAULT_SILENCE_CUT_OPTS.minCut;
+  const headIdle = opts.headIdle ?? DEFAULT_SILENCE_CUT_OPTS.headIdle;
+  const tailIdle = opts.tailIdle ?? DEFAULT_SILENCE_CUT_OPTS.tailIdle;
+  const pad = opts.breathPad ?? DEFAULT_SILENCE_CUT_OPTS.breathPad;
+  const absorbKeepUnder =
+    opts.absorbKeepUnder ?? DEFAULT_SILENCE_CUT_OPTS.absorbKeepUnder;
+  const audioSilences = opts.audioSilences ?? audioSilencesLegacy;
+
   const raw: EditRange[] = [];
   const first = words[0]!;
-  if (first.start > 0.22) raw.push({ start: 0, end: Math.max(0, first.start - pad) });
+  // Head: only strip clear pre-roll, not a natural beat-in.
+  if (first.start > headIdle) {
+    raw.push({ start: 0, end: Math.max(0, first.start - pad) });
+  }
+
   for (let i = 1; i < words.length; i++) {
     const a = words[i - 1]!;
     const b = words[i]!;
@@ -1111,14 +1289,15 @@ export function silenceCuts(
       if (end - start >= minCut) raw.push({ start, end });
     }
   }
-  // Snap confirmed audio silences into inter-word gaps (never mid-word).
+
+  // Snap confirmed ffmpeg silences — only long ones that land in word gaps.
   if (audioSilences?.length) {
     for (const s of audioSilences) {
-      if (s.end - s.start < 0.34) continue;
+      if (s.end - s.start < Math.max(0.7, maxGap * 0.85)) continue;
       for (let i = 1; i < words.length; i++) {
         const gs = words[i - 1]!.end;
         const ge = words[i]!.start;
-        if (gs < s.end && ge > s.start && ge - gs >= 0.28) {
+        if (gs < s.end && ge > s.start && ge - gs >= maxGap * 0.9) {
           const start = gs + pad;
           const end = ge - pad;
           if (end - start >= minCut) raw.push({ start, end });
@@ -1127,39 +1306,45 @@ export function silenceCuts(
       }
     }
   }
-  // Stuck / repeated lines (e.g. "will reply" said twice).
-  for (const c of repeatStumbleCuts(words)) raw.push(c);
 
-  const last = words[words.length - 1]!;
-  if (durationSec - last.end > 0.32) {
-    raw.push({ start: Math.min(durationSec, last.end + 0.1), end: durationSec });
+  // Stuck / repeated lines (e.g. full phrase said twice) — real mistakes.
+  for (const c of repeatStumbleCuts(words)) {
+    if (c.end - c.start >= minCut) raw.push(c);
   }
 
-  // Merge overlapping / near-adjacent cuts.
+  const last = words[words.length - 1]!;
+  if (durationSec - last.end > tailIdle) {
+    raw.push({
+      start: Math.min(durationSec, last.end + Math.max(0.12, pad * 1.5)),
+      end: durationSec,
+    });
+  }
+
   raw.sort((a, b) => a.start - b.start);
   const merged: EditRange[] = [];
   for (const c of raw) {
     const prev = merged[merged.length - 1];
-    if (prev && c.start <= prev.end + 0.1) {
+    // Merge only when cuts nearly touch — don't glue across real speech.
+    if (prev && c.start <= prev.end + 0.08) {
       prev.end = Math.max(prev.end, c.end);
     } else {
       merged.push({ start: round2(c.start), end: round2(c.end) });
     }
   }
 
-  // Absorb micro keep-windows between cuts (those cause stutter).
+  // Absorb only sub-frame keep crumbs (noise between two cuts) — never short phrases.
   const cleaned: EditRange[] = [];
   for (let i = 0; i < merged.length; i++) {
     const c = merged[i]!;
     const next = merged[i + 1];
-    if (next && next.start - c.end < 0.2) {
-      // Bridge tiny keep into one cut.
+    if (next && next.start - c.end < absorbKeepUnder) {
       cleaned.push({ start: c.start, end: next.end });
       i += 1;
     } else {
       cleaned.push(c);
     }
   }
+
   return cleaned
     .map((c) => ({
       start: round2(Math.max(0, c.start)),
@@ -1249,12 +1434,24 @@ export function isCaptionHidden(doc: Pick<EditDoc, "captionHide">, wordIndex: nu
 
 export function chunkWords(doc: EditDoc): Chunk[] {
   const isMotion = doc.styleId === "motion";
-  // Captions: slightly longer phrases so we can stack a lead line + punch word
-  // (engage style) instead of choppy 2–3 word karaoke flashes.
-  const maxWords = isMotion ? 5 : 5;
-  const maxChars = isMotion ? 30 : 28;
+  // Style templates can force one-word punches (Italic Impact) via wordsPerChunk.
+  const requested = Math.round(Number(doc.look?.wordsPerChunk) || 0);
+  const wrapMix = doc.look?.wrapLines === true;
+  // Karaoke Lines: alternate short (1-line) and longer (2-line) beats.
+  const maxWords = wrapMix
+    ? 5
+    : requested >= 1
+      ? requested
+      : isMotion
+        ? 4
+        : 5;
+  const maxChars = wrapMix ? 36 : requested === 1 ? 48 : isMotion ? 26 : 28;
   const { words, cuts, durationSec } = doc;
   const hide = new Set(doc.captionHide ?? []);
+  const flatCaptions =
+    (doc.look?.activeColor ?? "").toLowerCase() === (doc.look?.textColor ?? "").toLowerCase() &&
+    (doc.look?.emphasisColor ?? "").toLowerCase() === (doc.look?.textColor ?? "").toLowerCase() &&
+    !doc.look?.mixFont;
 
   // Keep caption-hidden words in the stream as timed "invisible spaces" so the
   // previous phrase does NOT stretch across them to the next visible part.
@@ -1265,6 +1462,7 @@ export function chunkWords(doc: EditDoc): Chunk[] {
   const chunks: Chunk[] = [];
   let cur: number[] = [];
   let chars = 0;
+  let wrapBeat = 0;
   const flush = () => {
     if (!cur.length) return;
     chunks.push({
@@ -1274,9 +1472,12 @@ export function chunkWords(doc: EditDoc): Chunk[] {
     });
     cur = [];
     chars = 0;
+    if (wrapMix) wrapBeat += 1;
   };
   const emphSet = new Set(doc.emphasis);
   const chunkAllHidden = (idxs: number[]) => idxs.length > 0 && idxs.every((i) => hide.has(i));
+  const beatMaxWords = () => (wrapMix ? (wrapBeat % 2 === 0 ? 3 : 5) : maxWords);
+  const beatMaxChars = () => (wrapMix ? (wrapBeat % 2 === 0 ? 22 : 36) : maxChars);
 
   stream.forEach(({ w, i, hidden }, k) => {
     const prev = k > 0 ? stream[k - 1]! : null;
@@ -1291,14 +1492,17 @@ export function chunkWords(doc: EditDoc): Chunk[] {
     if (
       cur.length &&
       !hidden &&
-      (cur.length >= maxWords || chars + len > maxChars || (gap > 0.45 && !cutBetween))
+      (cur.length >= beatMaxWords() ||
+        chars + len > beatMaxChars() ||
+        (gap > 0.45 && !cutBetween))
     ) {
       flush();
     }
     cur.push(i);
     chars += len;
     if (!hidden) {
-      if (emphSet.has(i) && cur.length >= 2) flush();
+      // Flat Illiquid captions keep the phrase together — don't break on emphasis.
+      if (!flatCaptions && emphSet.has(i) && cur.length >= 2) flush();
       else if (/[.!?,;:]$/.test(w.word.trim())) flush();
     }
   });
@@ -1360,10 +1564,14 @@ export type FrameState = {
   popups: FramePopup[];
   hook: string | null;
   hookLines: string[];
+  /** dual-pill white context plate — one entry per newline. */
+  hookSecondaryLines: string[];
   hookTemplate: HookTemplateId;
   hookLook: HookLook;
   hookEnter: number;
   hookExit: number;
+  /** Draw cinematic top/bottom black bars for the whole frame. */
+  letterbox: boolean;
 };
 
 export const EMPTY_FRAME: FrameState = {
@@ -1375,10 +1583,12 @@ export const EMPTY_FRAME: FrameState = {
   popups: [],
   hook: null,
   hookLines: [],
+  hookSecondaryLines: [],
   hookTemplate: "bar",
   hookLook: DEFAULT_HOOK_LOOK,
   hookEnter: 1,
   hookExit: 0,
+  letterbox: false,
 };
 
 export const CALLOUT_COLORS = ["#FFE600", "#39E1FF", "#FF4D6D", "#FFFFFF", "#A3FF12"];
@@ -1386,17 +1596,28 @@ export const CALLOUT_COLORS = ["#FFE600", "#39E1FF", "#FF4D6D", "#FFFFFF", "#A3F
 export type OverlayPlan = {
   chunks: Chunk[];
   emphasis: Set<number>;
+  /** Word indexes to wrap in " " after comment / says cues. */
+  commentQuotes: Map<number, CommentQuoteMark>;
   callouts: EditCallout[];
   popups: EditPopup[];
   hookEnd: number;
 };
 
+/** Cinema letterbox keeps the top-bar hook for the whole take (not a timed open). */
+export function isStickyLetterboxHook(
+  doc: Pick<EditDoc, "layers" | "hookTemplate">,
+): boolean {
+  return doc.layers.letterbox === true || doc.hookTemplate === "letterbox";
+}
+
 export function planOverlay(doc: EditDoc): OverlayPlan {
   const firstKept = keptRanges(doc.cuts, doc.durationSec)[0]?.start ?? 0;
   const hookSec = clampHookSec(doc.hookSec ?? HOOK_SECONDS);
+  const stickyHook = isStickyLetterboxHook(doc);
   return {
     chunks: doc.layers.captions ? chunkWords(doc) : [],
     emphasis: new Set(doc.emphasis),
+    commentQuotes: detectCommentQuoteMarks(doc.words),
     callouts: doc.layers.callouts
       ? [...doc.callouts].filter((c) => c.text.trim()).sort((a, b) => a.start - b.start)
       : [],
@@ -1405,10 +1626,12 @@ export function planOverlay(doc: EditDoc): OverlayPlan {
       : [],
     hookEnd:
       doc.layers.hook && hasHookCopy(doc)
-        ? Math.min(
-            doc.durationSec,
-            firstKept + hookSec + cutLengthWithin(doc.cuts, firstKept, firstKept + hookSec),
-          )
+        ? stickyHook
+          ? doc.durationSec
+          : Math.min(
+              doc.durationSec,
+              firstKept + hookSec + cutLengthWithin(doc.cuts, firstKept, firstKept + hookSec),
+            )
         : 0,
   };
 }
@@ -1491,9 +1714,11 @@ export function frameStateAt(doc: EditDoc, plan: OverlayPlan, t: number): FrameS
       // While the spoken word is hidden, hold a blank beat instead of showing neighbors.
       if (activeWi < 0 || !hideSet.has(activeWi)) {
         chunkState = {
-          words: chunk.wordIdx.map((wi) =>
-            hideSet.has(wi) ? "" : cleanWord(doc.words[wi]!.word),
-          ),
+          words: chunk.wordIdx.map((wi) => {
+            if (hideSet.has(wi)) return "";
+            const clean = cleanWord(doc.words[wi]!.word);
+            return applyCommentQuotes(clean, plan.commentQuotes.get(wi));
+          }),
           active,
           emphasis: chunk.wordIdx.map((wi) => plan.emphasis.has(wi)),
         };
@@ -1557,8 +1782,21 @@ export function frameStateAt(doc: EditDoc, plan: OverlayPlan, t: number): FrameS
   });
 
   const hookLook = sanitizeHookLook(doc.hookLook);
-  const displayLines = composeHookDisplayLines(doc.hookKicker, doc.hookTitle, doc.hookLines);
-  const hookOn = t < plan.hookEnd && displayLines.length > 0;
+  // dual/white-pill: headline lines = primary plate; Hook field newlines = secondary plate.
+  const primaryLines =
+    doc.hookLines?.some((l) => l.trim())
+      ? doc.hookLines.map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean).slice(0, 6)
+      : parseHookLines(doc.hookTitle, null);
+  const secondaryLines = parseHookField(doc.hookKicker, 4);
+  const displayLines =
+    doc.hookTemplate === "dual-pill" || doc.hookTemplate === "white-pill"
+      ? [...primaryLines, ...secondaryLines]
+      : composeHookDisplayLines(doc.hookKicker, doc.hookTitle, doc.hookLines);
+  const stickyHook = isStickyLetterboxHook(doc);
+  const hookOn =
+    displayLines.length > 0 &&
+    doc.layers.hook &&
+    (stickyHook || t < plan.hookEnd);
   const hookAge = hookOn ? Math.max(0, t - (keptRanges(doc.cuts, doc.durationSec)[0]?.start ?? 0)) : 0;
   const hookDur = Math.max(0.2, plan.hookEnd - (keptRanges(doc.cuts, doc.durationSec)[0]?.start ?? 0));
   const hookEnterSec = Math.min(hookLook.motion.enterSec, hookDur * 0.45);
@@ -1572,11 +1810,22 @@ export function frameStateAt(doc: EditDoc, plan: OverlayPlan, t: number): FrameS
     popup: activePopups[0] ?? null,
     popups: activePopups,
     hook: hookOn ? displayLines.join(" ") : null,
-    hookLines: hookOn ? displayLines : [],
+    hookLines:
+      hookOn && (doc.hookTemplate === "dual-pill" || doc.hookTemplate === "white-pill")
+        ? primaryLines
+        : hookOn
+          ? displayLines
+          : [],
+    hookSecondaryLines:
+      hookOn && (doc.hookTemplate === "dual-pill" || doc.hookTemplate === "white-pill")
+        ? secondaryLines
+        : [],
     hookTemplate: isHookTemplateId(doc.hookTemplate) ? doc.hookTemplate : "bar",
     hookLook,
-    hookEnter: hookOn ? q2(hookAge / Math.max(0.05, hookEnterSec)) : 1,
-    hookExit: hookOn ? q2((hookAge - (hookDur - hookExitSec)) / Math.max(0.05, hookExitSec)) : 0,
+    // Sticky cinema hook: no timed exit — stay fully on for the whole take.
+    hookEnter: stickyHook ? 1 : hookOn ? q2(hookAge / Math.max(0.05, hookEnterSec)) : 1,
+    hookExit: stickyHook ? 0 : hookOn ? q2((hookAge - (hookDur - hookExitSec)) / Math.max(0.05, hookExitSec)) : 0,
+    letterbox: doc.layers.letterbox === true,
   };
 }
 
@@ -1661,7 +1910,7 @@ function esc(s: string): string {
 
 /** Attribute values — quoted font stacks like `"Arial Rounded MT Bold"` must be escaped. */
 function escAttr(s: string): string {
-  return esc(s).replace(/'/g, "&apos;");
+  return esc(s).replace(/'/g, "&apos;").replace(/"/g, "&quot;");
 }
 
 function safeColor(c: string | undefined, fallback: string): string {
@@ -1680,6 +1929,126 @@ function fitSize(
   return Math.max(min, Math.min(base, Math.floor(maxWidth / est)));
 }
 
+/**
+ * Split a caption phrase into up to two centered rows.
+ * `force` (Karaoke Lines) stacks 4+ word beats even when they fit one line —
+ * short beats (1–3 words) stay single-line so the edit mixes both.
+ */
+function wrapCaptionRows(
+  idxs: number[],
+  words: string[],
+  fontSize: number,
+  maxW: number,
+  charW: number,
+  force = false,
+): number[][] {
+  if (idxs.length <= 1) return [idxs];
+  const space = fontSize * charW * 0.35;
+  const widths = idxs.map((i) => Math.max(1, words[i]!.length) * fontSize * charW);
+  const total = widths.reduce((a, b) => a + b, 0) + Math.max(0, idxs.length - 1) * space;
+  const wantTwo = force ? idxs.length >= 4 : total > maxW;
+  if (!wantTwo) return [idxs];
+
+  let bestSplit = Math.ceil(idxs.length / 2);
+  let bestScore = Number.POSITIVE_INFINITY;
+  for (let split = 1; split < idxs.length; split++) {
+    const top =
+      widths.slice(0, split).reduce((a, b) => a + b, 0) + Math.max(0, split - 1) * space;
+    const bot =
+      widths.slice(split).reduce((a, b) => a + b, 0) +
+      Math.max(0, idxs.length - split - 1) * space;
+    const overflow = Math.max(0, top - maxW) + Math.max(0, bot - maxW);
+    const balance = Math.abs(top - bot);
+    const score = overflow * 20 + balance;
+    if (score < bestScore) {
+      bestScore = score;
+      bestSplit = split;
+    }
+  }
+  return [idxs.slice(0, bestSplit), idxs.slice(bestSplit)];
+}
+
+/** Impact advances (em) from Chromium canvas — keeps pink plates glued to glyphs. */
+const IMPACT_ADVANCE: Record<string, number> = {
+  " ": 0.176,
+  "'": 0.185,
+  ",": 0.168,
+  ".": 0.185,
+  "-": 0.294,
+  "!": 0.27,
+  "?": 0.525,
+  "0": 0.536,
+  "1": 0.381,
+  "2": 0.502,
+  "3": 0.53,
+  "4": 0.5,
+  "5": 0.537,
+  "6": 0.542,
+  "7": 0.392,
+  "8": 0.535,
+  "9": 0.542,
+  A: 0.508,
+  B: 0.552,
+  C: 0.554,
+  D: 0.553,
+  E: 0.416,
+  F: 0.398,
+  G: 0.551,
+  H: 0.555,
+  I: 0.288,
+  J: 0.331,
+  K: 0.537,
+  L: 0.38,
+  M: 0.717,
+  N: 0.542,
+  O: 0.546,
+  P: 0.502,
+  Q: 0.546,
+  R: 0.539,
+  S: 0.517,
+  T: 0.461,
+  U: 0.547,
+  V: 0.523,
+  W: 0.814,
+  X: 0.482,
+  Y: 0.473,
+  Z: 0.397,
+};
+
+let measureCtx: CanvasRenderingContext2D | null | undefined;
+
+function measureCaptionWidth(
+  text: string,
+  fontSize: number,
+  family: string,
+  weight: number | string,
+  italic = false,
+): number {
+  if (!text) return 0;
+  if (typeof document !== "undefined") {
+    if (measureCtx === undefined) {
+      const canvas = document.createElement("canvas");
+      measureCtx = canvas.getContext("2d");
+    }
+    if (measureCtx) {
+      measureCtx.font = `${italic ? "italic " : ""}${weight} ${fontSize}px ${family}`;
+      return measureCtx.measureText(text).width;
+    }
+  }
+  // Server / no-canvas: Impact advances as a base table. Soft lowercase Helvetica
+  // (Soft Lower) is narrower than Impact caps — don't over-estimate or captions shrink.
+  const impactFace = /impact|haettenschweiler|arial black/i.test(family);
+  const lowerHeavy =
+    /[a-z]/.test(text) && text === text.toLocaleLowerCase("en-US");
+  const faceScale = impactFace ? 1 : lowerHeavy ? 1.04 : 1.1;
+  let units = 0;
+  for (const ch of text) {
+    const key = ch.toUpperCase();
+    units += IMPACT_ADVANCE[key] ?? IMPACT_ADVANCE[ch] ?? 0.52;
+  }
+  return units * fontSize * faceScale;
+}
+
 export type SvgLayer = "all" | "behind" | "front";
 
 export function svgForState(
@@ -1692,7 +2061,19 @@ export function svgForState(
   const H = OUT_H;
   const layer = opts.layer ?? "all";
   const font = fontMeta(look.font);
-  const weight = look.bold === false ? 500 : font.weight;
+  const textColor = safeColor(look.textColor, "#FFFFFF");
+  const activeColor = safeColor(look.activeColor, "#FFE600");
+  const emphasisColor = safeColor(look.emphasisColor, activeColor);
+  const strokeColor = safeColor(look.strokeColor, "#000000");
+  // Flat burn-ins (Illiquid dual/white): one white colour, no karaoke pop / size bump.
+  // Pink-pill `box` keeps active-word timing; glass uses a fixed split fill (not karaoke colour).
+  const flatCaptions =
+    look.effect !== "box" &&
+    activeColor.toLowerCase() === textColor.toLowerCase() &&
+    emphasisColor.toLowerCase() === textColor.toLowerCase() &&
+    !look.mixFont;
+  const glassCaptions = look.effect === "glass";
+  const weight = look.bold === false ? (flatCaptions ? 400 : 500) : font.weight;
   const FONT = `font-family="${escAttr(font.family)}" font-weight="${weight}"${look.italic ? ' font-style="italic"' : ""}`;
   const deco = [
     look.underline ? "underline" : "",
@@ -1701,10 +2082,6 @@ export function svgForState(
     .filter(Boolean)
     .join(" ");
   const DECO = deco ? ` text-decoration="${escAttr(deco)}"` : "";
-  const textColor = safeColor(look.textColor, "#FFFFFF");
-  const activeColor = safeColor(look.activeColor, "#FFE600");
-  const emphasisColor = safeColor(look.emphasisColor, activeColor);
-  const strokeColor = safeColor(look.strokeColor, "#000000");
   const parts: string[] = [];
 
   const drawHook = layer !== "behind";
@@ -1721,6 +2098,15 @@ export function svgForState(
   const caseText = (s: string) =>
     applyCaptionCasing(s, look.casing ?? (look.uppercase ? "upper" : "default"));
 
+  // Cinema bars sit under hook/captions for the whole take when letterbox is on.
+  if (layer !== "behind" && state.letterbox) {
+    const barH = Math.round(H * LETTERBOX_BAR);
+    parts.push(
+      `<rect x="0" y="0" width="${W}" height="${barH}" fill="#000000"/>`,
+      `<rect x="0" y="${H - barH}" width="${W}" height="${barH}" fill="#000000"/>`,
+    );
+  }
+
   if (drawHook && state.hook) {
     const hookFont = fontMeta(state.hookLook.font || look.font);
     // Floor weight so white hooks stay bright on video (500 reads grey).
@@ -1733,6 +2119,7 @@ export function svgForState(
       drawHookSvg({
         text: state.hook,
         lines: state.hookLines,
+        secondaryLines: state.hookSecondaryLines,
         template: state.hookTemplate,
         fontAttr: HOOK_FONT,
         charW: hookFont.charW,
@@ -1821,55 +2208,53 @@ export function svgForState(
     const leadWords = stackEngage ? words.slice(0, punchIdx) : words;
     const trailWords = stackEngage ? words.slice(punchIdx + 1) : [];
     const punchWord = stackEngage ? words[punchIdx]! : null;
-    const line = (stackEngage ? leadWords : words).join(" ");
     const sizePreset = CAPTION_SIZES.find((s) => s.id === look.size) ?? CAPTION_SIZES[2]!;
     const base = isCaptions ? sizePreset.captions : sizePreset.motion;
-    const lookScale = Math.max(0.55, Math.min(1.85, Number.isFinite(look.scale) ? look.scale : 1));
-    // Captions: hold a stable type size across phrases. Fitting every block
-    // to its own width made each caption look like it zoomed in/out.
+    // Glass Block / Impact punches need headroom past 1.85 to match ref glyph size.
+    const lookScale = Math.max(0.55, Math.min(2.4, Number.isFinite(look.scale) ? look.scale : 1));
+    // One locked type size for the whole edit — never shrink/grow per phrase or word.
     const preferred = Math.round(base * lookScale);
-    let size = preferred;
-    if (isCaptions) {
-      const maxW = W - 140;
-      const naturalW = Math.max(1, line.length) * preferred * font.charW;
-      if (naturalW > maxW) {
-        size = fitSize(line, preferred, maxW, Math.round(preferred * 0.62), font.charW);
-      }
-    } else {
-      size = Math.round(
-        fitSize(line, preferred, W - 140, Math.round(base * 0.5), font.charW),
-      );
-    }
-    const punchSize = punchWord
-      ? Math.round(
-          Math.min(
-            Math.round(size * 1.45),
-            fitSize(
-              punchWord,
-              Math.round(size * 1.45),
-              W - 160,
-              Math.round(size * 1.1),
-              (look.mixFont ? fontMeta(look.mixFont) : font).charW,
-            ),
-          ),
-        )
-      : size;
+    const size = preferred;
+    // Soft flat burn-ins (Soft Lower) run ~71–74% frame wide in the ref; karaoke keeps a
+    // slightly tighter column so active-word boxes don't kiss the edges.
+    const captionMaxW = Math.round(W * (flatCaptions ? 0.78 : 0.7));
+    // Overflow → wrap to 2 lines (same font size). Never resize glyphs to fit.
+    const allowTwoLines =
+      !stackEngage &&
+      look.effect !== "box" &&
+      look.effect !== "glass" &&
+      (isCaptions ||
+        look.wrapLines === true ||
+        (look.wrapLines !== false &&
+          look.effect !== "stroke" &&
+          !flatCaptions));
+    const forceWrap = look.wrapLines === true;
+    // Engage stack keeps the same size on lead / punch / trail (colour/weight carry punch).
+    const punchSize = size;
     const cx = Math.round(W * Math.max(0.08, Math.min(0.92, Number.isFinite(look.x) ? look.x : 0.5)));
-    const cy = Math.round(H * Math.max(0.2, Math.min(0.92, look.y)));
+    // Letterbox: centre on the open plate (clip), never full-frame “ratio mid” / lower-third.
+    const cy = Math.round(
+      H *
+        (state.letterbox
+          ? letterboxClipCenterY()
+          : Math.max(0.2, Math.min(0.92, look.y))),
+    );
     const rot = Math.max(-40, Math.min(40, Number.isFinite(look.rotate) ? look.rotate : 0));
     const effect = isCaptionEffectId(look.effect) ? look.effect : "stroke";
     const shadowColor = safeColor(look.shadowColor, "#000000");
     const mix = look.mixFont ? fontMeta(look.mixFont) : null;
     const strokeW = Math.max(5, Math.round(size * (isCaptions ? 0.12 : 0.1)));
     const captionParts: string[] = [];
-    const leadSize = stackEngage ? Math.round(size * 0.78) : size;
-    const trailSize = stackEngage && trailWords.length ? Math.round(size * 0.72) : 0;
+    const leadSize = size;
+    const trailSize = stackEngage && trailWords.length ? size : 0;
     const stackGap = stackEngage
       ? Math.round(leadSize * 0.95 + punchSize * 0.55 + (trailSize ? trailSize * 0.7 : 0))
       : 0;
 
     const wordFill = (i: number, forShadow: boolean) => {
       if (forShadow) return shadowColor;
+      // Pink-pill: every word stays white — the plate is the highlight, not the fill.
+      if (effect === "box" || flatCaptions) return textColor;
       if (i === activeIdx) return activeColor;
       if (state.chunk!.emphasis[i]) return emphasisColor;
       return textColor;
@@ -1881,32 +2266,107 @@ export function svgForState(
           const w = words[i]!;
           const active = i === activeIdx;
           const emph = Boolean(state.chunk!.emphasis[i]);
-          const punch = active || emph;
+          const punch = !flatCaptions && effect !== "box" && (active || emph);
           const fill = wordFill(i, forShadow);
-          const bump =
-            !stackEngage && emph && !forShadow
-              ? ` font-size="${Math.round(fontSize * 1.18)}"`
-              : "";
+          // No per-word size bump — active/emphasis use colour only so type stays one size.
+          const bump = "";
           const mixAttr =
             mix && punch && !stackEngage
               ? ` font-family="${escAttr(mix.family)}" font-weight="${mix.weight}" font-style="italic"`
               : "";
-          const popScale =
-            !forShadow && active && !stackEngage
-              ? ` dx="0"`
-              : "";
           const sep = k < idxs.length - 1 ? " " : "";
-          return `<tspan fill="${fill}"${bump}${mixAttr}${popScale}>${esc(w)}${sep}</tspan>`;
+          return `<tspan fill="${fill}"${bump}${mixAttr}>${esc(w)}${sep}</tspan>`;
         })
         .join("");
 
-    if (effect === "box" && !stackEngage) {
-      const boxW = Math.min(W - 80, Math.round(line.length * size * font.charW + 72));
-      const boxH = Math.round(size * 1.55);
+    /**
+     * Frosted glass block: soft shadow + diagonal cream→white split with
+     * translucent pixels so the footage reads through the letterforms.
+     */
+    const paintGlassLine = (idxs: number[], fontSize: number, y: number) => {
+      if (!idxs.length) return;
+      const lineText = idxs.map((i) => words[i]!).join(" ");
+      const cream = safeColor(look.textColor, "#F2EDE4");
+      const gid = `glass${Math.round(fontSize)}_${idxs[0]}_${Math.round(y + 50)}`;
       captionParts.push(
-        `<rect x="${-boxW / 2}" y="${-boxH / 2}" width="${boxW}" height="${boxH}" rx="${Math.round(boxH / 2)}" fill="#0B0B0B" fill-opacity="0.72"/>`,
+        `<defs>
+  <linearGradient id="${gid}" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="${cream}" stop-opacity="0.34"/>
+    <stop offset="46%" stop-color="${cream}" stop-opacity="0.4"/>
+    <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.96"/>
+  </linearGradient>
+</defs>`,
       );
-    }
+      // Soft contact shadow so the translucent glass still separates from the plate.
+      for (const [dx, dy, op] of [
+        [4, 6, 0.35],
+        [1, 2, 0.22],
+      ] as const) {
+        captionParts.push(
+          `<g transform="translate(${dx} ${dy})" opacity="${op}">${textOpen(` fill="#000000"`, fontSize, y)}${esc(lineText)}</text></g>`,
+        );
+      }
+      // Single fill pass — opacity in the gradient lets video show through (RGBA overlay).
+      captionParts.push(
+        `${textOpen(` fill="url(#${gid})"`, fontSize, y)}${esc(lineText)}</text>`,
+      );
+    };
+
+    /**
+     * Pink-box karaoke: lay out each word at a measured x so the plate and
+     * glyphs share the same coordinates (no drift from tspan centering).
+     */
+    const paintBoxedLine = (idxs: number[], fontSize: number, y: number) => {
+      if (!idxs.length) return;
+      const boxFill = safeColor(look.boxColor, "#FF008C");
+      const strokeW = Math.max(5, Math.round(fontSize * 0.08));
+      const widths = idxs.map((i) =>
+        measureCaptionWidth(words[i]!, fontSize, font.family, weight, Boolean(look.italic)),
+      );
+      const spaceW = measureCaptionWidth(" ", fontSize, font.family, weight, Boolean(look.italic));
+      const total =
+        widths.reduce((a, b) => a + b, 0) + Math.max(0, idxs.length - 1) * spaceW;
+      const padX = Math.round(strokeW * 0.55 + fontSize * 0.12);
+      const padY = Math.round(strokeW * 0.45 + fontSize * 0.08);
+      // Impact caps sit ~0.72–0.78em tall; keep plate snug to the glyph box.
+      const boxH = Math.round(fontSize * 0.78 + padY * 2);
+      const rx = Math.max(3, Math.round(fontSize * 0.08));
+
+      type Run = { x0: number; x1: number };
+      const runs: Run[] = [];
+      let cursor = -total / 2;
+      for (let k = 0; k < idxs.length; k++) {
+        const i = idxs[k]!;
+        const w = widths[k]!;
+        const highlight = i === activeIdx || Boolean(state.chunk!.emphasis[i]);
+        if (highlight) {
+          const prev = runs[runs.length - 1];
+          if (prev && Math.abs(prev.x1 + spaceW - cursor) < 0.5) {
+            prev.x1 = cursor + w;
+          } else {
+            runs.push({ x0: cursor, x1: cursor + w });
+          }
+        }
+        cursor += w + spaceW;
+      }
+      for (const run of runs) {
+        captionParts.push(
+          `<rect x="${(run.x0 - padX).toFixed(2)}" y="${(y - boxH / 2).toFixed(2)}" width="${(run.x1 - run.x0 + padX * 2).toFixed(2)}" height="${boxH}" rx="${rx}" ry="${rx}" fill="${boxFill}"/>`,
+        );
+      }
+
+      cursor = -total / 2;
+      const strokeAttr = ` fill="${textColor}" stroke="${strokeColor}" stroke-width="${strokeW}" stroke-linejoin="round" paint-order="stroke fill"`;
+      for (let k = 0; k < idxs.length; k++) {
+        const w = widths[k]!;
+        const cx = cursor + w / 2;
+        captionParts.push(
+          `<text xml:space="preserve" x="${cx.toFixed(2)}" y="${y}" ${FONT}${DECO} font-size="${fontSize}" text-anchor="middle" dominant-baseline="central"${strokeAttr}>${esc(words[idxs[k]!]!)}</text>`,
+        );
+        cursor += w + spaceW;
+      }
+    };
 
     const textOpen = (extra: string, fontSize: number, y: number, fontOverride?: string) =>
       `<text xml:space="preserve" x="0" y="${y}" ${fontOverride ?? FONT}${DECO} font-size="${fontSize}" text-anchor="middle" dominant-baseline="central"${extra}>`;
@@ -1917,6 +2377,15 @@ export function svgForState(
       y: number,
       opts?: { mixItalic?: boolean },
     ) => {
+      if (effect === "box" && !stackEngage) {
+        paintBoxedLine(idxs, fontSize, y);
+        return;
+      }
+      if ((effect === "glass" || glassCaptions) && !stackEngage) {
+        paintGlassLine(idxs, fontSize, y);
+        return;
+      }
+
       const fontOverride =
         opts?.mixItalic && mix
           ? `font-family="${escAttr(mix.family)}" font-weight="${mix.weight}" font-style="italic"`
@@ -1934,22 +2403,35 @@ export function svgForState(
         captionParts.push(
           `${textOpen(` stroke="${strokeColor}" stroke-width="${Math.max(5, Math.round(fontSize * 0.1))}" stroke-linejoin="round" paint-order="stroke fill"`, fontSize, y, fontOverride)}${body()}</text>`,
         );
-      } else if (effect === "shadow" || effect === "glow") {
-        const offsets =
-          effect === "glow"
-            ? [
-                [0, 0],
-                [0, 0],
-                [3, 4],
-                [-3, 3],
-              ]
-            : [
-                [5, 7],
-                [2, 3],
-              ];
+      } else if (effect === "glow") {
+        // Soft bloom via blur — halo around the glyph, not duplicated hard letters.
+        const fid = `cg${Math.round(fontSize)}_${idxs[0] ?? 0}_${Math.round(y + 80)}`;
+        const darkBloom = /^#0{3,8}$/i.test(shadowColor) || /^#1[0-9a-f]{2}$/i.test(shadowColor);
+        // Light/grey blooms (Glow Lower ref) need a wider, softer halo than dark bloom.
+        const blur = Math.max(
+          darkBloom ? 3.5 : 5,
+          Math.min(darkBloom ? 14 : 18, fontSize * (darkBloom ? 0.085 : 0.12)),
+        );
+        const bloomOp = darkBloom ? 0.88 : 0.55;
+        captionParts.push(
+          `<defs><filter id="${fid}" x="-70%" y="-70%" width="240%" height="240%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="${blur.toFixed(2)}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/></feMerge></filter></defs>`,
+          `<g filter="url(#${fid})" opacity="${bloomOp}">${textOpen(` fill="${shadowColor}"`, fontSize, y, fontOverride)}${shadowBody()}</text></g>`,
+          `${textOpen("", fontSize, y, fontOverride)}${body()}</text>`,
+        );
+      } else if (effect === "shadow") {
+        const offsets = flatCaptions
+          ? [
+              [2, 3],
+              [1, 1],
+            ]
+          : [
+              [5, 7],
+              [2, 3],
+            ];
+        const shadowOp = flatCaptions ? 0.62 : 0.78;
         for (const [dx, dy] of offsets) {
           captionParts.push(
-            `<g transform="translate(${dx} ${dy})" opacity="${effect === "glow" ? 0.55 : 0.78}">${textOpen("", fontSize, y, fontOverride)}${shadowBody()}</text></g>`,
+            `<g transform="translate(${dx} ${dy})" opacity="${shadowOp}">${textOpen("", fontSize, y, fontOverride)}${shadowBody()}</text></g>`,
           );
         }
         captionParts.push(`${textOpen("", fontSize, y, fontOverride)}${body()}</text>`);
@@ -1969,11 +2451,19 @@ export function svgForState(
       paintLine([punchIdx], punchSize, punchY, { mixItalic: true });
       if (trailIdxs.length) paintLine(trailIdxs, trailSize, trailY);
     } else {
-      paintLine(
-        words.map((_, i) => i),
-        size,
-        0,
-      );
+      const rows = allowTwoLines
+        ? wrapCaptionRows(
+            words.map((_, i) => i),
+            words,
+            size,
+            captionMaxW,
+            font.charW,
+            forceWrap,
+          )
+        : [words.map((_, i) => i)];
+      const lineGap = Math.round(size * 1.12);
+      const y0 = rows.length <= 1 ? 0 : -((rows.length - 1) * lineGap) / 2;
+      rows.forEach((row, ri) => paintLine(row, size, y0 + ri * lineGap));
     }
 
     parts.push(
@@ -1996,8 +2486,11 @@ export function svgForState(
     }
   }
 
-  const size = opts.responsive ? `width="100%" height="100%"` : `width="${W}" height="${H}"`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" ${size} viewBox="0 0 ${W} ${H}">${parts.join("")}</svg>`;
+  const size = opts.responsive
+    ? `width="100%" height="100%" style="display:block;width:100%;height:100%"`
+    : `width="${W}" height="${H}"`;
+  // meet keeps OUT_W×OUT_H type scale identical to the live player / export frame.
+  return `<svg xmlns="http://www.w3.org/2000/svg" ${size} viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${parts.join("")}</svg>`;
 }
 
 /** Soft center matte used as a preview stand-in for person segmentation. */
@@ -2019,11 +2512,9 @@ export function previewPersonMaskSvg(): string {
 }
 
 /** CSS preview of the grade. Export uses the exact ffmpeg chain in edit-grade. */
-export function cssGradeFilter(grade: GradeLookId, styleId: EditStyleId, adjust?: GradeAdjust): string {
-  const css = cssGrade(grade, adjust).filter;
-  if (grade !== "neutral") return css;
-  const punch = styleId === "motion" ? "contrast(1.08) saturate(1.1)" : "";
-  return [punch, css === "none" ? "" : css].filter(Boolean).join(" ") || "none";
+export function cssGradeFilter(grade: GradeLookId, _styleId: EditStyleId, adjust?: GradeAdjust): string {
+  // Neutral = off. No default motion punch — live must match an untouched export.
+  return cssGrade(grade, adjust).filter;
 }
 
 /** Suggested on-screen time so a graphic can finish building and be read. */
@@ -2065,6 +2556,7 @@ function sanitizeLook(raw: unknown, styleId: EditStyleId): CaptionLook {
     strokeColor: hexOr(o.strokeColor, d.strokeColor),
     effect: isCaptionEffectId(o.effect) ? o.effect : d.effect,
     shadowColor: hexOr(o.shadowColor, d.shadowColor),
+    boxColor: hexOr(o.boxColor, d.boxColor),
     mixFont,
     ...(() => {
       const casing: CaptionCasing = isCaptionCasing(o.casing)
@@ -2086,8 +2578,10 @@ function sanitizeLook(raw: unknown, styleId: EditStyleId): CaptionLook {
     strikethrough: typeof o.strikethrough === "boolean" ? o.strikethrough : d.strikethrough,
     x: Math.max(0.08, Math.min(0.92, num(o.x, d.x))),
     y: Math.max(0.2, Math.min(0.92, num(o.y, d.y))),
-    scale: Math.max(0.55, Math.min(1.85, num(o.scale, d.scale))),
+    scale: Math.max(0.55, Math.min(2.4, num(o.scale, d.scale))),
     rotate: Math.max(-40, Math.min(40, num(o.rotate, d.rotate))),
+    wordsPerChunk: Math.max(0, Math.min(8, Math.round(num(o.wordsPerChunk, d.wordsPerChunk)))),
+    wrapLines: typeof o.wrapLines === "boolean" ? o.wrapLines : d.wrapLines,
   };
 }
 
@@ -2253,6 +2747,7 @@ export function sanitizeEditDoc(raw: unknown, baseWords: EditWord[], durationSec
     hook: typeof l.hook === "boolean" ? l.hook : defaults.hook,
     inserts: typeof l.inserts === "boolean" ? l.inserts : defaults.inserts,
     popups: typeof l.popups === "boolean" ? l.popups : defaults.popups,
+    letterbox: typeof l.letterbox === "boolean" ? l.letterbox : defaults.letterbox,
   };
 
   const grade: GradeLookId = isGradeLookId(o.grade) ? o.grade : "neutral";
@@ -2277,13 +2772,16 @@ export function sanitizeEditDoc(raw: unknown, baseWords: EditWord[], durationSec
       .slice(0, 120),
     hookKicker: String(o.hookKicker ?? "")
       .replace(/[\u2013\u2014]/g, "-")
-      .trim()
-      .slice(0, 48),
+      .split("\n")
+      .map((l) => l.trim().slice(0, 48))
+      .filter(Boolean)
+      .slice(0, 4)
+      .join("\n"),
     hookLines: Array.isArray(o.hookLines)
       ? (o.hookLines as unknown[])
-          .map((l) => String(l ?? "").replace(/[\u2013\u2014]/g, "-").trim().slice(0, 40))
+          .map((l) => String(l ?? "").replace(/[\u2013\u2014]/g, "-").trim().slice(0, 48))
           .filter(Boolean)
-          .slice(0, 5)
+          .slice(0, 6)
       : parseHookLines(String(o.hookTitle ?? ""), null),
     hookTemplate: isHookTemplateId(o.hookTemplate) ? o.hookTemplate : "bar",
     hookLook: sanitizeHookLook(o.hookLook),
@@ -2299,6 +2797,9 @@ export function sanitizeEditDoc(raw: unknown, baseWords: EditWord[], durationSec
     adjust: sanitizeAdjust(o.adjust),
     output: sanitizeOutput(o.output),
     audioCleanup: o.audioCleanup !== false,
+    bgMusic: o.bgMusic === true,
+    bgMusicBed: isBgMusicBedChoice(o.bgMusicBed) ? o.bgMusicBed : "auto",
+    captionLayout: sanitizeCaptionLayout(o.captionLayout),
   };
 }
 
@@ -2318,10 +2819,10 @@ export function upgradeEditDoc(doc: EditDoc): EditDoc {
     ...doc,
     words: repairWordTimings(doc.words ?? [], doc.durationSec),
     captionHide: Array.isArray(doc.captionHide) ? doc.captionHide : [],
-    hookKicker: String(doc.hookKicker ?? "").trim().slice(0, 48),
+    hookKicker: parseHookField(doc.hookKicker, 4).join("\n"),
     hookTemplate: isHookTemplateId(doc.hookTemplate) ? doc.hookTemplate : "bar",
     hookLines: Array.isArray(doc.hookLines)
-      ? doc.hookLines
+      ? doc.hookLines.map((l) => String(l ?? "").trim().slice(0, 48)).filter(Boolean).slice(0, 6)
       : parseHookLines(doc.hookTitle ?? "", null),
     hookLook: sanitizeHookLook(doc.hookLook),
     hookSec: clampHookSec(doc.hookSec ?? HOOK_SECONDS),
@@ -2333,5 +2834,7 @@ export function upgradeEditDoc(doc: EditDoc): EditDoc {
     },
     adjust: { ...DEFAULT_ADJUST, ...(doc.adjust ?? {}) },
     output: doc.output ?? DEFAULT_OUTPUT,
+    bgMusic: doc.bgMusic === true,
+    bgMusicBed: isBgMusicBedChoice(doc.bgMusicBed) ? doc.bgMusicBed : "auto",
   });
 }

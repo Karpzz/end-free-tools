@@ -14,6 +14,8 @@ import { promisify } from "util";
 
 import sharp from "sharp";
 
+import { embedCaptionFontsInSvg } from "@/lib/edit-fonts";
+
 import {
   claudeJsonCompletion,
   getAnthropicApiKey,
@@ -29,6 +31,12 @@ import {
 } from "@/lib/edit-grade";
 import { sanitizeArtSvg, SLOW_KINDS } from "@/lib/edit-graphics";
 import { writePersonMatteStream } from "@/lib/edit-matte";
+import { inferCaptionLayout } from "@/lib/edit-caption-layout";
+import {
+  applyStyleTemplate,
+  getStyleTemplate,
+  isStyleTemplateId,
+} from "@/lib/edit-style-templates";
 import {
   cutAt,
   defaultLayers,
@@ -41,6 +49,7 @@ import {
   outputDuration,
   overlayMarks,
   planOverlay,
+  cutOptsForPacing,
   silenceCuts,
   rescueOverlaysFromCuts,
   POPUP_KINDS,
@@ -60,6 +69,7 @@ import {
   insertFfmpegAnimFilters,
   sanitizeMotion,
 } from "@/lib/edit-motion";
+import { resolveBgMusicBed, resolveViralBedFile } from "@/lib/edit-music";
 import { buildSfxTrack, sfxCuesFromPopups } from "@/lib/edit-sfx";
 import {
   EDIT_THEMES,
@@ -693,7 +703,7 @@ export function docFromRecipe(args: {
         end: z.end,
         scale: z.scale,
       }));
-  return rescueOverlaysFromCuts({
+  const base = rescueOverlaysFromCuts({
     styleId,
     durationSec,
     words: words.map((w) => ({ ...w })),
@@ -725,7 +735,12 @@ export function docFromRecipe(args: {
           rotate: typeof c.rotate === "number" ? Math.max(-40, Math.min(40, c.rotate)) : 0,
         })),
     zooms,
-    cuts: silenceCuts(words, durationSec, 0.32),
+    // Conservative common-sense cuts; render route may refine further with Claude.
+    cuts: silenceCuts(
+      words,
+      durationSec,
+      cutOptsForPacing(input.pacing ?? "smooth"),
+    ),
     inserts: [],
     popups: (() => {
       if (captionsOnly) return [];
@@ -783,7 +798,17 @@ export function docFromRecipe(args: {
     adjust: { ...DEFAULT_ADJUST },
     output: { ...DEFAULT_OUTPUT },
     audioCleanup: input.modules.audioCleanup,
+    bgMusic: false,
+    bgMusicBed: "auto",
+    captionLayout:
+      analysis.captionLayout ?? inferCaptionLayout(analysis.formatGuess),
   });
+
+  // "auto" is resolved by the style director after this — seed a safe pack first.
+  const styleTpl = isStyleTemplateId(input.styleTemplate)
+    ? input.styleTemplate
+    : getStyleTemplate("dual-pill").id;
+  return applyStyleTemplate(base, styleTpl);
 }
 
 /* ------------------------------------------------------------------ */
@@ -880,7 +905,7 @@ async function writeOverlayStream(
   lines.push(`file '${lastFile}'`);
 
   await mapLimit(jobs, 4, async (job) => {
-    await sharp(Buffer.from(job.svg))
+    await sharp(Buffer.from(embedCaptionFontsInSvg(job.svg)))
       .png({ compressionLevel: 2 })
       .toFile(path.join(framesDir, job.file));
   });
@@ -905,6 +930,77 @@ async function hasAudioStream(videoPath: string): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+/** color_transfer / primaries / space from the first video stream (csv). */
+async function probeColorMeta(videoPath: string): Promise<string> {
+  try {
+    const { stdout } = await execFileAsync(
+      "ffprobe",
+      [
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-show_entries",
+        "stream=color_transfer,color_primaries,color_space",
+        "-of",
+        "csv=p=0",
+        videoPath,
+      ],
+      { timeout: 15_000 },
+    );
+    return stdout.trim().toLowerCase();
+  } catch {
+    return "";
+  }
+}
+
+/** iPhone HLG / PQ / BT.2020 — browsers tone-map these; raw ffmpeg does not. */
+function isHdrColorMeta(meta: string): boolean {
+  return /arib-std-b67|smpte2084|smpte2094|bt2020/.test(meta);
+}
+
+const BT709_OUTPUT_ARGS = [
+  "-colorspace",
+  "bt709",
+  "-color_primaries",
+  "bt709",
+  "-color_trc",
+  "bt709",
+  "-color_range",
+  "tv",
+] as const;
+
+/**
+ * Keep the take’s HDR tags on the export so Safari / QuickTime tone-map it the
+ * same way as the live `kind=source` preview. Baking HLG→BT.709 was washing
+ * colour vs the player.
+ */
+function outputColorArgs(meta: string): readonly string[] {
+  if (!isHdrColorMeta(meta)) return BT709_OUTPUT_ARGS;
+  if (meta.includes("smpte2084")) {
+    return [
+      "-colorspace",
+      "bt2020nc",
+      "-color_primaries",
+      "bt2020",
+      "-color_trc",
+      "smpte2084",
+      "-color_range",
+      "tv",
+    ] as const;
+  }
+  return [
+    "-colorspace",
+    "bt2020nc",
+    "-color_primaries",
+    "bt2020",
+    "-color_trc",
+    "arib-std-b67",
+    "-color_range",
+    "tv",
+  ] as const;
 }
 
 /** Zooms re-timed onto the output timeline (split/dropped around cuts). */
@@ -937,12 +1033,8 @@ function zoomFilter(zooms: EditZoom[]): string | null {
 }
 
 function gradeFilters(doc: EditDoc): string[] {
-  const filters = ffmpegGradeFilters(doc.grade, doc.adjust);
-  // Motion style keeps its light punch when no look is chosen.
-  if (doc.grade === "neutral" && doc.styleId === "motion") {
-    filters.unshift("eq=contrast=1.08:saturation=1.1");
-  }
-  return filters;
+  // Neutral / Off = no look and no sneaky style punch — footage stays untouched.
+  return ffmpegGradeFilters(doc.grade, doc.adjust);
 }
 
 /** Half-open [start, end) so boundary frames/samples are not double-dropped. */
@@ -960,13 +1052,18 @@ function keepExpr(cuts: EditRange[]): string | null {
  */
 function audioCutFilters(
   kept: EditRange[],
-  opts: { cleanup: boolean; sfxIn: number | null },
+  opts: {
+    cleanup: boolean;
+    sfxIn: number | null;
+    musicIn: number | null;
+    outDuration: number;
+  },
 ): string[] {
   const lines: string[] = [];
   if (!kept.length) return lines;
 
   // ~1 frame of audio blend — no click, no smeared syllable.
-  const XFADE = 0.033;
+  const XFADE = 0.05; // ~3 frames @30 — match softer video joins, less clicky
 
   kept.forEach((r, i) => {
     const dur = Math.max(0.05, r.end - r.start);
@@ -977,6 +1074,7 @@ function audioCutFilters(
     lines.push(
       `[0:a:0]atrim=${start.toFixed(3)}:${end.toFixed(3)},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.006,afade=t=out:st=${Math.max(0.01, end - start - 0.006).toFixed(3)}:d=0.006[ac${i}]`,
     );
+    void dur;
   });
 
   let voice: string;
@@ -1000,11 +1098,28 @@ function audioCutFilters(
 
   let chain = "";
   if (opts.cleanup) chain = "highpass=f=80,loudnorm=I=-14:TP=-1.5:LRA=11";
-  if (opts.sfxIn != null) {
+
+  const mixIns: string[] = [];
+  // Always land voice on [vo] when we need to amix extras.
+  if (opts.sfxIn != null || opts.musicIn != null) {
     if (chain) lines.push(`${voice}${chain}[vo]`);
     else lines.push(`${voice}anull[vo]`);
-    lines.push(`[${opts.sfxIn}:a]volume=0.7[sfx]`);
-    lines.push(`[vo][sfx]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[a]`);
+    mixIns.push("[vo]");
+    if (opts.sfxIn != null) {
+      lines.push(`[${opts.sfxIn}:a]volume=0.7[sfx]`);
+      mixIns.push("[sfx]");
+    }
+    if (opts.musicIn != null) {
+      // Soft under-voice bed — loop/trim to cut length, gentle duck under speech.
+      const bedDur = Math.max(0.5, opts.outDuration).toFixed(3);
+      lines.push(
+        `[${opts.musicIn}:a]aloop=loop=-1:size=2e+09,atrim=0:${bedDur},asetpts=PTS-STARTPTS,afade=t=in:d=0.4,afade=t=out:st=${Math.max(0.2, opts.outDuration - 0.6).toFixed(3)}:d=0.6,volume=0.18[bed]`,
+      );
+      mixIns.push("[bed]");
+    }
+    lines.push(
+      `${mixIns.join("")}amix=inputs=${mixIns.length}:duration=first:dropout_transition=0:normalize=0[a]`,
+    );
   } else if (chain) {
     lines.push(`${voice}${chain}[a]`);
   } else if (kept.length === 1) {
@@ -1034,16 +1149,57 @@ async function runFfmpeg(ffArgs: string[], outPath: string, timeout: number): Pr
   await fs.rename(tmpOut, outPath);
 }
 
-/** Light 720x1280 H.264 copy of the take for the in-browser editor preview. */
+/**
+ * Light 720×1280 proxy for the live editor.
+ * Keeps the upload’s colour tags (incl. iPhone HLG) so the browser shows the
+ * same look as the original clip — no SDR bake on preview.
+ */
 export async function ensurePreviewProxy(sourcePath: string, outPath: string): Promise<void> {
-  if (await fs.stat(outPath).catch(() => null)) return;
+  const sourceMeta = await probeColorMeta(sourcePath);
+  const sourceHdr = isHdrColorMeta(sourceMeta);
+  const existing = await fs.stat(outPath).catch(() => null);
+  if (existing) {
+    const prevMeta = await probeColorMeta(outPath);
+    // Rebuild only if we previously stripped HDR off an HDR take.
+    if (!(sourceHdr && !isHdrColorMeta(prevMeta))) return;
+  }
   const audio = await hasAudioStream(sourcePath);
+  // Scale only — never colorspace-convert; that was washing the original look.
+  const vf = [
+    "scale=720:1280:force_original_aspect_ratio=increase",
+    "crop=720:1280",
+    "setsar=1",
+    "format=yuv420p",
+  ].join(",");
+  const colorArgs = sourceHdr
+    ? sourceMeta.includes("smpte2084")
+      ? ([
+          "-colorspace",
+          "bt2020nc",
+          "-color_primaries",
+          "bt2020",
+          "-color_trc",
+          "smpte2084",
+          "-color_range",
+          "tv",
+        ] as const)
+      : ([
+          "-colorspace",
+          "bt2020nc",
+          "-color_primaries",
+          "bt2020",
+          "-color_trc",
+          "arib-std-b67",
+          "-color_range",
+          "tv",
+        ] as const)
+    : ([] as const);
   const args = [
     "-y",
     "-i",
     sourcePath,
     "-vf",
-    "scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,setsar=1",
+    vf,
     "-c:v",
     "libx264",
     "-preset",
@@ -1054,11 +1210,12 @@ export async function ensurePreviewProxy(sourcePath: string, outPath: string): P
     "15",
     "-pix_fmt",
     "yuv420p",
+    ...colorArgs,
   ];
   if (audio) args.push("-c:a", "aac", "-b:a", "128k");
   else args.push("-an");
   args.push("-movflags", "+faststart");
-  await runFfmpeg(args, outPath, 120_000);
+  await runFfmpeg(args, outPath, 180_000);
 }
 
 function insertInputs(doc: EditDoc): EditInsert[] {
@@ -1125,8 +1282,10 @@ export async function renderEditDoc(args: {
   }
 
   const graph: string[] = [];
-  // Base: scale source
+  // Scale only — do not colorspace-convert HDR. Export keeps HLG/PQ tags so it
+  // matches the live source preview (Safari tone-map), instead of a washed SDR bake.
   const pre = ffmpegPreFilters(doc.adjust);
+  const sourceMeta = await probeColorMeta(sourcePath);
   graph.push(
     `[0:v]${[...pre, `scale=${W}:${H}:force_original_aspect_ratio=increase:flags=lanczos`, `crop=${W}:${H}`, "setsar=1", `fps=${FPS}`].join(",")}[src]`,
   );
@@ -1166,7 +1325,7 @@ export async function renderEditDoc(args: {
   }
 
   if (kept.length > 1) {
-    const XFADE_V = 3 / FPS; // 3-frame dissolve — hides pose pops on match-cuts
+    const XFADE_V = 5 / FPS; // ~5-frame dissolve — softer, less noticeable joins
     // Phone HEVC often keeps TB 1/600 after trim; xfade requires matching
     // timebases on both inputs — force 1/FPS on every kept segment.
     kept.forEach((r, i) => {
@@ -1249,6 +1408,7 @@ export async function renderEditDoc(args: {
 
   const audio = await hasAudioStream(sourcePath);
   let sfxIn: number | null = null;
+  let musicIn: number | null = null;
   if (audio && doc.layers.popups && doc.popups.length) {
     try {
       const cues = sfxCuesFromPopups(doc.popups, doc.durationSec).map((c) => ({
@@ -1265,6 +1425,19 @@ export async function renderEditDoc(args: {
       console.warn("[editing-render] sfx skipped", err instanceof Error ? err.message : err);
     }
   }
+  if (audio && doc.bgMusic) {
+    try {
+      const bedId = resolveBgMusicBed(doc);
+      const bedPath = resolveViralBedFile(bedId);
+      if (bedPath) {
+        musicIn = nextIn;
+        ffArgs.push("-i", bedPath);
+        nextIn += 1;
+      }
+    } catch (err) {
+      console.warn("[editing-render] bg music skipped", err instanceof Error ? err.message : err);
+    }
+  }
   if (audio) {
     // Always rebuild audio from kept ranges so cuts stay in sync with video
     // (aselect can leave packet edges / clock drift vs select+setpts).
@@ -1272,6 +1445,8 @@ export async function renderEditDoc(args: {
       ...audioCutFilters(kept, {
         cleanup: Boolean(doc.audioCleanup),
         sfxIn,
+        musicIn,
+        outDuration,
       }),
     );
   }
@@ -1287,6 +1462,7 @@ export async function renderEditDoc(args: {
     upscale ? "18" : "20",
     "-pix_fmt",
     "yuv420p",
+    ...outputColorArgs(sourceMeta),
     "-movflags",
     "+faststart",
     "-t",

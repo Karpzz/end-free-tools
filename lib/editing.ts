@@ -26,8 +26,8 @@ export const GRADE_PRESETS: {
 }[] = [
   {
     id: "neutral",
-    label: "Neutral",
-    hint: "True",
+    label: "Off",
+    hint: "No grade",
     image: "/editing/grades/neutral.jpg",
   },
   {
@@ -63,7 +63,7 @@ export const DEFAULT_EDITING_MODULES: EditingModules = {
   broll: true,
   zoomsFx: false,
   motionGraphics: true,
-  colourGrading: true,
+  colourGrading: false,
   musicMood: true,
   audioCleanup: true,
 };
@@ -474,6 +474,11 @@ export type EditingInput = {
   modules: EditingModules;
   editStyle?: EditStyleId;
   theme?: EditThemeId;
+  /**
+   * Curated @mr.iliquid hook + caption pack, or `"auto"` so Claude picks
+   * template + caption Y + hook font from the library on first render.
+   */
+  styleTemplate?: string;
   elements?: EditElements;
   /** 0–100 visual density for auto graphics. */
   visualIntensity?: number;
@@ -497,6 +502,7 @@ export const DEFAULT_EDITING_INPUT: EditingInput = {
   modules: { ...DEFAULT_EDITING_MODULES },
   editStyle: "captions",
   theme: "big-type",
+  styleTemplate: "auto",
   // Captions default = no graphics pack.
   elements: {
     motion: false,
@@ -510,13 +516,12 @@ export const DEFAULT_EDITING_INPUT: EditingInput = {
   autoVisuals: false,
   captionStyle: "bold-operator",
   gradePreset: "neutral",
-  pacing: "tight-jump-cut",
+  pacing: "smooth",
   scriptContext: "",
   offer: "",
   brandVoice: "",
   cta: "",
 };
-
 export type VideoAnalysis = AnalyzedVideo & {
   analyzedAt: string;
   /** Server job holding the uploaded take for render / re-render. */
@@ -675,7 +680,7 @@ export function normalizeModules(raw: unknown): EditingModules {
     broll: asBool(o.broll, true),
     zoomsFx: asBool(o.zoomsFx, false),
     motionGraphics: asBool(o.motionGraphics, true),
-    colourGrading: asBool(o.colourGrading, true),
+    colourGrading: asBool(o.colourGrading, false),
     musicMood: asBool(o.musicMood, true),
     audioCleanup: asBool(o.audioCleanup, true),
   };
@@ -916,6 +921,8 @@ export type EditingSession = {
   previewUrl: string;
   edit: EditDoc;
   exported?: RenderedVideo;
+  /** 5s “Render this part” check — separate from full `exported`. */
+  exportedPart?: RenderedVideo;
   /** JSON of the doc that produced `exported`, to flag unexported changes. */
   exportedKey?: string;
   /** Vision director output: per-part graphic ideas for this take. */
@@ -931,6 +938,37 @@ export type EditingSession = {
   magnet?: boolean;
   timelineZoom?: number;
 };
+
+/**
+ * Live player URL for the original upload.
+ * Re-encoded preview.mp4 proxies wash HDR / HLG colour — never use those here.
+ *
+ * Default stamp is stable so edit-doc saves do not remount `<video>` / kill playback.
+ * Pass a new stamp only when the source file itself is replaced.
+ */
+export function livePreviewUrl(
+  jobId: string,
+  stamp: string | number = "source",
+): string {
+  return `/api/editing/video/${encodeURIComponent(jobId)}?kind=source&v=${stamp}`;
+}
+
+function isSourcePreviewUrl(url: string | undefined, jobId: string): boolean {
+  if (!url) return false;
+  const prefix = `/api/editing/video/${encodeURIComponent(jobId)}?`;
+  return url.startsWith(prefix) && url.includes("kind=source");
+}
+
+/** Point the session player at the original take (keeps edit/export URLs intact). */
+export function withLivePreview(session: EditingSession): EditingSession {
+  const url = livePreviewUrl(session.jobId);
+  if (session.previewUrl === url) return session;
+  // Normalize legacy `?v=<timestamp>` source URLs once, then stay put.
+  if (isSourcePreviewUrl(session.previewUrl, session.jobId)) {
+    return { ...session, previewUrl: url };
+  }
+  return { ...session, previewUrl: url };
+}
 
 function writeSessionStore(raw: string) {
   try {
@@ -950,7 +988,7 @@ export function saveEditingSession(session: EditingSession) {
   try {
     // Cap undo stacks so localStorage stays under typical quotas.
     const slim: EditingSession = {
-      ...session,
+      ...withLivePreview(session),
       historyPast: (session.historyPast ?? []).slice(-8),
       historyFuture: (session.historyFuture ?? []).slice(0, 8),
       versions: (session.versions ?? []).slice(-8),
@@ -970,9 +1008,10 @@ export function loadEditingSession(): EditingSession | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as EditingSession;
     if (!(parsed?.jobId && parsed.edit)) return null;
-    // Migrate older sessionStorage-only sessions into localStorage.
-    writeSessionStore(raw);
-    return parsed;
+    const next = withLivePreview(parsed);
+    // Migrate older sessionStorage-only / washed-preview sessions.
+    writeSessionStore(JSON.stringify(next));
+    return next;
   } catch {
     return null;
   }

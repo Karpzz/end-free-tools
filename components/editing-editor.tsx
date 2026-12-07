@@ -8,20 +8,19 @@ import {
   EyeOff,
   Film,
   ImageIcon,
+  LayoutTemplate,
   Loader2,
   Magnet,
   MessageSquareQuote,
+  Music2,
   Palette,
   PanelRight,
   Pause,
   Play,
-  Plus,
   Redo2,
   RefreshCw,
   Save,
   Scissors,
-  Shapes,
-  Sparkles,
   Star,
   Timer,
   Trash2,
@@ -38,6 +37,7 @@ import {
   useReducer,
   useRef,
   useState,
+  type MutableRefObject,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -45,14 +45,16 @@ import {
 import {
   BrollPanel,
   ColorPanel,
-  GraphicsPanel,
   HooksPanel,
-  IdeasPanel,
+  MusicPanel,
+  TextPanel,
 } from "@/components/editing-panels";
+import { StylesPanel } from "@/components/editing-style-templates";
 import {
-  ColorRow,
-  ColorStack,
-  Dropdown,
+  STYLE_TEMPLATES,
+  matchingStyleTemplate,
+} from "@/lib/edit-style-templates";
+import {
   Legend,
   SectionTitle,
   SmallBtn,
@@ -61,19 +63,13 @@ import {
 } from "@/components/editing-ui";
 import { buttonVariants } from "@/components/ui/button";
 import { cssGrade } from "@/lib/edit-grade";
-import type { EditIdeasPlan, GradeSuggestion, IdeaBeat } from "@/lib/edit-ideas";
+import type { GradeSuggestion } from "@/lib/edit-ideas";
 import {
   DEFAULT_INSERT_MOTION,
   insertMotionStyle,
   sanitizeMotion,
 } from "@/lib/edit-motion";
 import {
-  CAPTION_EFFECTS,
-  CAPTION_FONTS,
-  CAPTION_SIZES,
-  CAPTION_TEMPLATES,
-  applyCaptionTemplate,
-  cleanWord,
   cssGradeFilter,
   cutAt,
   keptRanges,
@@ -87,12 +83,12 @@ import {
   insertAt,
   isStillInsert,
   isWordCut,
-  matchingCaptionTemplate,
   normalizeRanges,
   outputDuration,
   planOverlay,
   round2,
   rescueOverlaysFromCuts,
+  cutOptsForPacing,
   silenceCuts,
   subtractRange,
   svgForState,
@@ -108,10 +104,9 @@ import {
   type OverlayPlan,
 } from "@/lib/edit-overlay";
 import {
-  EDIT_THEMES,
   loadEditingSession,
   saveEditingSession,
-  type EditThemeId,
+  withLivePreview,
   type EditingSession,
   type EditingVersion,
   type RenderedVideo,
@@ -125,6 +120,7 @@ import {
   type TimelineSelection,
 } from "@/lib/editing-snap";
 import type { StockHint, StockMoment } from "@/lib/editing-stock";
+import { resolveBgMusicBed, VIRAL_BEDS } from "@/lib/edit-music-catalog";
 import { CaptionTransformOverlay } from "@/components/editing-caption-transform";
 import { NleTimeline } from "@/components/editing-nle-timeline";
 import { ThumbnailPanel } from "@/components/editing-thumbnail";
@@ -211,6 +207,8 @@ function ensureDoc(doc: EditDoc): EditDoc {
     hookKicker: upgraded.hookKicker ?? "",
     hookLines: upgraded.hookLines ?? [],
     hookLook: upgraded.hookLook,
+    bgMusic: upgraded.bgMusic === true,
+    bgMusicBed: upgraded.bgMusicBed ?? "auto",
   };
 }
 
@@ -254,7 +252,7 @@ function MiniScrubber({
   const scrub = (clientX: number) => onSeek(timeFromClientX(clientX));
 
   return (
-    <div className="mx-auto w-full max-w-[360px] space-y-1.5 pt-1">
+    <div className="mx-auto w-full max-w-[min(100%,280px)] space-y-1.5 pt-1 sm:max-w-[360px]">
       <div
         ref={trackRef}
         role="slider"
@@ -350,11 +348,14 @@ function Player({
   videoRef,
   previewUrl,
   exported,
+  exportLabel,
+  canViewExport,
   view,
   onView,
   onActiveWord,
   onTime,
   jobId,
+  transportRef,
   handle,
   onHandleMove,
   captionSelected,
@@ -376,11 +377,16 @@ function Player({
   videoRef: RefObject<HTMLVideoElement | null>;
   previewUrl: string;
   exported?: RenderedVideo;
+  /** Badge on the Export tab player (Full draft / Part · 5s). */
+  exportLabel?: string;
+  canViewExport?: boolean;
   view: ViewMode;
   onView: (v: ViewMode) => void;
   onActiveWord: (i: number) => void;
   onTime: (t: number) => void;
   jobId: string;
+  /** Shared play/pause for Space — cut-safe, same path as click. */
+  transportRef?: MutableRefObject<{ toggle: () => void } | null>;
   /** Selected graphic: drag on the video to reposition it. */
   handle?: { x: number; y: number; start: number; end: number } | null;
   onHandleMove?: (x: number, y: number) => void;
@@ -420,6 +426,7 @@ function Player({
   const docRef = useRef(doc);
   const activeRef = useRef(-1);
   const insertVideoRef = useRef<HTMLVideoElement | null>(null);
+  const musicRef = useRef<HTMLAudioElement | null>(null);
   const personCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const matteCacheRef = useRef(new Set<string>());
   const lastMaskRef = useRef<string | null>(null);
@@ -427,11 +434,70 @@ function Player({
   const bridgeRef = useRef<HTMLVideoElement | null>(null);
   const bridgePrimeRef = useRef<number | null>(null);
   const jumpingRef = useRef(false);
+  /** User intends playback — survives seek pauses / Export tab hide. */
+  const wantPlayingRef = useRef(false);
   const needsBehind = hasBehindCallouts(doc);
+  const bgMusicOn = doc.bgMusic === true;
+  const musicBed = useMemo(() => {
+    if (!bgMusicOn) return null;
+    const id = resolveBgMusicBed(doc);
+    return VIRAL_BEDS.find((b) => b.id === id) ?? VIRAL_BEDS[0]!;
+  }, [
+    bgMusicOn,
+    doc.bgMusicBed,
+    doc.look?.effect,
+    doc.look?.casing,
+    doc.look?.italic,
+    doc.hookTemplate,
+    doc.durationSec,
+    doc.grade,
+  ]);
+  const musicSrc = musicBed ? `/editing/music/${musicBed.file}` : null;
 
   useEffect(() => {
     docRef.current = doc;
   }, [doc]);
+
+  /** Keep viral bed locked to the edit timeline while the take plays. */
+  const syncMusic = useCallback(
+    (sourceT: number, shouldPlay: boolean) => {
+      const audio = musicRef.current;
+      if (!audio || !bgMusicOn || !musicSrc) {
+        audio?.pause();
+        return;
+      }
+      const kept = keptRanges(docRef.current.cuts, docRef.current.durationSec);
+      const outT = Math.max(0, mapToOutput(kept, sourceT));
+      const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 45;
+      const target = outT % dur;
+      if (Math.abs(audio.currentTime - target) > 0.35) {
+        try {
+          audio.currentTime = target;
+        } catch {
+          /* ignore seek race before metadata */
+        }
+      }
+      audio.playbackRate = speed;
+      audio.volume = 0.18;
+      if (shouldPlay && audio.paused) void audio.play().catch(() => undefined);
+      if (!shouldPlay && !audio.paused) audio.pause();
+    },
+    [bgMusicOn, musicSrc, speed],
+  );
+
+  useEffect(() => {
+    if (!bgMusicOn || !musicSrc) {
+      musicRef.current?.pause();
+      return;
+    }
+    syncMusic(t, playing && (view === "live" || view === "compare"));
+  }, [bgMusicOn, musicSrc, playing, speed, syncMusic, t, view]);
+
+  useEffect(() => {
+    return () => {
+      musicRef.current?.pause();
+    };
+  }, []);
 
   useEffect(() => {
     if (view !== "live" && view !== "compare" && view !== "before") return;
@@ -462,11 +528,12 @@ function Player({
             }
           }
           const cut = cutAt(d.cuts, v.currentTime);
-          if (cut && !v.paused && !jumpingRef.current) {
+          if (cut && (wantPlayingRef.current || !v.paused) && !jumpingRef.current) {
             const next = playableTime(d.cuts, d.durationSec, cut.end + 0.001);
             const kept = keptRanges(d.cuts, d.durationSec);
             const last = kept[kept.length - 1];
             if (!last || cut.end >= last.end - 0.02) {
+              wantPlayingRef.current = false;
               v.pause();
               v.currentTime = last ? Math.max(last.start, last.end - 0.05) : 0;
             } else if (
@@ -486,6 +553,9 @@ function Player({
                 bridge.style.opacity = "0";
                 jumpingRef.current = false;
                 bridgePrimeRef.current = null;
+                if (wantPlayingRef.current && v.paused) {
+                  void v.play().catch(() => undefined);
+                }
               };
               const onReady = () => {
                 v.removeEventListener("seeked", onReady);
@@ -504,6 +574,9 @@ function Player({
               }, 200);
             } else {
               v.currentTime = next;
+              if (wantPlayingRef.current && v.paused) {
+                void v.play().catch(() => undefined);
+              }
             }
           }
         }
@@ -512,6 +585,9 @@ function Player({
           lastT = now;
           setT(now);
           onTime(now);
+          if (bgMusicOn && (view === "live" || view === "compare")) {
+            syncMusic(now, !v.paused);
+          }
           let active = -1;
           for (let i = 0; i < d.words.length; i++) {
             const w = d.words[i]!;
@@ -535,7 +611,7 @@ function Player({
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [view, videoRef, onActiveWord, onTime]);
+  }, [view, videoRef, onActiveWord, onTime, bgMusicOn, syncMusic]);
 
   // Warm rembg + prefetch alpha masks for each behind window.
   useEffect(() => {
@@ -822,10 +898,16 @@ function Player({
     if (insertVideoRef.current) insertVideoRef.current.playbackRate = speed;
   }, [speed, videoRef]);
 
-  const toggle = () => {
+  const toggle = useCallback(() => {
     const v = videoRef.current;
     if (!v) return;
-    if (v.paused) {
+    // Export tab: don't fight the draft player — flip intent for when we return.
+    if (view === "export") {
+      wantPlayingRef.current = !wantPlayingRef.current;
+      return;
+    }
+    if (!(wantPlayingRef.current && !v.paused)) {
+      wantPlayingRef.current = true;
       // Never start inside a silence cut — jump to the first playable frame.
       const safe = playableTime(doc.cuts, doc.durationSec, v.currentTime);
       if (Math.abs(safe - v.currentTime) > 0.02) {
@@ -834,13 +916,13 @@ function Player({
         const finish = () => {
           v.muted = resumeMuted;
           v.removeEventListener("seeked", finish);
-          void v.play().catch(() => undefined);
+          if (wantPlayingRef.current) void v.play().catch(() => undefined);
         };
         v.addEventListener("seeked", finish);
         window.setTimeout(() => {
           v.removeEventListener("seeked", finish);
           if (v.muted && !resumeMuted) v.muted = false;
-          if (v.paused) void v.play().catch(() => undefined);
+          if (wantPlayingRef.current && v.paused) void v.play().catch(() => undefined);
         }, 250);
         v.currentTime = safe;
         setT(safe);
@@ -849,23 +931,73 @@ function Player({
       }
       void v.play().catch(() => undefined);
       void insertVideoRef.current?.play().catch(() => undefined);
+      syncMusic(v.currentTime, true);
     } else {
+      wantPlayingRef.current = false;
       v.pause();
       insertVideoRef.current?.pause();
+      musicRef.current?.pause();
     }
-  };
+  }, [doc.cuts, doc.durationSec, onTime, syncMusic, videoRef, view]);
 
-  const showLive = view === "live" || view === "compare" || view === "before";
+  useEffect(() => {
+    if (!transportRef) return;
+    transportRef.current = { toggle };
+    return () => {
+      if (transportRef.current?.toggle === toggle) transportRef.current = null;
+    };
+  }, [toggle, transportRef]);
+
+  // Keep live <video> mounted on Export — only hide it. Resume if user wanted play.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (view === "export") {
+      if (!v.paused) v.pause();
+      insertVideoRef.current?.pause();
+      musicRef.current?.pause();
+      return;
+    }
+    if (view === "live" || view === "compare" || view === "before") {
+      // Restore clock if the element was ever reset.
+      if (Math.abs(v.currentTime - t) > 0.35 && Number.isFinite(t)) {
+        try {
+          v.currentTime = Math.max(0, t);
+        } catch {
+          /* ignore */
+        }
+      }
+      if (wantPlayingRef.current && v.paused && view !== "before") {
+        void v.play().catch(() => undefined);
+      }
+    }
+    // Only react to view changes — not every t tick.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: view gate only
+  }, [view, videoRef]);
+
+  const showLiveChrome = view === "live" || view === "compare" || view === "before";
+  const showExport = view === "export" && Boolean(exported);
   return (
     <div className="space-y-3">
+      {musicSrc ? (
+        <audio
+          key={musicSrc}
+          ref={musicRef}
+          src={musicSrc}
+          preload="auto"
+          loop
+          playsInline
+          className="hidden"
+        />
+      ) : null}
       <div
         className={cn(
           "grid gap-3",
-          view === "compare" ? "grid-cols-2" : "grid-cols-1",
+          view === "compare" ? "grid-cols-1 min-[420px]:grid-cols-2" : "grid-cols-1",
         )}
       >
         {view === "compare" ? (
-          <div className="relative aspect-[9/16] overflow-hidden rounded-2xl bg-black shadow-lg ring-1 ring-white/10">
+          <div className="relative mx-auto aspect-[9/16] h-[min(42dvh,380px)] w-[min(100%,calc(min(42dvh,380px)*9/16))] overflow-hidden rounded-2xl bg-black shadow-lg ring-1 ring-white/10 sm:h-auto sm:w-full sm:max-w-[360px]">
             <video
               src={previewUrl}
               muted
@@ -881,18 +1013,15 @@ function Player({
           </div>
         ) : null}
 
-        <div className="relative mx-auto aspect-[9/16] w-full max-w-[360px] overflow-hidden rounded-2xl bg-[#0a0a0a] shadow-[0_24px_80px_-24px_rgba(0,0,0,0.65)] ring-1 ring-white/10">
-          {view === "export" && exported ? (
-            <video
-              key={exported.videoUrl}
-              src={exported.videoUrl}
-              controls
-              autoPlay
-              playsInline
-              className="absolute inset-0 size-full object-contain"
-            />
-          ) : showLive ? (
-            <>
+        <div className="relative mx-auto aspect-[9/16] h-[min(42dvh,380px)] w-[min(100%,calc(min(42dvh,380px)*9/16))] overflow-hidden rounded-2xl bg-[#0a0a0a] shadow-[0_24px_80px_-24px_rgba(0,0,0,0.65)] ring-1 ring-white/10 sm:h-auto sm:w-full sm:max-w-[360px]">
+          {/* Live source always mounted so Export tab never remounts / resets playhead. */}
+          <div
+            className={cn(
+              "absolute inset-0",
+              showExport ? "invisible pointer-events-none" : "",
+            )}
+            aria-hidden={showExport || undefined}
+          >
               <video
                 ref={videoRef}
                 src={previewUrl}
@@ -901,10 +1030,12 @@ function Player({
                 onPlay={() => {
                   setPlaying(true);
                   void insertVideoRef.current?.play().catch(() => undefined);
+                  syncMusic(videoRef.current?.currentTime ?? t, true);
                 }}
                 onPause={() => {
                   setPlaying(false);
                   insertVideoRef.current?.pause();
+                  musicRef.current?.pause();
                 }}
                 onClick={toggle}
                 className="absolute inset-0 size-full cursor-pointer object-cover"
@@ -1045,7 +1176,7 @@ function Player({
                   Before
                 </span>
               ) : null}
-              {!playing ? (
+              {!playing && showLiveChrome ? (
                 <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center">
                   <button
                     type="button"
@@ -1080,7 +1211,10 @@ function Player({
               ) : null}
               {view === "live" &&
               doc.layers.hook &&
-              (state.hook || t < 3.2) &&
+              (state.hook ||
+                doc.layers.letterbox ||
+                doc.hookTemplate === "letterbox" ||
+                t < 3.2) &&
               onHookSelect &&
               onHookTransform ? (
                 <CaptionTransformOverlay
@@ -1138,13 +1272,30 @@ function Player({
                   </span>
                 </div>
               ) : null}
+          </div>
+
+          {showExport && exported ? (
+            <>
+              <video
+                key={exported.videoUrl}
+                src={exported.videoUrl}
+                controls
+                autoPlay
+                playsInline
+                className="absolute inset-0 size-full object-contain"
+              />
+              {exportLabel ? (
+                <span className="absolute top-3 left-3 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold tracking-[0.14em] text-white uppercase backdrop-blur">
+                  {exportLabel}
+                </span>
+              ) : null}
             </>
           ) : null}
         </div>
       </div>
 
       <div className="mx-auto flex w-full max-w-[360px] flex-wrap items-center justify-between gap-2">
-        <div className="flex overflow-hidden rounded-full border border-border bg-background text-[11px]">
+        <div className="flex max-w-full overflow-x-auto overscroll-x-contain rounded-full border border-border bg-background text-[11px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {(
             [
               ["before", "Before"],
@@ -1156,10 +1307,10 @@ function Player({
             <button
               key={id}
               type="button"
-              disabled={id === "export" && !exported}
+              disabled={id === "export" && !(canViewExport ?? Boolean(exported))}
               onClick={() => onView(id)}
               className={cn(
-                "px-2.5 py-1.5 disabled:opacity-40",
+                "shrink-0 px-2.5 py-1.5 disabled:opacity-40",
                 view === id
                   ? "bg-foreground text-background"
                   : "text-muted-foreground hover:text-foreground",
@@ -1171,7 +1322,7 @@ function Player({
         </div>
         {view !== "export" ? (
           <div className="flex items-center gap-2">
-            <span className="font-mono text-xs tabular-nums text-muted-foreground">
+            <span className="font-mono text-[11px] tabular-nums text-muted-foreground sm:text-xs">
               {fmt(mapToOutput(keptRanges(doc.cuts, doc.durationSec), t))} / {fmt(outputDuration(doc.cuts, doc.durationSec))}
             </span>
             <label className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2 py-1 text-[11px] text-muted-foreground">
@@ -1193,7 +1344,7 @@ function Player({
             <button
               type="button"
               onClick={toggle}
-              className="inline-flex size-8 items-center justify-center rounded-full bg-foreground text-background"
+              className="inline-flex size-9 items-center justify-center rounded-full bg-foreground text-background sm:size-8"
               aria-label={playing ? "Pause" : "Play"}
             >
               {playing ? (
@@ -1231,14 +1382,14 @@ function Player({
 /* ------------------------------------------------------------------ */
 
 type PanelId =
-  | "ideas"
-  | "captions"
+  | "templates"
   | "text"
+  | "captions"
   | "hooks"
-  | "graphics"
   | "broll"
   | "timing"
   | "color"
+  | "music"
   | "thumbnail";
 
 function Editor({
@@ -1261,6 +1412,7 @@ function Editor({
   );
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const transportRef = useRef<{ toggle: () => void } | null>(null);
   const timeRef = useRef(0);
   const [playhead, setPlayhead] = useState(0);
   const [activeWord, setActiveWord] = useState(-1);
@@ -1272,8 +1424,10 @@ function Editor({
   const [tlZoom, setTlZoom] = useState(session.timelineZoom ?? 64);
   const [showTimeline, setShowTimeline] = useState(false);
   const [versions, setVersions] = useState<EditingVersion[]>(session.versions ?? []);
-  const [panel, setPanelState] = useState<PanelId>("ideas");
+  const [panel, setPanelState] = useState<PanelId>("templates");
   const [view, setView] = useState<ViewMode>("live");
+  /** Which MP4 the Export tab / download focus — part never steals the full draft. */
+  const [exportFocus, setExportFocus] = useState<"full" | "part">("full");
   const [exporting, setExporting] = useState(false);
   const [partExporting, setPartExporting] = useState(false);
   const [aiOptimal, setAiOptimal] = useState(false);
@@ -1284,19 +1438,11 @@ function Editor({
   const [saveFlash, setSaveFlash] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [setupReady, setSetupReady] = useState<boolean | null>(null);
-  const [activeTheme, setActiveTheme] = useState<EditThemeId>(
-    session.input.theme ?? "high-energy",
-  );
-
-  // Ideas (vision director)
-  const [ideasLoading, setIdeasLoading] = useState(false);
-  const [ghost, setGhost] = useState<EditPopup | null>(null);
-  // Graphics
+  // Legacy selection for existing saves that still carry graphics on the timeline.
   const [selGraphic, setSelGraphic] = useState<number | null>(null);
   const [selCallout, setSelCallout] = useState<number | null>(null);
   // B-roll
   const [finding, setFinding] = useState(false);
-  const [findingClip, setFindingClip] = useState<string | null>(null);
   const [stockMoments, setStockMoments] = useState<StockMoment[]>([]);
   // Colour
   const [gradeIdea, setGradeIdea] = useState<GradeSuggestion | null>(session.ideas?.grade ?? null);
@@ -1305,34 +1451,17 @@ function Editor({
 
   const setPanel = (id: PanelId) => {
     setPanelState(id);
-    setGhost(null);
-    if (id !== "graphics") {
-      setSelGraphic(null);
-      setSelCallout(null);
-    }
-    if (id !== "text" && id !== "captions") setCaptionSelected(false);
+    setSelGraphic(null);
+    setSelCallout(null);
+    if (id !== "templates" && id !== "captions" && id !== "text") setCaptionSelected(false);
+    if (id !== "hooks") setHookSelected(false);
     if (id === "color") {
       // Look thumbnails use the frame you are parked on (snapped so they cache).
       setColorFrameT(Math.round(timeRef.current * 2) / 2);
     }
   };
 
-  // The player shows the idea being previewed in place of anything it overlaps.
-  const playerDoc = useMemo<EditDoc>(
-    () =>
-      ghost
-        ? {
-            ...doc,
-            layers: { ...doc.layers, popups: true },
-            popups: [
-              ...doc.popups.filter((p) => !(p.start < ghost.end && ghost.start < p.end)),
-              ghost,
-            ],
-          }
-        : doc,
-    [doc, ghost],
-  );
-  const plan = useMemo(() => planOverlay(playerDoc), [playerDoc]);
+  const plan = useMemo(() => planOverlay(doc), [doc]);
   const docKey = useMemo(() => JSON.stringify(doc), [doc]);
   const dirty = docKey !== session.exportedKey;
   const outDur = useMemo(() => outputDuration(doc.cuts, doc.durationSec), [doc]);
@@ -1633,13 +1762,7 @@ function Editor({
       }
       if (e.code === "Space") {
         e.preventDefault();
-        const v = videoRef.current;
-        if (!v) return;
-        if (v.paused) {
-          void v.play().catch(() => undefined);
-        } else {
-          v.pause();
-        }
+        transportRef.current?.toggle();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -1687,18 +1810,29 @@ function Editor({
         body.rangeEnd = round2(Math.min(doc.durationSec, t0 + 5));
         body.partial = true;
       }
-      const json = await postJson<{ video?: RenderedVideo }>(
+      const json = await postJson<{ video?: RenderedVideo; partial?: boolean }>(
         "/api/editing/render",
         body,
         part ? "Part render failed." : "Export failed.",
       );
       if (!json.video) throw new Error(part ? "Part render failed." : "Export failed.");
-      onSession({
-        ...sessionRef.current,
-        edit: doc,
-        exported: json.video,
-        exportedKey: part ? sessionRef.current.exportedKey : key,
-      });
+      // Part checks must not replace the full draft MP4 or clear “Render draft”.
+      if (part || json.partial) {
+        onSession({
+          ...sessionRef.current,
+          edit: doc,
+          exportedPart: json.video,
+        });
+        setExportFocus("part");
+      } else {
+        onSession({
+          ...sessionRef.current,
+          edit: doc,
+          exported: json.video,
+          exportedKey: key,
+        });
+        setExportFocus("full");
+      }
       videoRef.current?.pause();
       setView("export");
     } catch (err) {
@@ -1731,38 +1865,39 @@ function Editor({
         ].slice(-12),
       );
 
-      const styleId = doc.styleId;
+      const styleId = "captions" as const;
       const input = {
         ...sessionRef.current.input,
-        theme: activeTheme,
         editStyle: styleId,
-        autoVisuals: true,
+        autoVisuals: false,
+        elements: {
+          motion: false,
+          charts: false,
+          callouts: false,
+          behind: false,
+          popups: false,
+          zooms: false,
+        },
       };
       const json = await postJson<{
         video?: RenderedVideo;
         edit?: EditDoc;
-        ideas?: EditIdeasPlan | null;
-      }>(
-        "/api/editing/render",
-        { styleId, input },
-        "AI optimal render failed.",
-      );
+      }>("/api/editing/render", { styleId, input }, "AI optimal render failed.");
       if (!json.video || !json.edit) throw new Error("AI optimal render failed.");
 
       const next = ensureDoc(json.edit);
       dispatch({ type: "replace", doc: next });
-      if (json.ideas?.grade) setGradeIdea(json.ideas.grade);
       onSession({
         ...sessionRef.current,
         edit: next,
         exported: json.video,
         exportedKey: JSON.stringify(next),
-        ideas: json.ideas ?? sessionRef.current.ideas,
         input: { ...sessionRef.current.input, ...input },
       });
+      setExportFocus("full");
       videoRef.current?.pause();
       setView("export");
-      setPanel("ideas");
+      setPanel("templates");
       seek(0, true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "AI optimal render failed.");
@@ -1813,49 +1948,6 @@ function Editor({
     }
   };
 
-  /** Style pack: restyles captions now and steers the next set of ideas. */
-  const pickTheme = (themeId: EditThemeId) => {
-    const theme = EDIT_THEMES.find((t) => t.id === themeId);
-    if (!theme) return;
-    setActiveTheme(themeId);
-    apply((d) => ({
-      ...d,
-      look: {
-        ...defaultLook(d.styleId, themeId),
-        casing: d.look.casing ?? (d.look.uppercase ? "upper" : "default"),
-        uppercase: d.look.casing === "upper" || d.look.uppercase,
-        size: d.look.size,
-        y: d.look.y,
-      },
-    }));
-    onSession({ ...sessionRef.current, input: { ...sessionRef.current.input, theme: themeId } });
-  };
-
-  const generateIdeas = async (fresh: boolean) => {
-    setIdeasLoading(true);
-    setError(null);
-    setGhost(null);
-    try {
-      const prev = sessionRef.current.ideas;
-      const json = await postJson<{ ideas?: EditIdeasPlan }>(
-        "/api/editing/ideas",
-        {
-          input: { ...sessionRef.current.input, theme: activeTheme },
-          theme: activeTheme,
-          avoid: fresh && prev ? prev.beats.flatMap((b) => b.ideas.map((i) => i.label)) : undefined,
-        },
-        "Could not build ideas.",
-      );
-      if (!json.ideas) throw new Error("Could not build ideas.");
-      onSession({ ...sessionRef.current, ideas: json.ideas });
-      if (json.ideas.grade) setGradeIdea(json.ideas.grade);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not build ideas.");
-    } finally {
-      setIdeasLoading(false);
-    }
-  };
-
   const findBroll = async (hints: StockHint[], maxInserts: number): Promise<boolean> => {
     const json = await postJson<{ inserts?: EditInsert[]; moments?: StockMoment[] }>(
       "/api/editing/stock",
@@ -1891,22 +1983,6 @@ function Editor({
       setError(err instanceof Error ? err.message : "B-roll search failed.");
     } finally {
       setFinding(false);
-    }
-  };
-
-  const findBrollForBeat = async (beat: IdeaBeat) => {
-    setFindingClip(beat.id);
-    setError(null);
-    try {
-      const ok = await findBroll(
-        [{ start: beat.start + 0.3, end: Math.min(beat.end, beat.start + 2.8), query: beat.broll }],
-        1,
-      );
-      if (!ok) setError(`No good stock match for "${beat.broll}". Try a manual search in B-roll.`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "B-roll search failed.");
-    } finally {
-      setFindingClip(null);
     }
   };
 
@@ -1966,47 +2042,18 @@ function Editor({
       };
     });
 
-  const addCalloutFromWord = (i: number, depth: "front" | "behind" = "front") =>
-    apply((d) => {
-      const w = d.words[i]!;
-      return {
-        ...d,
-        layers: { ...d.layers, callouts: true },
-        callouts: [
-          ...d.callouts,
-          {
-            text: cleanWord(w.word).toUpperCase(),
-            start: round2(w.start),
-            end: round2(Math.min(d.durationSec, w.start + 1.2)),
-            depth,
-            shape: "box" as const,
-            x: 0.5,
-            y: 0.4,
-            scale: 1,
-            rotate: 0,
-          },
-        ].sort((a, b) => a.start - b.start),
-      };
-    });
-
   const setLayer = (k: keyof EditLayers, v: boolean) =>
     apply((d) => ({ ...d, layers: { ...d.layers, [k]: v } }));
 
   const panels: { id: PanelId; label: string; icon: ReactNode; count?: number }[] = [
-    { id: "ideas", label: "Ideas", icon: <Sparkles className="size-3.5" /> },
+    { id: "templates", label: "Templates", icon: <LayoutTemplate className="size-3.5" /> },
+    { id: "text", label: "Text", icon: <Type className="size-3.5" /> },
     { id: "captions", label: "Captions", icon: <Captions className="size-3.5" /> },
-    { id: "text", label: "Text Style", icon: <Type className="size-3.5" /> },
     {
       id: "hooks",
       label: "Hooks",
       icon: <MessageSquareQuote className="size-3.5" />,
       count: doc.hookTitle.trim() ? 1 : 0,
-    },
-    {
-      id: "graphics",
-      label: "Graphics",
-      icon: <Shapes className="size-3.5" />,
-      count: doc.popups.length + doc.callouts.length,
     },
     { id: "broll", label: "B-roll", icon: <Film className="size-3.5" />, count: doc.inserts.length },
     {
@@ -2015,29 +2062,26 @@ function Editor({
       icon: <Timer className="size-3.5" />,
       count: doc.cuts.length,
     },
-    { id: "color", label: "Colour", icon: <Palette className="size-3.5" /> },
+    { id: "music", label: "Music", icon: <Music2 className="size-3.5" /> },
     { id: "thumbnail", label: "Thumbnail", icon: <ImageIcon className="size-3.5" /> },
+    { id: "color", label: "Colour", icon: <Palette className="size-3.5" /> },
   ];
 
   const selPopup =
     tlSel?.kind === "popup"
       ? doc.popups[tlSel.index]
-      : panel === "graphics" && selGraphic != null
+      : selGraphic != null
         ? doc.popups[selGraphic]
         : undefined;
   const activeCalloutIndex =
-    tlSel?.kind === "callout"
-      ? tlSel.index
-      : panel === "graphics" && selCallout != null
-        ? selCallout
-        : null;
+    tlSel?.kind === "callout" ? tlSel.index : selCallout != null ? selCallout : null;
   const selCalloutItem =
     activeCalloutIndex != null ? doc.callouts[activeCalloutIndex] : undefined;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
+    <div className="space-y-4 sm:space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+        <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/tools/editing"
@@ -2053,23 +2097,25 @@ function Editor({
               My Saves
             </Link>
           </div>
-          <h1 className="flex items-center gap-2 text-2xl tracking-tight">
+          <h1 className="flex items-center gap-2 text-xl tracking-tight sm:text-2xl">
             <Clapperboard className="size-5 opacity-70" aria-hidden />
             Editor
           </h1>
           <p className="text-xs text-muted-foreground">
             {outDur.toFixed(1)}s ·{" "}
-            {doc.output.height === 3840 ? "4K" : doc.output.height === 2560 ? "1440p" : "1080p"} · one
-            SVG pipeline
-            {setupReady === false ? " · setup incomplete" : setupReady ? " · setup ok" : ""}
+            {doc.output.height === 3840 ? "4K" : doc.output.height === 2560 ? "1440p" : "1080p"}
+            {" · "}
+            {STYLE_TEMPLATES.find((t) => t.id === matchingStyleTemplate(doc))?.label ??
+              "Custom style"}
+            {setupReady === false ? " · setup incomplete" : ""}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="-mx-1 flex max-w-full items-center gap-1.5 overflow-x-auto overscroll-x-contain px-1 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <button
             type="button"
             onClick={() => dispatch({ type: "undo" })}
             disabled={!hist.past.length}
-            className="inline-flex size-9 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground disabled:opacity-40"
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground disabled:opacity-40"
             aria-label="Undo"
             title="Undo"
           >
@@ -2079,7 +2125,7 @@ function Editor({
             type="button"
             onClick={() => dispatch({ type: "redo" })}
             disabled={!hist.future.length}
-            className="inline-flex size-9 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground disabled:opacity-40"
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground disabled:opacity-40"
             aria-label="Redo"
             title="Redo"
           >
@@ -2088,7 +2134,7 @@ function Editor({
           <button
             type="button"
             onClick={doSplit}
-            className="inline-flex size-9 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground"
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground"
             aria-label="Clip at playhead"
             title="Clip at playhead (⌘B) — then drag the edges"
           >
@@ -2097,7 +2143,7 @@ function Editor({
           <button
             type="button"
             onClick={doDelete}
-            className="inline-flex size-9 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground"
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground"
             aria-label="Delete"
             title="Delete selection"
           >
@@ -2107,7 +2153,7 @@ function Editor({
             type="button"
             onClick={() => setMagnet((m) => !m)}
             className={cn(
-              "inline-flex size-9 items-center justify-center rounded-full border",
+              "inline-flex size-9 shrink-0 items-center justify-center rounded-full border",
               magnet
                 ? "border-foreground bg-foreground text-background"
                 : "border-border text-muted-foreground hover:text-foreground",
@@ -2121,7 +2167,7 @@ function Editor({
             type="button"
             onClick={() => setShowTimeline((v) => !v)}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-medium",
+              "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-2 text-xs font-medium sm:px-3",
               showTimeline
                 ? "border-foreground bg-foreground text-background"
                 : "border-border text-muted-foreground hover:text-foreground",
@@ -2131,10 +2177,10 @@ function Editor({
             title="Show or hide timeline"
           >
             <PanelRight className="size-3.5" />
-            Timeline
+            <span className="hidden min-[400px]:inline">Timeline</span>
           </button>
           {showTimeline ? (
-            <label className="flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1.5 text-[11px] text-muted-foreground">
+            <label className="flex shrink-0 items-center gap-1.5 rounded-full border border-border px-2.5 py-1.5 text-[11px] text-muted-foreground">
               Zoom
               <input
                 type="range"
@@ -2142,7 +2188,7 @@ function Editor({
                 max={160}
                 value={tlZoom}
                 onChange={(e) => setTlZoom(Number(e.target.value))}
-                className="w-20 accent-foreground"
+                className="w-16 accent-foreground sm:w-20"
               />
             </label>
           ) : null}
@@ -2151,7 +2197,7 @@ function Editor({
             onClick={() => void saveLocal()}
             disabled={saving || (!unsaved && savedKey !== null)}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-medium disabled:opacity-50",
+              "hidden shrink-0 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-medium disabled:opacity-50 md:inline-flex",
               unsaved || savedKey === null
                 ? "border-foreground bg-foreground text-background"
                 : "border-border text-muted-foreground hover:bg-muted/40",
@@ -2169,7 +2215,7 @@ function Editor({
             type="button"
             onClick={() => void reloadLocal()}
             disabled={reloading || saving}
-            className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted/40 hover:text-foreground disabled:opacity-50"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border px-2.5 py-2 text-xs font-medium text-muted-foreground hover:bg-muted/40 hover:text-foreground disabled:opacity-50 sm:px-3"
             title="Reload the last local Save from disk (full edit — cuts, graphics, B-roll)"
           >
             {reloading ? (
@@ -2177,31 +2223,22 @@ function Editor({
             ) : (
               <RefreshCw className="size-3.5" aria-hidden />
             )}
-            {reloading ? "Loading…" : "Reload"}
+            <span className="hidden min-[400px]:inline">{reloading ? "Loading…" : "Reload"}</span>
           </button>
           <button
             type="button"
             onClick={saveVersion}
-            className="rounded-full border border-border px-3 py-2 text-xs font-medium hover:bg-muted/40"
+            className="hidden shrink-0 rounded-full border border-border px-3 py-2 text-xs font-medium hover:bg-muted/40 sm:inline-flex"
             title="Save named checkpoint in this session"
           >
             Version
           </button>
           <button
             type="button"
-            onClick={() => void runExport({ part: true })}
-            disabled={partExporting || exporting || aiOptimal}
-            className="rounded-full border border-border px-3 py-2 text-xs font-medium hover:bg-muted/40 disabled:opacity-40"
-            title="Render 5s from playhead"
-          >
-            {partExporting ? "Rendering…" : "Render this part"}
-          </button>
-          <button
-            type="button"
             onClick={() => void runAiOptimal()}
             disabled={aiOptimal || exporting || partExporting}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-medium disabled:opacity-40",
+              "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-2 text-xs font-medium disabled:opacity-40 sm:px-3",
               aiOptimal
                 ? "border-foreground bg-foreground text-background"
                 : "border-border hover:bg-muted/40",
@@ -2213,31 +2250,54 @@ function Editor({
             ) : (
               <Wand2 className="size-3.5" aria-hidden />
             )}
-            {aiOptimal ? "AI building…" : "AI optimal"}
+            <span className="hidden min-[420px]:inline">{aiOptimal ? "AI building…" : "AI optimal"}</span>
           </button>
-          {session.exported && !dirty ? (
+          <button
+            type="button"
+            onClick={() => void runExport({ part: true })}
+            disabled={partExporting || exporting || aiOptimal}
+            className="hidden shrink-0 rounded-full border border-border px-3 py-2 text-xs font-medium hover:bg-muted/40 disabled:opacity-40 sm:inline-flex"
+            title="Render a 5s check from the playhead (separate file — does not replace the full draft)"
+          >
+            {partExporting ? "Rendering part…" : "Render part"}
+          </button>
+          {session.exportedPart ? (
+            <a
+              href={downloadHref(session.exportedPart.videoUrl)}
+              className="hidden shrink-0 rounded-full border border-border px-3 py-2 text-xs font-medium hover:bg-muted/40 sm:inline-flex"
+              title="Download the last 5s part check"
+              onClick={() => setExportFocus("part")}
+            >
+              <Download className="mr-1 inline size-3.5" aria-hidden />
+              Part MP4
+            </a>
+          ) : null}
+          {/* Always keep full export visible — never swap it away for Download-only after a part check. */}
+          <button
+            type="button"
+            onClick={() => void runExport()}
+            disabled={exporting || partExporting || aiOptimal}
+            className={cn(buttonVariants({ size: "sm" }), "hidden shrink-0 rounded-full md:inline-flex")}
+            title="Render the full take to MP4"
+          >
+            {exporting ? (
+              <Loader2 className="size-3.5 animate-spin" aria-hidden />
+            ) : (
+              <Clapperboard className="size-3.5" aria-hidden />
+            )}
+            {exporting ? "Exporting…" : dirty || !session.exported ? "Render full" : "Re-render full"}
+          </button>
+          {session.exported ? (
             <a
               href={downloadHref(session.exported.videoUrl)}
-              className={cn(buttonVariants({ size: "sm" }), "rounded-full")}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border px-2.5 py-2 text-xs font-medium hover:bg-muted/40 sm:px-3"
+              title="Download the last full draft MP4"
+              onClick={() => setExportFocus("full")}
             >
               <Download className="size-3.5" aria-hidden />
-              Download MP4
+              <span className="hidden min-[400px]:inline">Full MP4</span>
             </a>
-          ) : (
-            <button
-              type="button"
-              onClick={() => void runExport()}
-              disabled={exporting || partExporting || aiOptimal}
-              className={cn(buttonVariants({ size: "sm" }), "rounded-full")}
-            >
-              {exporting ? (
-                <Loader2 className="size-3.5 animate-spin" aria-hidden />
-              ) : (
-                <Clapperboard className="size-3.5" aria-hidden />
-              )}
-              {exporting ? "Exporting…" : "Render draft"}
-            </button>
-          )}
+          ) : null}
         </div>
       </div>
 
@@ -2259,7 +2319,7 @@ function Editor({
 
       {dirty && session.exported ? (
         <p className="text-xs text-amber-600 dark:text-amber-400">
-          Changes are not in the downloaded MP4 yet. Render draft to update it.
+          Changes are not in the full MP4 yet. Hit <span className="font-medium">Render full</span> to update it.
           {hasBehindCallouts(doc) ? " Behind-head callouts make export slower." : ""}
         </p>
       ) : null}
@@ -2267,24 +2327,41 @@ function Editor({
 
       <div
         className={cn(
-          "grid items-start gap-4",
+          "grid items-start gap-3 sm:gap-4",
           showTimeline
             ? "lg:grid-cols-[minmax(260px,380px)_minmax(0,1fr)] lg:gap-5"
-            : "lg:grid-cols-[minmax(280px,400px)_minmax(0,1fr)] gap-6",
+            : "lg:grid-cols-[minmax(280px,400px)_minmax(0,1fr)] lg:gap-6",
         )}
       >
         <div
           className={cn(
-            "rounded-3xl border border-border bg-[radial-gradient(ellipse_at_top,rgba(0,0,0,0.04),transparent_55%)] p-3 dark:bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.04),transparent_55%)]",
+            "rounded-2xl border border-border bg-[radial-gradient(ellipse_at_top,rgba(0,0,0,0.04),transparent_55%)] p-2 sm:rounded-3xl sm:p-3 dark:bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.04),transparent_55%)]",
+            // Keep a compact preview in view while scrolling panels on phones.
+            "sticky top-14 z-20 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85 lg:bg-transparent lg:backdrop-blur-none",
             showTimeline ? "w-full lg:sticky lg:top-20" : "lg:sticky lg:top-20",
           )}
         >
           <Player
-            doc={playerDoc}
+            doc={doc}
             plan={plan}
             videoRef={videoRef}
+            transportRef={transportRef}
             previewUrl={session.previewUrl}
-            exported={session.exported}
+            exported={
+              exportFocus === "part" && session.exportedPart
+                ? session.exportedPart
+                : session.exported ?? session.exportedPart
+            }
+            exportLabel={
+              exportFocus === "part" && session.exportedPart
+                ? "Part · 5s"
+                : session.exported
+                  ? "Full draft"
+                  : session.exportedPart
+                    ? "Part · 5s"
+                    : undefined
+            }
+            canViewExport={Boolean(session.exported || session.exportedPart)}
             view={view}
             onView={setView}
             onActiveWord={setActiveWord}
@@ -2346,7 +2423,6 @@ function Editor({
             onCalloutSelect={() => {
               setCaptionSelected(false);
               setHookSelected(false);
-              setPanel("graphics");
             }}
             onCalloutDeselect={() => setSelCallout(null)}
             onCalloutTransform={(patch, key) => {
@@ -2388,11 +2464,9 @@ function Editor({
                 if (s?.kind === "popup") {
                   setSelGraphic(s.index);
                   setSelCallout(null);
-                  setPanel("graphics");
                 } else if (s?.kind === "callout") {
                   setSelCallout(s.index);
                   setSelGraphic(null);
-                  setPanel("graphics");
                 }
               }}
               magnet={magnet}
@@ -2401,22 +2475,23 @@ function Editor({
             />
           </div>
         ) : (
-        <div className="min-w-0 overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
-          <div className="flex gap-1 overflow-x-auto border-b border-border bg-muted/20 p-1.5">
+        <div className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card shadow-sm sm:rounded-3xl">
+          <div className="flex gap-1 overflow-x-auto overscroll-x-contain border-b border-border bg-muted/20 p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {panels.map((p) => (
               <button
                 key={p.id}
                 type="button"
+                title={p.label}
                 onClick={() => setPanel(p.id)}
                 className={cn(
-                  "inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-sm transition-colors",
+                  "inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-2 text-sm transition-colors sm:px-3",
                   panel === p.id
                     ? "bg-foreground text-background shadow-sm"
                     : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                 )}
               >
                 {p.icon}
-                {p.label}
+                <span className="hidden min-[380px]:inline">{p.label}</span>
                 {p.count ? (
                   <span className="font-mono text-[10px] opacity-70">{p.count}</span>
                 ) : null}
@@ -2424,32 +2499,18 @@ function Editor({
             ))}
           </div>
 
-          <div className="p-4 md:p-5">
-            {panel === "ideas" ? (
-              <IdeasPanel
+          <div className="p-3 sm:p-4 md:p-5">
+            {panel === "templates" ? (
+              <StylesPanel
                 doc={doc}
                 apply={apply}
+                seek={seek}
                 jobId={session.jobId}
-                plan={session.ideas}
-                loading={ideasLoading}
-                onGenerate={(fresh) => void generateIdeas(fresh)}
-                theme={activeTheme}
-                onTheme={pickTheme}
-                previewing={ghost}
-                onPreview={(popup) => {
-                  setGhost(popup);
-                  if (popup) seek(Math.max(0, popup.start - 0.15), true);
-                }}
-                onAdded={(popup) => {
-                  setGhost(null);
-                  seek(Math.max(0, popup.start - 0.15), true);
-                }}
-                onFindClip={(beat) => void findBrollForBeat(beat)}
-                findingClip={findingClip}
-                now={() => timeRef.current}
-                seek={(time) => seek(time, true)}
+                previewUrl={session.previewUrl}
               />
             ) : null}
+
+            {panel === "text" ? <TextPanel doc={doc} apply={apply} /> : null}
 
             {panel === "captions" ? (
               <div className="space-y-4">
@@ -2494,12 +2555,6 @@ function Editor({
                       >
                         <Star className="size-3" /> Highlight
                       </SmallBtn>
-                      <SmallBtn onClick={() => addCalloutFromWord(selected, "front")}>
-                        <Plus className="size-3" /> Callout
-                      </SmallBtn>
-                      <SmallBtn onClick={() => addCalloutFromWord(selected, "behind")}>
-                        <Plus className="size-3" /> Behind Head
-                      </SmallBtn>
                       <SmallBtn
                         active={(doc.captionHide ?? []).includes(selected)}
                         onClick={() => toggleCaptionHide(selected)}
@@ -2525,19 +2580,12 @@ function Editor({
                     const hidden = (doc.captionHide ?? []).includes(i);
                     return (
                       <button
-                        key={i}
+                        key={`${i}-${w.start}`}
                         type="button"
                         onClick={() => {
                           setSelected(i);
                           seek(w.start);
                         }}
-                        title={
-                          cut
-                            ? "Cut from timeline"
-                            : hidden
-                              ? "Hidden from captions (audio stays)"
-                              : undefined
-                        }
                         className={cn(
                           "relative rounded-md border px-2 py-1 text-sm transition-colors",
                           selected === i
@@ -2560,419 +2608,7 @@ function Editor({
               </div>
             ) : null}
 
-            {panel === "text" ? (
-              <div className="space-y-5">
-                <div>
-                  <p className="mb-2 text-xs font-medium">Templates</p>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                    {CAPTION_TEMPLATES.map((t) => {
-                      const active = matchingCaptionTemplate(doc.look) === t.id;
-                      const previewFont =
-                        CAPTION_FONTS.find((f) => f.id === (t.look.font ?? "operator"))?.family ??
-                        "Arial Black, sans-serif";
-                      return (
-                        <button
-                          key={t.id}
-                          type="button"
-                          title={t.hint}
-                          onClick={() =>
-                            patchLook(applyCaptionTemplate(doc.look, t.id), "template")
-                          }
-                          className={cn(
-                            "overflow-hidden rounded-xl border text-left transition-colors",
-                            active
-                              ? "border-foreground ring-1 ring-foreground"
-                              : "border-border hover:border-foreground/40",
-                          )}
-                        >
-                          <div
-                            className="flex h-12 items-center justify-center bg-neutral-950 px-2"
-                            style={{
-                              fontFamily: previewFont,
-                              fontWeight: t.look.bold === false ? 500 : 800,
-                              fontStyle: t.look.italic ? "italic" : "normal",
-                              color: t.look.activeColor ?? "#FFE600",
-                              WebkitTextStroke:
-                                t.look.effect === "stroke"
-                                  ? `1.5px ${t.look.strokeColor ?? "#000"}`
-                                  : undefined,
-                              textShadow:
-                                t.look.effect === "shadow"
-                                  ? "0 2px 4px rgba(0,0,0,.85)"
-                                  : t.look.effect === "glow"
-                                    ? `0 0 8px ${t.look.shadowColor ?? "#39E1FF"}`
-                                    : undefined,
-                              background:
-                                t.look.effect === "box"
-                                  ? "linear-gradient(transparent, transparent), #0b0b0bcc"
-                                  : undefined,
-                              backgroundClip: t.look.effect === "box" ? "padding-box" : undefined,
-                            }}
-                          >
-                            <span
-                              className={cn(
-                                "truncate text-[13px] tracking-tight",
-                                t.look.effect === "box" &&
-                                  "rounded-full bg-black/70 px-2.5 py-0.5",
-                              )}
-                            >
-                              {t.look.uppercase ? "HELLO" : "Hello"}
-                            </span>
-                          </div>
-                          <div className="border-t border-border px-2.5 py-1.5">
-                            <p className="text-[11px] font-medium leading-tight">{t.label}</p>
-                            <p className="text-[10px] text-muted-foreground leading-tight">
-                              {t.hint}
-                            </p>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <p className="mb-2 text-xs font-medium">Outline</p>
-                  <div className="grid grid-cols-5 gap-1.5">
-                    {CAPTION_EFFECTS.map((e) => (
-                      <button
-                        key={e.id}
-                        type="button"
-                        title={e.hint}
-                        onClick={() => patchLook({ effect: e.id }, "effect")}
-                        className={cn(
-                          "rounded-xl border px-1 py-2 text-[11px] font-medium",
-                          doc.look.effect === e.id
-                            ? "border-foreground bg-foreground text-background"
-                            : "border-border text-muted-foreground hover:bg-muted/40 hover:text-foreground",
-                        )}
-                      >
-                        {e.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
-                  <div>
-                    <p className="mb-2 text-xs font-medium">Font</p>
-                    <Dropdown
-                      ariaLabel="Caption font"
-                      value={doc.look.font}
-                      onChange={(font) => patchLook({ font })}
-                      options={CAPTION_FONTS.map((f) => ({
-                        value: f.id,
-                        label: f.kind === "script" ? `${f.label} · hand` : f.label,
-                        style: { fontFamily: f.family },
-                      }))}
-                      triggerClassName="w-full"
-                    />
-                  </div>
-                  <div>
-                    <p className="mb-2 text-xs font-medium">Style</p>
-                    <div className="flex overflow-hidden rounded-xl border border-border">
-                      {(
-                        [
-                          ["bold", "B", "font-bold"],
-                          ["italic", "I", "italic"],
-                          ["underline", "U", "underline"],
-                          ["strikethrough", "S", "line-through"],
-                        ] as const
-                      ).map(([key, label, cls]) => {
-                        const on = Boolean(doc.look[key]);
-                        return (
-                          <button
-                            key={key}
-                            type="button"
-                            title={key}
-                            onClick={() => patchLook({ [key]: !on })}
-                            className={cn(
-                              "min-w-10 px-3 py-2.5 text-sm transition-colors",
-                              cls,
-                              on
-                                ? "bg-foreground text-background"
-                                : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
-                            )}
-                          >
-                            {label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <p className="mb-2 text-xs font-medium">Punch Font</p>
-                  <Dropdown
-                    ariaLabel="Mix font for active words"
-                    value={doc.look.mixFont || "__same__"}
-                    onChange={(v) =>
-                      patchLook({ mixFont: v === "__same__" ? "" : v }, "mixFont")
-                    }
-                    options={[
-                      { value: "__same__", label: "Same as body" },
-                      ...CAPTION_FONTS.filter((f) => f.kind === "script" || f.kind === "display").map(
-                        (f) => ({
-                          value: f.id,
-                          label: f.label,
-                          style: { fontFamily: f.family },
-                        }),
-                      ),
-                    ]}
-                    triggerClassName="w-full"
-                  />
-                  <p className="mt-1 text-[11px] text-muted-foreground">
-                    Active and highlighted words can use a different face (hand + sans mix).
-                  </p>
-                </div>
-
-                <div>
-                  <p className="mb-2 text-xs font-medium">Size</p>
-                  <div className="grid grid-cols-4 gap-2">
-                    {CAPTION_SIZES.map((s) => (
-                      <button
-                        key={s.id}
-                        type="button"
-                        onClick={() => patchLook({ size: s.id })}
-                        className={cn(
-                          "rounded-xl border py-2 text-sm font-medium",
-                          doc.look.size === s.id
-                            ? "border-foreground bg-foreground text-background"
-                            : "border-border hover:bg-muted/40",
-                        )}
-                      >
-                        {s.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div
-                  className="rounded-2xl border border-border bg-black px-4 py-6 text-center"
-                  style={{
-                    fontFamily: CAPTION_FONTS.find((f) => f.id === doc.look.font)?.family,
-                    fontWeight: doc.look.bold === false ? 500 : 800,
-                    fontStyle: doc.look.italic ? "italic" : "normal",
-                    textDecoration: [
-                      doc.look.underline ? "underline" : "",
-                      doc.look.strikethrough ? "line-through" : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" "),
-                    color: doc.look.activeColor,
-                    WebkitTextStroke:
-                      doc.look.effect === "stroke" ? `2px ${doc.look.strokeColor}` : undefined,
-                    paintOrder: doc.look.effect === "stroke" ? "stroke fill" : undefined,
-                    textShadow:
-                      doc.look.effect === "shadow"
-                        ? `0 3px 0 ${doc.look.shadowColor}, 0 6px 14px rgba(0,0,0,.55)`
-                        : doc.look.effect === "glow"
-                          ? `0 0 6px ${doc.look.shadowColor}, 0 0 18px ${doc.look.shadowColor}`
-                          : undefined,
-                  }}
-                >
-                  <span
-                    className={cn(
-                      "inline-block text-2xl tracking-tight",
-                      doc.look.effect === "box" && "rounded-full bg-black/70 px-4 py-1",
-                    )}
-                  >
-                    {doc.look.casing === "upper" || doc.look.uppercase
-                      ? "SAMPLE CAPTION"
-                      : doc.look.casing === "lower"
-                        ? "sample caption"
-                        : "Sample Caption"}
-                  </span>
-                </div>
-                <div className="space-y-2">
-                  <p className="text-xs font-medium">Colours</p>
-                  <ColorStack>
-                    <ColorRow
-                      label="Caption"
-                      value={doc.look.textColor}
-                      onChange={(textColor) => patchLook({ textColor }, "textColor")}
-                    />
-                    <ColorRow
-                      label="Active"
-                      value={doc.look.activeColor}
-                      onChange={(activeColor) => patchLook({ activeColor }, "activeColor")}
-                    />
-                    <ColorRow
-                      label="Highlight"
-                      value={doc.look.emphasisColor}
-                      onChange={(emphasisColor) => patchLook({ emphasisColor }, "emphasisColor")}
-                    />
-                    {doc.look.effect === "stroke" ? (
-                      <ColorRow
-                        label="Stroke"
-                        value={doc.look.strokeColor}
-                        onChange={(strokeColor) => patchLook({ strokeColor }, "strokeColor")}
-                      />
-                    ) : null}
-                    {doc.look.effect === "shadow" || doc.look.effect === "glow" ? (
-                      <ColorRow
-                        label={doc.look.effect === "glow" ? "Glow" : "Shadow"}
-                        value={doc.look.shadowColor}
-                        onChange={(shadowColor) => patchLook({ shadowColor }, "shadowColor")}
-                      />
-                    ) : null}
-                  </ColorStack>
-                </div>
-                <div className="space-y-3">
-                  <p className="text-xs font-medium">On-video transform</p>
-                  <p className="text-[11px] text-muted-foreground">
-                    Click captions on the preview to select. Drag to move, corners to resize, top
-                    knob to rotate. Same values go to export.
-                  </p>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <button
-                      type="button"
-                      className="rounded-full border border-border px-2.5 py-1 text-[11px] font-medium hover:bg-muted/40"
-                      onClick={() => patchLook({ x: 0.5 }, "x-center")}
-                    >
-                      Center X
-                    </button>
-                    <button
-                      type="button"
-                      className="rounded-full border border-border px-2.5 py-1 text-[11px] font-medium hover:bg-muted/40"
-                      onClick={() => patchLook({ y: 0.5 }, "y-center")}
-                    >
-                      Center Y
-                    </button>
-                    <button
-                      type="button"
-                      className="rounded-full border border-foreground/30 bg-foreground/5 px-2.5 py-1 text-[11px] font-medium hover:bg-muted/40"
-                      onClick={() => patchLook({ x: 0.5, y: 0.5 }, "xy-center")}
-                    >
-                      Center
-                    </button>
-                  </div>
-                  <label className="block text-xs">
-                    <span className="mb-1 flex items-center justify-between text-muted-foreground">
-                      <span>Horizontal · {Math.round((doc.look.x ?? 0.5) * 100)}%</span>
-                      {Math.abs((doc.look.x ?? 0.5) - 0.5) < 0.001 ? (
-                        <span className="text-[10px] text-sky-500">centered</span>
-                      ) : null}
-                    </span>
-                    <input
-                      type="range"
-                      min={0.08}
-                      max={0.92}
-                      step={0.01}
-                      value={doc.look.x ?? 0.5}
-                      onChange={(e) => patchLook({ x: Number(e.target.value) }, "x")}
-                      onDoubleClick={() => patchLook({ x: 0.5 }, "x-center")}
-                      title="Double-click to center"
-                      className="w-full accent-foreground"
-                    />
-                  </label>
-                  <label className="block text-xs">
-                    <span className="mb-1 flex items-center justify-between text-muted-foreground">
-                      <span>Vertical · {Math.round(doc.look.y * 100)}%</span>
-                      {Math.abs(doc.look.y - 0.5) < 0.001 ? (
-                        <span className="text-[10px] text-sky-500">centered</span>
-                      ) : null}
-                    </span>
-                    <input
-                      type="range"
-                      min={0.08}
-                      max={0.92}
-                      step={0.01}
-                      value={doc.look.y}
-                      onChange={(e) => patchLook({ y: Number(e.target.value) }, "y")}
-                      onDoubleClick={() => patchLook({ y: 0.5 }, "y-center")}
-                      title="Double-click to center"
-                      className="w-full accent-foreground"
-                    />
-                  </label>
-                  <label className="block text-xs">
-                    <span className="mb-1 block text-muted-foreground">
-                      Scale · {Math.round((doc.look.scale ?? 1) * 100)}%
-                    </span>
-                    <input
-                      type="range"
-                      min={0.55}
-                      max={1.85}
-                      step={0.01}
-                      value={doc.look.scale ?? 1}
-                      onChange={(e) => patchLook({ scale: Number(e.target.value) }, "cap-scale")}
-                      className="w-full accent-foreground"
-                    />
-                  </label>
-                  <label className="block text-xs">
-                    <span className="mb-1 block text-muted-foreground">
-                      Rotate · {Math.round(doc.look.rotate ?? 0)}°
-                    </span>
-                    <input
-                      type="range"
-                      min={-40}
-                      max={40}
-                      step={1}
-                      value={doc.look.rotate ?? 0}
-                      onChange={(e) => patchLook({ rotate: Number(e.target.value) }, "cap-rot")}
-                      className="w-full accent-foreground"
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    className="rounded-full border border-border px-3 py-1.5 text-xs font-medium hover:bg-muted/40"
-                    onClick={() =>
-                      patchLook({ x: 0.5, y: doc.styleId === "captions" ? 0.61 : 0.82, scale: 1, rotate: 0 })
-                    }
-                  >
-                    Reset position
-                  </button>
-                </div>
-                <div className="space-y-2">
-                  <p className="text-xs font-medium">Casing</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {(
-                      [
-                        ["default", "As spoken"],
-                        ["upper", "UPPERCASE"],
-                        ["lower", "lowercase"],
-                      ] as const
-                    ).map(([id, label]) => {
-                      const active =
-                        (doc.look.casing ?? (doc.look.uppercase ? "upper" : "default")) === id;
-                      return (
-                        <SmallBtn
-                          key={id}
-                          active={active}
-                          onClick={() =>
-                            patchLook({ casing: id, uppercase: id === "upper" }, "casing")
-                          }
-                        >
-                          {label}
-                        </SmallBtn>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            ) : null}
-
             {panel === "hooks" ? <HooksPanel doc={doc} apply={apply} seek={seek} /> : null}
-
-            {panel === "graphics" ? (
-              <GraphicsPanel
-                doc={doc}
-                apply={apply}
-                seek={seek}
-                now={now}
-                selected={selGraphic}
-                onSelect={(i) => {
-                  setSelGraphic(i);
-                  if (i != null) setSelCallout(null);
-                }}
-                selectedCallout={selCallout}
-                onSelectCallout={(i) => {
-                  setSelCallout(i);
-                  if (i != null) setSelGraphic(null);
-                }}
-                onOpenIdeas={() => setPanel("ideas")}
-              />
-            ) : null}
 
             {panel === "broll" ? (
               <BrollPanel
@@ -2992,7 +2628,7 @@ function Editor({
 
             {panel === "timing" ? (
               <div className="space-y-4">
-                <SectionTitle hint="Player clock = cut timeline. Times below are source ranges removed.">
+                <SectionTitle hint="Only long dead air, false starts, and useless head/tail — not breath pauses.">
                   Cuts
                 </SectionTitle>
                 <div className="flex flex-wrap gap-1.5">
@@ -3002,14 +2638,19 @@ function Editor({
                         rescueOverlaysFromCuts({
                           ...d,
                           cuts: normalizeRanges(
-                            [...d.cuts, ...silenceCuts(d.words, d.durationSec)],
+                            silenceCuts(
+                              d.words,
+                              d.durationSec,
+                              cutOptsForPacing(session.input?.pacing ?? "smooth"),
+                            ),
                             d.durationSec,
                           ),
                         }),
                       )
                     }
+                    title="Replace cuts with common-sense removals only (long dead air, head/tail, false starts)"
                   >
-                    <Wand2 className="size-3" /> Remove Silences
+                    <Wand2 className="size-3" /> Smart cuts
                   </SmallBtn>
                   <SmallBtn
                     onClick={() => {
@@ -3088,6 +2729,8 @@ function Editor({
               />
             ) : null}
 
+            {panel === "music" ? <MusicPanel doc={doc} apply={apply} /> : null}
+
             {panel === "thumbnail" ? (
               <ThumbnailPanel
                 jobId={session.jobId}
@@ -3104,11 +2747,56 @@ function Editor({
         )}
       </div>
 
-      <p className="text-xs text-muted-foreground">
+      <p className="hidden text-xs text-muted-foreground md:block">
         Space play · ⌘B clip at playhead · drag edges to trim video or audio · drag a clip to move it ·
         ←→ nudge 1 frame (shift = 5, option trims the edge) · [ ] trim to playhead · Delete removes the
         selection · magnet snaps to words
       </p>
+
+      {/* Mobile primary actions — always in thumb reach */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-3 pt-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))] backdrop-blur touch-manipulation md:hidden">
+        <div className="mx-auto flex max-w-lg items-center gap-2">
+          <button
+            type="button"
+            onClick={() => transportRef.current?.toggle()}
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-foreground text-background"
+            aria-label="Play or pause"
+          >
+            <Play className="size-4 translate-x-px" fill="currentColor" />
+          </button>
+          <button
+            type="button"
+            onClick={() => void saveLocal()}
+            disabled={saving || (!unsaved && savedKey !== null)}
+            className={cn(
+              "inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border px-3 text-sm font-medium disabled:opacity-50",
+              unsaved || savedKey === null
+                ? "border-foreground bg-foreground text-background"
+                : "border-border text-muted-foreground",
+            )}
+          >
+            {saving ? (
+              <Loader2 className="size-3.5 animate-spin" aria-hidden />
+            ) : (
+              <Save className="size-3.5" aria-hidden />
+            )}
+            {saving ? "Saving…" : saveFlash ? saveFlash : unsaved || savedKey === null ? "Save" : "Saved"}
+          </button>
+          <button
+            type="button"
+            onClick={() => void runExport()}
+            disabled={exporting || partExporting || aiOptimal}
+            className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-emerald-600 px-3 text-sm font-medium text-white disabled:opacity-40"
+          >
+            {exporting ? (
+              <Loader2 className="size-3.5 animate-spin" aria-hidden />
+            ) : (
+              <Clapperboard className="size-3.5" aria-hidden />
+            )}
+            {exporting ? "Exporting…" : session.exported ? "Re-render" : "Render"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -3143,10 +2831,10 @@ export function EditingEditor() {
       if (!res.ok || !json.session) {
         throw new Error(json.error || "Could not open that project.");
       }
-      const next = {
+      const next = withLivePreview({
         ...json.session,
         edit: ensureDoc(json.session.edit),
-      };
+      });
       saveEditingSession(next);
       setSession(next);
       setMissing(false);
@@ -3174,7 +2862,9 @@ export function EditingEditor() {
           );
           if (ping.ok) {
             if (!cancelled) {
-              setSession({ ...loaded, edit: ensureDoc(loaded.edit) });
+              setSession(
+                withLivePreview({ ...loaded, edit: ensureDoc(loaded.edit) }),
+              );
             }
             return;
           }
@@ -3197,8 +2887,9 @@ export function EditingEditor() {
   }, [jobFromUrl, openJob]);
 
   const onSession = useCallback((next: EditingSession) => {
-    setSession(next);
-    saveEditingSession(next);
+    const live = withLivePreview(next);
+    setSession(live);
+    saveEditingSession(live);
   }, []);
 
   if (opening) {

@@ -9,10 +9,15 @@ import {
   Upload,
 } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
-import { saveEditingSession, type EditingSession } from "@/lib/editing";
+import {
+  saveEditingSession,
+  withLivePreview,
+  type EditingSession,
+} from "@/lib/editing";
 import { cn } from "@/lib/utils";
 
 type JobRow = {
@@ -46,9 +51,25 @@ function fmtWhen(iso: string): string {
 }
 
 export function EditingSaves() {
+  const searchParams = useSearchParams();
   const [jobs, setJobs] = useState<JobRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [batchIds, setBatchIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (searchParams.get("batch") !== "1") return;
+    try {
+      const raw = localStorage.getItem("end-editing-batch");
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as { jobIds?: string[] };
+      if (Array.isArray(parsed.jobIds)) setBatchIds(parsed.jobIds.filter(Boolean));
+    } catch {
+      /* ignore */
+    }
+  }, [searchParams]);
+
+  const batchSet = useMemo(() => new Set(batchIds), [batchIds]);
 
   const load = useCallback(async () => {
     setError(null);
@@ -79,7 +100,7 @@ export function EditingSaves() {
       if (!res.ok || !json.session) {
         throw new Error(json.error || "Could not open that save.");
       }
-      saveEditingSession(json.session);
+      saveEditingSession(withLivePreview(json.session));
       window.location.href = `/tools/editing/results?jobId=${encodeURIComponent(jobId)}`;
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not open save.");
@@ -138,6 +159,20 @@ export function EditingSaves() {
 
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
+      {batchIds.length > 1 ? (
+        <div className="rounded-2xl border border-foreground/20 bg-foreground/[0.03] px-4 py-3.5 text-sm">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="font-medium">Batch ready · {batchIds.length} takes</p>
+            <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-emerald-700 uppercase dark:text-emerald-400">
+              Claude styled
+            </span>
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Open any marked card to fine-tune. Newest batch is ringed below.
+          </p>
+        </div>
+      ) : null}
+
       {jobs == null ? (
         <div className="flex items-center gap-2 py-16 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin" />
@@ -165,7 +200,12 @@ export function EditingSaves() {
             return (
               <li
                 key={j.jobId}
-                className="flex gap-3 rounded-2xl border border-border bg-card p-2.5 shadow-sm"
+                className={cn(
+                  "flex gap-3 rounded-2xl border bg-card p-2.5 shadow-sm",
+                  batchSet.has(j.jobId)
+                    ? "border-foreground ring-1 ring-foreground"
+                    : "border-border",
+                )}
               >
                 <button
                   type="button"
@@ -190,9 +230,14 @@ export function EditingSaves() {
                     type="button"
                     disabled={busy}
                     onClick={() => void openJob(j.jobId)}
-                    className="block w-full truncate text-left text-sm font-semibold hover:underline disabled:no-underline"
+                    className="flex w-full min-w-0 items-center gap-1.5 text-left text-sm font-semibold hover:underline disabled:no-underline"
                   >
-                    {j.label}
+                    <span className="truncate">{j.label}</span>
+                    {batchSet.has(j.jobId) ? (
+                      <span className="shrink-0 rounded-full bg-foreground/10 px-1.5 py-0.5 text-[9px] font-medium tracking-wide uppercase">
+                        Batch
+                      </span>
+                    ) : null}
                   </button>
                   <p className="mt-0.5 text-[11px] text-muted-foreground">
                     {fmtWhen(j.updatedAt)} · {fmtDur(j.durationSec)}

@@ -11,7 +11,7 @@ export const metadata = {
 export default function EditingResultsPage() {
   return (
     <div className="relative flex flex-1 flex-col bg-background">
-      <div className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-8 pb-20 md:px-6 md:py-10 lg:px-8">
+      <div className="mx-auto w-full max-w-[1400px] flex-1 px-3 py-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-4 sm:py-6 sm:pb-16 md:px-6 md:py-10 lg:px-8">
         <Suspense
           fallback={
             <div className="py-20 text-center text-sm text-muted-foreground">

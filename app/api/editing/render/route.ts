@@ -29,10 +29,22 @@ import {
   ensurePreviewProxy,
   renderEditDoc,
 } from "@/lib/editing-render";
+import { buildSmartCuts } from "@/lib/editing-cuts-director";
+import {
+  applyStylePick,
+  pickEditStyle,
+  wantsAutoStyle,
+  type StylePick,
+} from "@/lib/editing-style-director";
+import { rescueOverlaysFromCuts } from "@/lib/edit-overlay";
 
 export const maxDuration = 300;
 
-function videoUrl(jobId: string, kind: "edit" | "preview", stamp: number): string {
+function videoUrl(
+  jobId: string,
+  kind: "edit" | "preview" | "source" | "part",
+  stamp: number,
+): string {
   return `/api/editing/video/${jobId}?kind=${kind}&v=${stamp}`;
 }
 
@@ -71,6 +83,7 @@ export async function POST(req: Request) {
   const durationSec = Math.max(0.5, analysis.durationSec);
   let doc: EditDoc;
   let ideas: EditIdeasPlan | null = null;
+  let stylePick: StylePick | null = null;
   if (body.edit) {
     doc = sanitizeEditDoc(body.edit, analysis.words ?? [], durationSec);
   } else {
@@ -101,7 +114,8 @@ export async function POST(req: Request) {
       body.styleId === "motion" &&
       input.autoVisuals !== false &&
       (elements.popups || elements.motion || elements.charts);
-    const [recipe, plan] = await Promise.all([
+    const wantStylePick = wantsAutoStyle(input);
+    const [recipe, plan, pick, smartCuts] = await Promise.all([
       buildRenderRecipe({ styleId: body.styleId, input, analysis }),
       wantGraphics
         ? ensurePreviewProxy(sourcePath, jobVideoPath(jobId, "preview"))
@@ -111,8 +125,38 @@ export async function POST(req: Request) {
               return null;
             })
         : Promise.resolve(null),
+      wantStylePick
+        ? ensurePreviewProxy(sourcePath, jobVideoPath(jobId, "preview"))
+            .then(() => pickEditStyle({ jobId, analysis, input }))
+            .catch((err) => {
+              console.error("[editing/render] style pick failed", err);
+              return null;
+            })
+        : Promise.resolve(null),
+      // Common-sense cuts only — Claude rejects breath / micro jump-cuts.
+      ensurePreviewProxy(sourcePath, jobVideoPath(jobId, "preview"))
+        .then(() => buildSmartCuts({ jobId, analysis, input }))
+        .catch((err) => {
+          console.error("[editing/render] smart cuts failed", err);
+          return null;
+        }),
     ]);
     doc = docFromRecipe({ recipe, styleId: body.styleId, analysis, input });
+    if (smartCuts) {
+      doc = sanitizeEditDoc(
+        rescueOverlaysFromCuts({ ...doc, cuts: smartCuts }),
+        analysis.words ?? [],
+        durationSec,
+      );
+    }
+    if (pick) {
+      stylePick = pick;
+      doc = sanitizeEditDoc(
+        applyStylePick(doc, pick),
+        analysis.words ?? [],
+        durationSec,
+      );
+    }
     if (plan?.beats.some((b) => b.ideas.length)) {
       ideas = plan;
       const cap = Math.max(2, Math.round(12 * (intensity / 100)));
@@ -145,12 +189,14 @@ export async function POST(req: Request) {
   try {
     await touchJob(jobId);
     const previewPath = jobVideoPath(jobId, "preview");
+    // Part checks write a separate file so full `out.mp4` stays downloadable.
+    const outKind = partial ? "part" : "edit";
     await Promise.all([
       ensurePreviewProxy(sourcePath, previewPath),
       renderEditDoc({
         workDir: jobDir(jobId),
         sourcePath,
-        outPath: jobVideoPath(jobId, "edit"),
+        outPath: jobVideoPath(jobId, outKind),
         doc,
         jobId,
       }),
@@ -161,14 +207,17 @@ export async function POST(req: Request) {
     const now = Date.now();
     const video: RenderedVideo = {
       styleId: doc.styleId,
-      videoUrl: videoUrl(jobId, "edit", now),
+      videoUrl: videoUrl(jobId, outKind, now),
       renderedAt: new Date(now).toISOString(),
     };
     return NextResponse.json({
       video,
       edit: doc,
       ideas,
-      previewUrl: videoUrl(jobId, "preview", 1),
+      stylePick,
+      partial: partial === true,
+      // Live player uses the original upload — re-encoded proxies shifted HDR colour.
+      previewUrl: videoUrl(jobId, "source", now),
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Render failed.";

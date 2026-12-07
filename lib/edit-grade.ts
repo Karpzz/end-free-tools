@@ -63,15 +63,16 @@ export const GRADE_LOOKS: {
   label: string;
   hint: string;
   ffmpeg: string | null;
+  /** Tuned to track the ffmpeg recipe so live ≈ export. */
   css: string;
 }[] = [
-  { id: "neutral", label: "Neutral", hint: "Untouched", ffmpeg: null, css: "none" },
+  { id: "neutral", label: "Off", hint: "No colour grade", ffmpeg: null, css: "none" },
   {
     id: "warm",
     label: "Warm",
     hint: "Soft gold",
     ffmpeg: "colorbalance=rs=0.05:gs=0.01:bs=-0.06,eq=saturation=1.08",
-    css: "sepia(0.14) saturate(1.1) hue-rotate(-4deg)",
+    css: "sepia(0.07) saturate(1.08) hue-rotate(-2deg)",
   },
   {
     id: "contrast",
@@ -86,7 +87,8 @@ export const GRADE_LOOKS: {
     hint: "Teal shadows, warm skin",
     ffmpeg:
       "colorbalance=rs=-0.07:bs=0.08:rm=0.03:bm=-0.02:rh=0.08:bh=-0.09,eq=contrast=1.1:saturation=1.06",
-    css: "sepia(0.18) hue-rotate(-12deg) saturate(1.15) contrast(1.1)",
+    // Was heavy sepia — export is teal/warm balance, not orange wash.
+    css: "saturate(1.06) contrast(1.1) hue-rotate(8deg) brightness(0.99)",
   },
   {
     id: "film",
@@ -94,28 +96,29 @@ export const GRADE_LOOKS: {
     hint: "Lifted blacks, faded",
     ffmpeg:
       "curves=all='0/0.05 0.5/0.5 1/0.96',eq=saturation=0.86,colorbalance=rs=0.03:gs=0.02:bh=-0.05",
-    css: "contrast(0.94) saturate(0.86) brightness(1.04) sepia(0.08)",
+    css: "contrast(0.94) saturate(0.86) brightness(1.04) sepia(0.05)",
   },
   {
     id: "cool",
     label: "Cool",
     hint: "Clean blue",
     ffmpeg: "colorbalance=rs=-0.05:bs=0.06:rh=-0.03:bh=0.05,eq=saturation=1.02:contrast=1.04",
-    css: "saturate(1.02) contrast(1.04) hue-rotate(6deg)",
+    css: "saturate(1.02) contrast(1.04) hue-rotate(8deg)",
   },
   {
     id: "vivid",
     label: "Vivid",
     hint: "Colour pop",
+    // vibrance≠saturate — keep the CSS bump mild so live doesn't blow past export.
     ffmpeg: "vibrance=intensity=0.4,eq=contrast=1.07",
-    css: "saturate(1.35) contrast(1.07)",
+    css: "saturate(1.16) contrast(1.07)",
   },
   {
     id: "moody",
     label: "Moody",
     hint: "Dark, desaturated",
     ffmpeg: "eq=brightness=-0.035:contrast=1.2:saturation=0.86,colorbalance=bs=0.05:rh=0.03",
-    css: "brightness(0.94) contrast(1.2) saturate(0.86)",
+    css: "brightness(0.965) contrast(1.2) saturate(0.86) hue-rotate(4deg)",
   },
   {
     id: "golden",
@@ -123,7 +126,7 @@ export const GRADE_LOOKS: {
     hint: "Sunset warmth",
     ffmpeg:
       "colorbalance=rs=0.06:rm=0.06:rh=0.07:bs=-0.05:bm=-0.05:bh=-0.08,eq=saturation=1.12:gamma=1.03",
-    css: "sepia(0.28) saturate(1.25) hue-rotate(-8deg) brightness(1.03)",
+    css: "sepia(0.14) saturate(1.12) hue-rotate(-6deg) brightness(1.02)",
   },
   {
     id: "mono",
@@ -203,7 +206,11 @@ export function ffmpegGradeFilters(look: GradeLookId, adjust?: GradeAdjust): str
   return out;
 }
 
-/** CSS approximation for the live preview. Export is the accurate render. */
+/**
+ * CSS preview of the grade — keep slider math aligned with `ffmpegGradeFilters`
+ * so live playback tracks export instead of overshooting (old exposure used ×0.22
+ * vs ffmpeg ×0.08; warmth used a soft-light wash that never matched colorbalance).
+ */
 export function cssGrade(
   look: GradeLookId,
   adjust?: GradeAdjust,
@@ -212,20 +219,34 @@ export function cssGrade(
   const parts: string[] = [];
   const preset = GRADE_LOOKS.find((g) => g.id === look)?.css;
   if (preset && preset !== "none") parts.push(preset);
-  if (Math.abs(a.exposure) > 0.01) parts.push(`brightness(${f(1 + a.exposure * 0.22)})`);
+
+  // Match ffmpeg: brightness=e*0.08 + gamma≈1+e*0.2 → mild brightness + contrast.
+  if (Math.abs(a.exposure) > 0.01) {
+    parts.push(`brightness(${f(1 + a.exposure * 0.1)})`);
+    parts.push(`contrast(${f(1 + a.exposure * 0.06)})`);
+  }
   if (Math.abs(a.contrast) > 0.01) parts.push(`contrast(${f(1 + a.contrast * 0.35)})`);
   if (Math.abs(a.saturation) > 0.01) parts.push(`saturate(${f(1 + a.saturation * 0.6)})`);
-  const tint =
-    Math.abs(a.temperature) > 0.01
-      ? a.temperature > 0
-        ? `rgba(255,150,40,${f(a.temperature * 0.22)})`
-        : `rgba(40,130,255,${f(-a.temperature * 0.22)})`
-      : null;
+
+  // Warmth in the filter graph (same layer as export), not a soft-light overlay.
+  if (Math.abs(a.temperature) > 0.01) {
+    const t = a.temperature;
+    if (t > 0) {
+      parts.push(`sepia(${f(t * 0.18)})`);
+      parts.push(`saturate(${f(1 + t * 0.08)})`);
+      parts.push(`hue-rotate(${f(-t * 6)}deg)`);
+    } else {
+      parts.push(`hue-rotate(${f(-t * 10)}deg)`);
+      parts.push(`saturate(${f(1 - t * 0.04)})`);
+    }
+  }
+
   const vignette =
     a.vignette > 0.01
-      ? `radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,${f(a.vignette * 0.6)}) 100%)`
+      ? `radial-gradient(ellipse at center, transparent 48%, rgba(0,0,0,${f(a.vignette * 0.55)}) 100%)`
       : null;
-  return { filter: parts.length ? parts.join(" ") : "none", tint, vignette };
+  // tint retired — kept in the return shape so callers stay compatible.
+  return { filter: parts.length ? parts.join(" ") : "none", tint: null, vignette };
 }
 
 export function isAdjusted(adjust?: GradeAdjust): boolean {

@@ -109,10 +109,18 @@ export async function GET(
   }
 
   const size = stat.size;
+  const ext = path.extname(filePath).toLowerCase();
+  const contentType =
+    ext === ".mov" || ext === ".m4v"
+      ? "video/quicktime"
+      : ext === ".webm"
+        ? "video/webm"
+        : "video/mp4";
   const headers: Record<string, string> = {
-    "Content-Type": "video/mp4",
+    "Content-Type": contentType,
     "Accept-Ranges": "bytes",
-    "Cache-Control": "private, max-age=3600",
+    // Source takes change rarely; bust via ?v= on the client URL instead.
+    "Cache-Control": kind === "source" ? "private, max-age=60" : "private, max-age=3600",
   };
   if (url.searchParams.get("download") === "1") {
     headers["Content-Disposition"] = `attachment; filename="edit.mp4"`;

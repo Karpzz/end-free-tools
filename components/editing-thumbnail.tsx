@@ -5,7 +5,7 @@
 import { Download, Film, ImageIcon, RefreshCw } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
-import { Dropdown, SectionTitle, SmallBtn, fmt } from "@/components/editing-ui";
+import { Dropdown, SmallBtn, fmt } from "@/components/editing-ui";
 import {
   GRADE_LOOKS,
   cssGrade,
@@ -15,7 +15,7 @@ import type { EditInsert } from "@/lib/edit-overlay";
 import { cn } from "@/lib/utils";
 
 type AspectId = "9:16" | "16:9" | "1:1";
-type StyleId = "hormozi" | "marker" | "brutal" | "soft" | "news" | "glass";
+type StyleId = "hormozi" | "glow-frame";
 type AnchorId = "top" | "center" | "bottom";
 type SourceId = "take" | "insert" | "pack";
 
@@ -33,22 +33,22 @@ const ASPECTS: { id: AspectId; label: string; w: number; h: number }[] = [
 ];
 
 const STYLES: { id: StyleId; label: string; hint: string }[] = [
-  { id: "hormozi", label: "Hormozi", hint: "Dark box + yellow punch" },
-  { id: "marker", label: "Marker", hint: "Highlighter under last word" },
-  { id: "brutal", label: "Brutal", hint: "Hard white slug" },
-  { id: "soft", label: "Soft", hint: "Clean stacked type" },
-  { id: "news", label: "Breaking", hint: "LIVE banner" },
-  { id: "glass", label: "Glass", hint: "Frosted card" },
+  { id: "hormozi", label: "Hormozi", hint: "Dark box · punch word" },
+  { id: "glow-frame", label: "Glow Frame", hint: "Open white frame · solid bottom · top fade" },
 ];
 
 const PUNCH_COLORS = [
-  { id: "#FFE600", label: "Yellow" },
-  { id: "#A3FF12", label: "Lime" },
   { id: "#FFFFFF", label: "White" },
-  { id: "#FDE047", label: "Marker" },
-  { id: "#FF4D6D", label: "Hot" },
+  { id: "#FFE600", label: "Yellow" },
+  { id: "#FF2D55", label: "Hot" },
+  { id: "#A3FF12", label: "Lime" },
   { id: "#38BDF8", label: "Sky" },
+  { id: "#FDE047", label: "Marker" },
 ];
+
+const DEFAULT_HOOK_LINE = "THIS CHANGES EVERYTHING";
+const DEFAULT_GLOW_HOOK = "BEING A WINNER";
+const DEFAULT_GLOW_SUB = "@handle";
 
 /** Clean still — grade is applied in-canvas / CSS, never baked into a tiny JPEG. */
 function frameUrl(jobId: string, t: number, width = 720) {
@@ -108,6 +108,115 @@ function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxW: number): s
   return lines.slice(0, 4);
 }
 
+/** Open yellow frame: top + fading L/R legs, no bottom bar. */
+function drawGlowFrame(
+  ctx: CanvasRenderingContext2D,
+  args: {
+    title: string;
+    subtitle: string;
+    cw: number;
+    ch: number;
+    punchColor: string;
+    textScale: number;
+    uppercase: boolean;
+  },
+) {
+  const { cw, ch, punchColor, textScale, uppercase } = args;
+  const title = uppercase ? args.title.toUpperCase() : args.title;
+  const subtitle = args.subtitle.toLowerCase();
+  const frameW = cw * 0.85;
+  const frameH = ch * 0.7;
+  const fx = (cw - frameW) / 2;
+  const fy = ch * 0.12;
+  const stroke = Math.max(3, Math.round(cw * 0.007));
+  const glow = punchColor || "#FFFFFF";
+
+  // Top fades to black; bottom is solid black for the hook.
+  const topFade = ctx.createLinearGradient(0, 0, 0, ch * 0.32);
+  topFade.addColorStop(0, "rgba(0,0,0,0.92)");
+  topFade.addColorStop(0.55, "rgba(0,0,0,0.35)");
+  topFade.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = topFade;
+  ctx.fillRect(0, 0, cw, ch * 0.32);
+
+  // Soft top edge into solid black at the bottom.
+  const solidY = ch * 0.68;
+  const fadeH = ch * 0.16;
+  const bottomFade = ctx.createLinearGradient(0, solidY - fadeH, 0, solidY);
+  bottomFade.addColorStop(0, "rgba(0,0,0,0)");
+  bottomFade.addColorStop(0.55, "rgba(0,0,0,0.7)");
+  bottomFade.addColorStop(1, "rgba(0,0,0,1)");
+  ctx.fillStyle = bottomFade;
+  ctx.fillRect(0, solidY - fadeH, cw, fadeH);
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(0, solidY, cw, ch - solidY);
+
+  const paintStroke = (alpha: number, blur: number, width: number) => {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = glow;
+    ctx.lineWidth = width;
+    ctx.lineCap = "square";
+    ctx.shadowColor = glow;
+    ctx.shadowBlur = blur;
+    // Top
+    ctx.beginPath();
+    ctx.moveTo(fx, fy);
+    ctx.lineTo(fx + frameW, fy);
+    ctx.stroke();
+    // Left + right with vertical fade (draw in segments)
+    const segs = 24;
+    for (let i = 0; i < segs; i++) {
+      const t0 = i / segs;
+      const t1 = (i + 1) / segs;
+      const a = alpha * (1 - t0) * (1 - t0);
+      if (a < 0.02) continue;
+      ctx.globalAlpha = a;
+      const y0 = fy + frameH * t0;
+      const y1 = fy + frameH * t1;
+      ctx.beginPath();
+      ctx.moveTo(fx, y0);
+      ctx.lineTo(fx, y1);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(fx + frameW, y0);
+      ctx.lineTo(fx + frameW, y1);
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+
+  paintStroke(0.35, 28, stroke * 2.2);
+  paintStroke(0.9, 10, stroke);
+
+  // Copy: eyebrow (white) + hook (punch) near bottom of frame.
+  const maxW = frameW * 0.88;
+  const hookSize = Math.round(cw * 0.072 * textScale);
+  const eyeSize = Math.round(hookSize * 0.42);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const textY = fy + frameH * 0.78;
+
+  if (subtitle.trim()) {
+    ctx.font = `600 ${eyeSize}px system-ui, -apple-system, sans-serif`;
+    ctx.fillStyle = "#FFFFFF";
+    const eyeLines = wrapLines(ctx, subtitle.trim(), maxW).slice(0, 2);
+    eyeLines.forEach((line, i) => {
+      ctx.fillText(line, cw / 2, textY - hookSize * 0.85 - (eyeLines.length - 1 - i) * eyeSize * 1.15);
+    });
+  }
+
+  ctx.font = `900 ${hookSize}px system-ui, -apple-system, sans-serif`;
+  ctx.fillStyle = glow;
+  ctx.shadowColor = "rgba(0,0,0,0.65)";
+  ctx.shadowBlur = 8;
+  const hookLines = wrapLines(ctx, title.trim() || DEFAULT_GLOW_HOOK, maxW).slice(0, 3);
+  hookLines.forEach((line, i) => {
+    ctx.fillText(line, cw / 2, textY + i * hookSize * 1.05);
+  });
+  ctx.shadowBlur = 0;
+}
+
 function drawOverlay(
   ctx: CanvasRenderingContext2D,
   args: {
@@ -140,6 +249,23 @@ function drawOverlay(
   const title = uppercase ? rawTitle.toUpperCase() : rawTitle;
   const subtitle = uppercase ? rawSub.toUpperCase() : rawSub;
 
+  if (style === "glow-frame") {
+    if (dim > 0.01) {
+      ctx.fillStyle = `rgba(0,0,0,${Math.min(0.5, dim)})`;
+      ctx.fillRect(0, 0, cw, ch);
+    }
+    drawGlowFrame(ctx, {
+      title: rawTitle,
+      subtitle: rawSub,
+      cw,
+      ch,
+      punchColor,
+      textScale,
+      uppercase,
+    });
+    return;
+  }
+
   if (dim > 0.01) {
     ctx.fillStyle = `rgba(0,0,0,${Math.min(0.72, dim)})`;
     ctx.fillRect(0, 0, cw, ch);
@@ -161,7 +287,7 @@ function drawOverlay(
 
   const pad = Math.round(cw * 0.06);
   const maxW = cw - pad * 2;
-  const titleSize = Math.round(cw * (style === "soft" ? 0.07 : 0.085) * textScale);
+  const titleSize = Math.round(cw * 0.085 * textScale);
   ctx.textBaseline = "middle";
   ctx.font = `800 ${titleSize}px system-ui, -apple-system, sans-serif`;
 
@@ -175,7 +301,7 @@ function drawOverlay(
   const blockH =
     titleLines.length * lineH +
     (subLines.length ? subSize * 0.5 + subLines.length * subH : 0) +
-    (style === "news" ? titleSize * 0.9 : titleSize * 0.55);
+    titleSize * 0.55;
 
   const cy =
     anchor === "top"
@@ -186,59 +312,23 @@ function drawOverlay(
 
   const top = cy - blockH / 2;
 
-  if (style === "news") {
-    ctx.fillStyle = "#111111";
-    ctx.fillRect(0, top, cw, blockH);
-    ctx.fillStyle = "#E11D48";
-    const liveW = Math.round(cw * 0.16);
-    ctx.beginPath();
-    roundRect(ctx, pad, top + blockH / 2 - titleSize * 0.35, liveW, titleSize * 0.7, 8);
-    ctx.fill();
-    ctx.fillStyle = "#FFFFFF";
-    ctx.font = `800 ${Math.round(titleSize * 0.38)}px system-ui, sans-serif`;
-    ctx.textAlign = "center";
-    ctx.fillText("LIVE", pad + liveW / 2, top + blockH / 2);
-    ctx.textAlign = "left";
-    ctx.font = `800 ${Math.round(titleSize * 0.55)}px system-ui, sans-serif`;
-    ctx.fillText((title || "BREAKING").slice(0, 28), pad + liveW + 16, top + blockH / 2);
-    ctx.fillStyle = punchColor;
-    ctx.fillRect(0, top + blockH - 4, cw, 4);
-    return;
-  }
-
-  if (style === "hormozi" || style === "glass" || style === "brutal") {
-    const boxPad = Math.round(titleSize * 0.35);
-    const boxW = Math.min(maxW + boxPad * 2, cw - pad);
-    const boxH = blockH;
-    const bx = (cw - boxW) / 2;
-    if (style === "brutal") {
-      ctx.fillStyle = "#FFFFFF";
-      roundRect(ctx, bx, top, boxW, boxH, 0);
-      ctx.fill();
-    } else if (style === "glass") {
-      ctx.fillStyle = "rgba(255,255,255,0.16)";
-      roundRect(ctx, bx, top, boxW, boxH, 22);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.3)";
-      ctx.lineWidth = 2;
-      roundRect(ctx, bx + 1, top + 1, boxW - 2, boxH - 2, 20);
-      ctx.stroke();
-    } else {
-      ctx.fillStyle = "rgba(11,11,11,0.9)";
-      roundRect(ctx, bx, top, boxW, boxH, 16);
-      ctx.fill();
-    }
-  }
+  const boxPad = Math.round(titleSize * 0.35);
+  const boxW = Math.min(maxW + boxPad * 2, cw - pad);
+  const boxH = blockH;
+  const bx = (cw - boxW) / 2;
+  ctx.fillStyle = "rgba(11,11,11,0.9)";
+  roundRect(ctx, bx, top, boxW, boxH, 16);
+  ctx.fill();
 
   ctx.textAlign = "center";
   titleLines.forEach((line, i) => {
-    const y = top + titleSize * 0.55 + i * lineH + (style === "hormozi" ? titleSize * 0.15 : 0);
+    const y = top + titleSize * 0.55 + i * lineH + titleSize * 0.15;
     const words = line.split(" ");
     const punch = words[words.length - 1] ?? line;
     const head = words.slice(0, -1).join(" ");
     ctx.font = `800 ${titleSize}px system-ui, -apple-system, sans-serif`;
 
-    if (style === "hormozi" && head) {
+    if (head) {
       const headW = ctx.measureText(`${head} `).width;
       const punchW = ctx.measureText(punch).width;
       const start = cw / 2 - (headW + punchW) / 2;
@@ -251,52 +341,16 @@ function drawOverlay(
       return;
     }
 
-    if (style === "marker") {
-      ctx.fillStyle = "#FFFFFF";
-      ctx.strokeStyle = "#000000";
-      ctx.lineWidth = Math.max(4, titleSize * 0.08);
-      ctx.lineJoin = "round";
-      ctx.strokeText(line, cw / 2, y);
-      ctx.fillText(line, cw / 2, y);
-      if (i === titleLines.length - 1) {
-        const w = ctx.measureText(line).width;
-        ctx.fillStyle = punchColor;
-        ctx.globalAlpha = 0.9;
-        ctx.fillRect(cw / 2 - w / 2 - 6, y + titleSize * 0.28, w + 12, titleSize * 0.28);
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = "#FFFFFF";
-        ctx.strokeText(line, cw / 2, y);
-        ctx.fillText(line, cw / 2, y);
-      }
-      return;
-    }
-
-    if (style === "brutal") {
-      ctx.fillStyle = "#0B0B0B";
-      ctx.fillText(line, cw / 2, y);
-      return;
-    }
-
-    ctx.fillStyle = "#FFFFFF";
-    ctx.strokeStyle = "#000000";
-    ctx.lineWidth = Math.max(3, titleSize * 0.06);
-    ctx.lineJoin = "round";
-    if (style !== "soft" && style !== "glass") {
-      ctx.strokeText(line, cw / 2, y);
-    }
+    ctx.fillStyle = punchColor;
     ctx.fillText(line, cw / 2, y);
   });
 
   if (subLines.length) {
     ctx.font = `600 ${subSize}px system-ui, sans-serif`;
-    ctx.fillStyle = style === "brutal" ? "#333333" : "rgba(255,255,255,0.85)";
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
     subLines.forEach((line, i) => {
       const y =
-        top +
-        titleLines.length * lineH +
-        titleSize * 0.35 +
-        i * subH +
-        (style === "hormozi" ? titleSize * 0.1 : 0);
+        top + titleLines.length * lineH + titleSize * 0.35 + i * subH + titleSize * 0.1;
       ctx.fillText(line, cw / 2, y);
     });
   }
@@ -343,20 +397,36 @@ export function ThumbnailPanel({
   const [packOpts, setPackOpts] = useState<PackOption[]>([]);
   const [packId, setPackId] = useState<string | null>(null);
   const [packLoading, setPackLoading] = useState(false);
-  const [title, setTitle] = useState(defaultTitle?.slice(0, 48) || "STOP SCROLLING");
+  const [title, setTitle] = useState(
+    () => (defaultTitle?.trim().slice(0, 48) || DEFAULT_GLOW_HOOK),
+  );
   const [subtitle, setSubtitle] = useState("");
   const [aspect, setAspect] = useState<AspectId>("9:16");
-  // Soft = no dark slug over the frame (Hormozi box was reading as "dimmed").
-  const [style, setStyle] = useState<StyleId>("soft");
-  const [anchor, setAnchor] = useState<AnchorId>("center");
+  const [style, setStyle] = useState<StyleId>("glow-frame");
+  const [anchor, setAnchor] = useState<AnchorId>("bottom");
   const [grade, setGrade] = useState<GradeLookId>("neutral");
-  const [punchColor, setPunchColor] = useState("#FFE600");
+  const [punchColor, setPunchColor] = useState("#FFFFFF");
   const [textScale, setTextScale] = useState(1);
-  const [dim, setDim] = useState(0);
+  const [dim, setDim] = useState(0.08);
   const [vignette, setVignette] = useState(0);
-  const [uppercase, setUppercase] = useState(false);
+  const [uppercase, setUppercase] = useState(true);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+
+  const pickStyle = (id: StyleId) => {
+    setStyle(id);
+    if (id === "glow-frame") {
+      setPunchColor("#FFFFFF");
+      setAnchor("bottom");
+      setDim(0.08);
+      setVignette(0);
+      if (subtitle.trim() === "YOUR NAME ON") setSubtitle("");
+      if (!title.trim() || title === DEFAULT_HOOK_LINE) setTitle(DEFAULT_GLOW_HOOK);
+    } else {
+      setPunchColor("#FF2D55");
+      setAnchor("top");
+    }
+  };
 
   useEffect(() => {
     if (source !== "pack") return;
@@ -478,46 +548,232 @@ export function ThumbnailPanel({
     }
   };
 
+  const punchWords = (uppercase ? title.toUpperCase() : title).trim().split(/\s+/).filter(Boolean);
+  const punchWord = punchWords[punchWords.length - 1] ?? "EVERYTHING";
+  const headWords = punchWords.slice(0, -1).join(" ");
+
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <SectionTitle hint="Source + grade + type → PNG">Thumbnail Builder</SectionTitle>
-        <SmallBtn disabled={busy} onClick={() => void download()}>
-          {busy ? <RefreshCw className="size-3 animate-spin" /> : <Download className="size-3" />}
-          Download PNG
-        </SmallBtn>
-      </div>
-      <p className="text-[11px] text-muted-foreground">
-        Pull a still from your take or mr.iliquid B-roll, grade it, customise the cover line, download.
-      </p>
+      <div className="overflow-hidden rounded-2xl border border-border bg-neutral-950">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-3 py-2">
+          <div className="flex flex-wrap items-center gap-1">
+            {STYLES.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                title={s.hint}
+                onClick={() => pickStyle(s.id)}
+                className={cn(
+                  "rounded-md px-2 py-1 text-[10px] font-extrabold tracking-wide transition",
+                  style === s.id
+                    ? "bg-white text-black"
+                    : "bg-white/10 text-white/70 hover:bg-white/15",
+                )}
+              >
+                {s.label.toUpperCase()}
+              </button>
+            ))}
+            <span className="ml-1 hidden text-[11px] text-white/45 sm:inline">
+              {STYLES.find((s) => s.id === style)?.hint}
+            </span>
+          </div>
+          <SmallBtn disabled={busy} onClick={() => void download()}>
+            {busy ? <RefreshCw className="size-3 animate-spin" /> : <Download className="size-3" />}
+            PNG
+          </SmallBtn>
+        </div>
 
-      <div className="space-y-1.5">
-        <p className="text-[11px] font-medium text-muted-foreground">Source</p>
-        <div className="flex flex-wrap gap-1">
-          <SmallBtn active={source === "take"} onClick={() => setSource("take")}>
-            <ImageIcon className="size-3" /> Take
-          </SmallBtn>
-          <SmallBtn
-            active={source === "insert"}
-            onClick={() => setSource("insert")}
-            disabled={!inserts.length}
-            title={inserts.length ? "From timeline B-roll" : "No B-roll inserts yet"}
+        <div className="flex flex-col items-center gap-3 p-3 sm:flex-row sm:items-start">
+          <div
+            className={cn(
+              "relative w-full shrink-0 overflow-hidden rounded-xl bg-black ring-1 ring-white/10",
+              aspect === "9:16"
+                ? "max-w-[200px] aspect-[9/16] sm:w-[160px]"
+                : aspect === "16:9"
+                  ? "aspect-video max-w-md"
+                  : "max-w-[220px] aspect-square sm:w-[180px]",
+            )}
           >
-            <Film className="size-3" /> Timeline B-roll
-          </SmallBtn>
-          <SmallBtn active={source === "pack"} onClick={() => setSource("pack")}>
-            Pack B-roll
-          </SmallBtn>
+            <img
+              key={src}
+              src={src}
+              alt=""
+              className="absolute inset-0 size-full object-cover"
+              style={{ filter: previewFilter }}
+            />
+            {dim > 0.01 ? (
+              <div
+                className="pointer-events-none absolute inset-0 bg-black"
+                style={{ opacity: Math.min(0.72, dim) }}
+              />
+            ) : null}
+            {style !== "glow-frame" && vignette > 0.01 ? (
+              <div
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background: `radial-gradient(circle at center, transparent 40%, rgba(0,0,0,${Math.min(0.85, vignette)}) 100%)`,
+                }}
+              />
+            ) : null}
+            {grade !== "neutral" && gradeCss.tint ? (
+              <div
+                className="pointer-events-none absolute inset-0 mix-blend-soft-light"
+                style={{ background: gradeCss.tint }}
+              />
+            ) : null}
+            <ThumbnailPreview
+              title={title}
+              subtitle={subtitle}
+              style={style}
+              anchor={anchor}
+              punchColor={punchColor}
+              textScale={textScale}
+              uppercase={uppercase}
+            />
+          </div>
+
+          <div className="min-w-0 flex-1 space-y-3">
+            <div className="space-y-1.5">
+              <p className="text-[11px] font-medium text-white/55">
+                {style === "glow-frame" ? "Hook (white)" : "Hook line"}
+              </p>
+              <input
+                value={title}
+                maxLength={48}
+                onChange={(e) => setTitle(e.target.value)}
+                className="w-full rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-white placeholder:text-white/30 focus:border-white/40 focus:outline-none"
+                placeholder={style === "glow-frame" ? DEFAULT_GLOW_HOOK : DEFAULT_HOOK_LINE}
+              />
+              {style === "glow-frame" ? (
+                <p className="truncate text-[12px] font-extrabold tracking-tight" style={{ color: punchColor }}>
+                  {(uppercase ? title : title).toUpperCase() || DEFAULT_GLOW_HOOK}
+                </p>
+              ) : (
+                <p className="truncate text-[12px] font-extrabold tracking-tight text-white">
+                  {headWords ? `${headWords} ` : null}
+                  <span style={{ color: punchColor }}>{punchWord}</span>
+                </p>
+              )}
+            </div>
+            {style === "glow-frame" ? (
+              <div className="space-y-1.5">
+                <p className="text-[11px] font-medium text-white/55">Eyebrow (white)</p>
+                <input
+                  value={subtitle}
+                  maxLength={40}
+                  onChange={(e) => setSubtitle(e.target.value.toLowerCase())}
+                  className="w-full rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm lowercase text-white placeholder:text-white/30 focus:border-white/40 focus:outline-none"
+                  placeholder="@handle"
+                />
+              </div>
+            ) : null}
+
+            <div className="space-y-1.5">
+              <p className="text-[11px] font-medium text-white/55">Punch colour</p>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {PUNCH_COLORS.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    title={c.label}
+                    onClick={() => setPunchColor(c.id)}
+                    className={cn(
+                      "size-7 rounded-full ring-2 ring-offset-2 ring-offset-neutral-950 transition",
+                      punchColor === c.id ? "ring-white" : "ring-transparent hover:ring-white/30",
+                    )}
+                    style={{ background: c.id }}
+                  />
+                ))}
+                <input
+                  type="color"
+                  value={punchColor}
+                  onChange={(e) => setPunchColor(e.target.value)}
+                  className="size-7 cursor-pointer rounded-full border border-white/20 bg-transparent p-0"
+                  title="Custom"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-1">
+              {(["top", "center", "bottom"] as const).map((a) => (
+                <button
+                  key={a}
+                  type="button"
+                  onClick={() => setAnchor(a)}
+                  className={cn(
+                    "rounded-lg px-2.5 py-1.5 text-[11px] font-medium capitalize transition",
+                    anchor === a
+                      ? "bg-white text-black"
+                      : "bg-white/10 text-white/70 hover:bg-white/15",
+                  )}
+                >
+                  {a}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setUppercase((v) => !v)}
+                className={cn(
+                  "rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition",
+                  uppercase ? "bg-white text-black" : "bg-white/10 text-white/70 hover:bg-white/15",
+                )}
+              >
+                AA
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
-      {source === "take" ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <SmallBtn onClick={grabPlayhead}>
-            <ImageIcon className="size-3" /> Use playhead · {fmt(now())}
-          </SmallBtn>
-          <label className="flex items-center gap-2 text-[11px] text-muted-foreground">
-            Scrub
+      <div className="space-y-3 rounded-2xl border border-border bg-muted/15 p-3">
+        <div className="flex flex-wrap items-center gap-1">
+          {(
+            [
+              ["take", "Take", true],
+              ["insert", "B-roll", inserts.length > 0],
+              ["pack", "Pack", true],
+            ] as const
+          ).map(([id, label, enabled]) => (
+            <button
+              key={id}
+              type="button"
+              disabled={!enabled}
+              onClick={() => setSource(id)}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition",
+                source === id
+                  ? "bg-foreground text-background"
+                  : "bg-background text-muted-foreground hover:text-foreground disabled:opacity-40",
+              )}
+            >
+              {id === "take" ? <ImageIcon className="size-3" /> : <Film className="size-3" />}
+              {label}
+            </button>
+          ))}
+          <div className="ml-auto flex gap-1">
+            {ASPECTS.map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                onClick={() => setAspect(a.id)}
+                className={cn(
+                  "rounded-lg px-2 py-1.5 text-[10px] font-semibold transition",
+                  aspect === a.id
+                    ? "bg-foreground text-background"
+                    : "bg-background text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {a.id}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {source === "take" ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <SmallBtn onClick={grabPlayhead}>
+              <ImageIcon className="size-3" /> Playhead · {fmt(now())}
+            </SmallBtn>
             <input
               type="range"
               min={0}
@@ -529,18 +785,15 @@ export function ThumbnailPanel({
                 setFrameT(t);
                 seek(t);
               }}
-              className="w-28 accent-foreground"
+              className="min-w-[7rem] flex-1 accent-foreground"
             />
-            <span className="font-mono">{fmt(frameT)}</span>
-          </label>
-        </div>
-      ) : null}
+            <span className="font-mono text-[11px] text-muted-foreground">{fmt(frameT)}</span>
+          </div>
+        ) : null}
 
-      {source === "insert" ? (
-        <div className="space-y-1.5">
-          <p className="text-[11px] font-medium text-muted-foreground">Timeline inserts</p>
-          {inserts.length ? (
-            <div className="grid grid-cols-3 gap-1.5">
+        {source === "insert" ? (
+          inserts.length ? (
+            <div className="grid grid-cols-4 gap-1.5">
               {inserts.map((ins) => (
                 <button
                   key={ins.id}
@@ -564,221 +817,91 @@ export function ThumbnailPanel({
             </div>
           ) : (
             <p className="text-[11px] text-muted-foreground">Add B-roll on the timeline first.</p>
-          )}
-        </div>
-      ) : null}
+          )
+        ) : null}
 
-      {source === "pack" ? (
-        <div className="space-y-1.5">
-          <p className="text-[11px] font-medium text-muted-foreground">
-            mr.iliquid pack {packLoading ? "· loading…" : packOpts.length ? `· ${packOpts.length}` : ""}
-          </p>
-          <div className="max-h-48 overflow-y-auto rounded-xl border border-border p-1.5">
-            <div className="grid grid-cols-4 gap-1">
-              {packOpts.slice(0, 80).map((o) => (
-                <button
-                  key={o.id}
-                  type="button"
-                  onClick={() => setPackId(o.id)}
-                  className={cn(
-                    "overflow-hidden rounded-md ring-1 transition",
-                    packId === o.id ? "ring-foreground" : "ring-transparent hover:ring-border",
-                  )}
-                  title={o.title}
-                >
-                  <img src={o.thumb} alt="" className="aspect-square w-full object-cover" />
-                </button>
-              ))}
-            </div>
+        {source === "pack" ? (
+          <div className="max-h-40 overflow-y-auto rounded-xl border border-border bg-background p-1.5">
+            {packLoading ? (
+              <p className="px-2 py-3 text-[11px] text-muted-foreground">Loading pack…</p>
+            ) : (
+              <div className="grid grid-cols-5 gap-1">
+                {packOpts.slice(0, 80).map((o) => (
+                  <button
+                    key={o.id}
+                    type="button"
+                    onClick={() => setPackId(o.id)}
+                    className={cn(
+                      "overflow-hidden rounded-md ring-1 transition",
+                      packId === o.id ? "ring-foreground" : "ring-transparent hover:ring-border",
+                    )}
+                    title={o.title}
+                  >
+                    <img src={o.thumb} alt="" className="aspect-square w-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
-        </div>
-      ) : null}
-
-      <div
-        className={cn(
-          "relative mx-auto w-full overflow-hidden rounded-2xl bg-black ring-1 ring-border",
-          aspect === "9:16"
-            ? "max-w-[220px] aspect-[9/16]"
-            : aspect === "16:9"
-              ? "aspect-video"
-              : "max-w-[280px] aspect-square",
-        )}
-      >
-        <img
-          key={src}
-          src={src}
-          alt=""
-          className="absolute inset-0 size-full object-cover"
-          style={{ filter: previewFilter }}
-        />
-        {dim > 0.01 ? (
-          <div
-            className="pointer-events-none absolute inset-0 bg-black"
-            style={{ opacity: Math.min(0.72, dim) }}
-          />
         ) : null}
-        {vignette > 0.01 ? (
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background: `radial-gradient(circle at center, transparent 40%, rgba(0,0,0,${Math.min(0.85, vignette)}) 100%)`,
-            }}
-          />
-        ) : null}
-        {grade !== "neutral" && gradeCss.tint ? (
-          <div
-            className="pointer-events-none absolute inset-0 mix-blend-soft-light"
-            style={{ background: gradeCss.tint }}
-          />
-        ) : null}
-        <ThumbnailPreview
-          title={title}
-          subtitle={subtitle}
-          style={style}
-          anchor={anchor}
-          punchColor={punchColor}
-          textScale={textScale}
-          uppercase={uppercase}
-        />
       </div>
 
-      <label className="block space-y-1">
-        <span className="text-[11px] font-medium text-muted-foreground">Headline</span>
-        <input
-          value={title}
-          maxLength={48}
-          onChange={(e) => setTitle(e.target.value)}
-          className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
-          placeholder="STOP SCROLLING"
-        />
-      </label>
-      <label className="block space-y-1">
-        <span className="text-[11px] font-medium text-muted-foreground">Subtitle (optional)</span>
-        <input
-          value={subtitle}
-          maxLength={60}
-          onChange={(e) => setSubtitle(e.target.value)}
-          className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
-          placeholder="One line under the punch"
-        />
-      </label>
-
-      <div className="space-y-1.5">
-        <p className="text-[11px] font-medium text-muted-foreground">Aspect</p>
-        <div className="flex flex-wrap gap-1">
-          {ASPECTS.map((a) => (
-            <SmallBtn key={a.id} active={aspect === a.id} onClick={() => setAspect(a.id)}>
-              {a.label} · {a.id}
-            </SmallBtn>
-          ))}
-        </div>
-      </div>
-
-      <div className="space-y-1.5">
-        <p className="text-[11px] font-medium text-muted-foreground">Colour grade</p>
-        <Dropdown
-          ariaLabel="Thumbnail grade"
-          value={grade}
-          onChange={(v) => setGrade(v as GradeLookId)}
-          options={GRADE_LOOKS.map((g) => ({ value: g.id, label: g.label, hint: g.hint }))}
-          triggerClassName="w-full rounded-lg px-2.5 py-1.5 text-xs"
-        />
-      </div>
-
-      <div className="space-y-1.5">
-        <p className="text-[11px] font-medium text-muted-foreground">Look</p>
-        <Dropdown
-          ariaLabel="Thumbnail style"
-          value={style}
-          onChange={(v) => setStyle(v as StyleId)}
-          options={STYLES.map((s) => ({ value: s.id, label: s.label, hint: s.hint }))}
-          triggerClassName="w-full rounded-lg px-2.5 py-1.5 text-xs"
-        />
-      </div>
-
-      <div className="space-y-1.5">
-        <p className="text-[11px] font-medium text-muted-foreground">Punch colour</p>
-        <div className="flex flex-wrap gap-1.5">
-          {PUNCH_COLORS.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              title={c.label}
-              onClick={() => setPunchColor(c.id)}
-              className={cn(
-                "size-7 rounded-full ring-2 ring-offset-2 ring-offset-background transition",
-                punchColor === c.id ? "ring-foreground" : "ring-transparent",
-              )}
-              style={{ background: c.id }}
+      <div className="space-y-2.5">
+        {style !== "glow-frame" ? (
+          <label className="block space-y-1">
+            <span className="text-[11px] font-medium text-muted-foreground">Subtitle</span>
+            <input
+              value={subtitle}
+              maxLength={60}
+              onChange={(e) => setSubtitle(e.target.value)}
+              className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
+              placeholder="Optional line under the punch"
             />
-          ))}
-          <input
-            type="color"
-            value={punchColor}
-            onChange={(e) => setPunchColor(e.target.value)}
-            className="size-7 cursor-pointer rounded-full border border-border bg-transparent p-0"
-            title="Custom"
+          </label>
+        ) : null}
+
+        <div className="space-y-1.5">
+          <p className="text-[11px] font-medium text-muted-foreground">Grade</p>
+          <Dropdown
+            ariaLabel="Thumbnail grade"
+            value={grade}
+            onChange={(v) => setGrade(v as GradeLookId)}
+            options={GRADE_LOOKS.map((g) => ({ value: g.id, label: g.label, hint: g.hint }))}
+            triggerClassName="w-full rounded-lg px-2.5 py-1.5 text-xs"
           />
         </div>
-      </div>
 
-      <div className="space-y-1.5">
-        <p className="text-[11px] font-medium text-muted-foreground">Place text</p>
-        <div className="flex flex-wrap gap-1">
-          {(["top", "center", "bottom"] as const).map((a) => (
-            <SmallBtn key={a} active={anchor === a} onClick={() => setAnchor(a)}>
-              {a[0]!.toUpperCase() + a.slice(1)}
-            </SmallBtn>
+        <div className="space-y-2 rounded-xl border border-border/70 bg-muted/10 p-2.5">
+          {(
+            [
+              ["Size", textScale, 0.7, 1.45, 0.05, setTextScale],
+              ["Dim", dim, 0, 0.7, 0.05, setDim],
+              ["Vignette", vignette, 0, 0.9, 0.05, setVignette],
+            ] as const
+          ).map(([label, value, min, max, step, set]) => (
+            <label
+              key={label}
+              className="flex items-center justify-between gap-3 text-[11px] text-muted-foreground"
+            >
+              <span className="w-14 shrink-0">{label}</span>
+              <input
+                type="range"
+                min={min}
+                max={max}
+                step={step}
+                value={value}
+                onChange={(e) => set(Number(e.target.value))}
+                className="min-w-0 flex-1 accent-foreground"
+              />
+              <span className="w-8 font-mono text-foreground">{value.toFixed(2)}</span>
+            </label>
           ))}
-          <SmallBtn active={uppercase} onClick={() => setUppercase((v) => !v)}>
-            AA
-          </SmallBtn>
         </div>
       </div>
-
-      <label className="flex items-center justify-between gap-3 text-[11px] text-muted-foreground">
-        Text size
-        <input
-          type="range"
-          min={0.7}
-          max={1.45}
-          step={0.05}
-          value={textScale}
-          onChange={(e) => setTextScale(Number(e.target.value))}
-          className="w-32 accent-foreground"
-        />
-        <span className="w-8 font-mono text-foreground">{textScale.toFixed(2)}</span>
-      </label>
-      <label className="flex items-center justify-between gap-3 text-[11px] text-muted-foreground">
-        Dim
-        <input
-          type="range"
-          min={0}
-          max={0.7}
-          step={0.05}
-          value={dim}
-          onChange={(e) => setDim(Number(e.target.value))}
-          className="w-32 accent-foreground"
-        />
-        <span className="w-8 font-mono text-foreground">{dim.toFixed(2)}</span>
-      </label>
-      <label className="flex items-center justify-between gap-3 text-[11px] text-muted-foreground">
-        Vignette
-        <input
-          type="range"
-          min={0}
-          max={0.9}
-          step={0.05}
-          value={vignette}
-          onChange={(e) => setVignette(Number(e.target.value))}
-          className="w-32 accent-foreground"
-        />
-        <span className="w-8 font-mono text-foreground">{vignette.toFixed(2)}</span>
-      </label>
 
       {err ? <p className="text-xs text-destructive">{err}</p> : null}
       <p className="text-[10px] text-muted-foreground">
-        Export {aspectMeta.label}: high-res PNG · source {source} · grade {grade}
+        {aspectMeta.label} · {source} · {grade}
       </p>
     </div>
   );
@@ -805,67 +928,76 @@ function ThumbnailPreview({
   const words = display.trim().split(/\s+/);
   const punch = words[words.length - 1] ?? "";
   const head = words.slice(0, -1).join(" ");
-  const pos =
-    anchor === "top" ? "top-[8%]" : anchor === "bottom" ? "bottom-[10%]" : "top-[38%]";
-  const size = `${Math.round(13 * textScale)}px`;
+  const eye = subtitle.toLowerCase();
+  const size = `${Math.round(14 * textScale)}px`;
+  const glow = punchColor || "#FFFFFF";
 
-  if (style === "news") {
+  if (style === "glow-frame") {
     return (
-      <div className={cn("pointer-events-none absolute inset-x-0", pos)}>
-        <div className="bg-[#111] px-2 py-2">
-          <div className="flex items-center gap-2">
-            <span className="rounded bg-[#E11D48] px-1.5 py-0.5 text-[9px] font-bold text-white">
-              LIVE
-            </span>
-            <span className="truncate text-[11px] font-bold text-white">{display || "BREAKING"}</span>
-          </div>
-          <div className="mt-1.5 h-0.5" style={{ background: punchColor }} />
+      <div className="pointer-events-none absolute inset-0">
+        <div
+          className="absolute inset-x-0 top-0 h-[32%]"
+          style={{
+            background:
+              "linear-gradient(to bottom, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.35) 55%, rgba(0,0,0,0) 100%)",
+          }}
+        />
+        <div
+          className="absolute inset-x-0 bottom-0 h-[48%]"
+          style={{
+            background:
+              "linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.7) 28%, #000 42%, #000 100%)",
+          }}
+        />
+        {/* Open frame: 85% × 70%, no bottom bar, L/R fade out */}
+        <div
+          className="absolute left-[7.5%] top-[12%] h-[70%] w-[85%]"
+          style={{
+            borderTop: `2.5px solid ${glow}`,
+            borderLeft: `2.5px solid ${glow}`,
+            borderRight: `2.5px solid ${glow}`,
+            borderBottom: "none",
+            boxShadow: `0 0 14px ${glow}88, inset 0 0 10px ${glow}22`,
+            WebkitMaskImage:
+              "linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%)",
+            maskImage: "linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%)",
+          }}
+        />
+        <div className="absolute inset-x-[10%] bottom-[18%] text-center">
+          {eye.trim() ? (
+            <p className="mb-0.5 text-[8px] font-semibold lowercase tracking-wide text-white">{eye}</p>
+          ) : null}
+          <p
+            className="leading-[1.05] font-black tracking-tight"
+            style={{ fontSize: `${Math.round(11 * textScale)}px`, color: glow, textShadow: `0 0 10px ${glow}66` }}
+          >
+            {display || DEFAULT_GLOW_HOOK}
+          </p>
         </div>
       </div>
     );
   }
 
+  const pos =
+    anchor === "top" ? "top-[6%]" : anchor === "bottom" ? "bottom-[10%]" : "top-[38%]";
+
   return (
-    <div className={cn("pointer-events-none absolute inset-x-[6%]", pos)}>
-      <div
-        className={cn(
-          "px-2.5 py-2 text-center",
-          style === "hormozi" && "rounded-lg bg-black/90",
-          style === "glass" && "rounded-2xl bg-white/15 ring-1 ring-white/30 backdrop-blur-[2px]",
-          style === "brutal" && "bg-white",
-        )}
-      >
+    <div className={cn("pointer-events-none absolute inset-x-[5%]", pos)}>
+      <div className="rounded-lg bg-black/92 px-2.5 py-2 text-center shadow-lg shadow-black/40">
         <p
-          className={cn(
-            "leading-tight font-extrabold tracking-tight",
-            style === "brutal" ? "text-black" : "text-white",
-            style === "soft" && "drop-shadow",
-          )}
+          className="leading-[1.05] font-extrabold tracking-tight text-white"
           style={{ fontSize: size }}
         >
-          {style === "hormozi" && head ? (
+          {head ? (
             <>
               {head} <span style={{ color: punchColor }}>{punch}</span>
             </>
-          ) : style === "marker" ? (
-            <span className="relative inline-block">
-              {display}
-              <span
-                className="absolute inset-x-0 bottom-0 h-1.5 opacity-70"
-                style={{ background: punchColor }}
-              />
-            </span>
           ) : (
-            display
+            <span style={{ color: punchColor }}>{punch || display}</span>
           )}
         </p>
         {subtitle.trim() ? (
-          <p
-            className={cn(
-              "mt-1 text-[10px]",
-              style === "brutal" ? "text-neutral-600" : "text-white/85",
-            )}
-          >
+          <p className="mt-1 text-[9px] font-medium text-white/80">
             {uppercase ? subtitle.toUpperCase() : subtitle}
           </p>
         ) : null}

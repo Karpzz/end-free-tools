@@ -216,6 +216,14 @@ export async function generateEditingJobFromScript(args: {
       args.businessName ? `Creator: ${args.businessName}` : null,
       args.niche ? `Topic: ${args.niche}` : null,
     ].filter(Boolean) as string[],
+    captionLayout: {
+      faceY: 0.5,
+      faceTop: 0.42,
+      faceBottom: 0.58,
+      captionY: 0.62,
+      hookY: 0.14,
+      captionSlot: "mid",
+    },
     analyzedAt: new Date().toISOString(),
   };
 

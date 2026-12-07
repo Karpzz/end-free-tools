@@ -379,7 +379,7 @@ export function NleTimeline({
       </div>
       <div
         ref={scrollRef}
-        className="max-h-[min(52dvh,480px)] overflow-x-auto overflow-y-auto overscroll-x-contain"
+        className="max-h-[min(40dvh,480px)] overflow-x-auto overflow-y-auto overscroll-x-contain touch-pan-x sm:max-h-[min(52dvh,480px)]"
         style={{ WebkitOverflowScrolling: "touch" }}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}

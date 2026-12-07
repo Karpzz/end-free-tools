@@ -95,7 +95,9 @@ The first motion render uses the top idea per beat; the editor Ideas tab lists t
 - Looks + adjustments: `lib/edit-grade.ts` (1080p / 1440p / 4K Lanczos upscale).
 - Hit SFX: `lib/edit-sfx.ts` synthesizes pop/whoosh/tick/boom/ding/riser and mixes under VO.
 - Caption **drops**: filler tokens (`um`, `uh`, `like`, …) are stripped from on-screen karaoke (HyperFrames drop/rail).
-- First render applies **silence jump-cuts** automatically (`silenceCuts`).
+- First render applies **common-sense cuts** only (`silenceCuts` + Claude refine):
+  long dead air, false starts, useless head/tail — not breath pauses or micro jump-cuts.
+  Soft ~5-frame xfade on joins. See `end-editing-cuts`.
 
 ## Director rules (curated from open video skills)
 

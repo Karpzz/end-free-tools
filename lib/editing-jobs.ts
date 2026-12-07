@@ -244,15 +244,21 @@ export async function loadJobAnalysis(
   }
 }
 
-export type JobVideoKind = "edit" | "preview";
+export type JobVideoKind = "edit" | "preview" | "part";
 
 export function isJobVideoKind(v: unknown): v is JobVideoKind {
-  return v === "edit" || v === "preview";
+  return v === "edit" || v === "preview" || v === "part";
 }
 
-/** `edit` is the latest exported MP4; `preview` is the light editor proxy. */
+/**
+ * `edit` = full draft MP4 (`out.mp4`)
+ * `part` = 5s “Render this part” check (`out-part.mp4`) — never overwrites full export
+ * `preview` = light editor proxy
+ */
 export function jobVideoPath(jobId: string, kind: JobVideoKind): string {
-  return path.join(jobDir(jobId), kind === "edit" ? "out.mp4" : "preview.mp4");
+  const name =
+    kind === "edit" ? "out.mp4" : kind === "part" ? "out-part.mp4" : "preview.mp4";
+  return path.join(jobDir(jobId), name);
 }
 
 function mmss(t: number): string {

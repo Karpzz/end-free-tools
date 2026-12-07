@@ -86,7 +86,7 @@ export function CaptionTransformOverlay({
 
     if (d.mode === "scale") {
       const delta = (dx + -dy) / Math.min(r.width, r.height);
-      const scale = round2(Math.max(0.45, Math.min(2.2, d.origin.scale + delta * 1.6)));
+      const scale = round2(Math.max(0.45, Math.min(2.4, d.origin.scale + delta * 1.6)));
       onChange({ scale }, `${label}-scale`);
       return;
     }

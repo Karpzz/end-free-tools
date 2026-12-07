@@ -18,7 +18,7 @@ import {
   Upload,
   Wand2,
 } from "lucide-react";
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import {
   ColorRow,
@@ -50,11 +50,16 @@ import { beatFrameUrl, type EditIdeasPlan, type GradeSuggestion, type GraphicIde
 import {
   CALLOUT_MOTION_OFF,
   CALLOUT_MOTION_ON,
+  applyCaptionTemplate,
+  CAPTION_EFFECTS,
   CAPTION_FONTS,
+  CAPTION_SIZES,
+  CAPTION_TEMPLATES,
   DEFAULT_CALLOUT_MOTION,
   DEFAULT_GFX_MOTION,
   DEFAULT_HOOK_LOOK,
   DEFAULT_INSERT_MOTION,
+  defaultLook,
   EMPTY_FRAME,
   HOOK_LOOK_PRESETS,
   HOOK_EFFECTS,
@@ -75,12 +80,22 @@ import {
   sanitizeMotion,
   settledFramePopup,
   svgForState,
+  type CaptionLook,
   type EditDoc,
   type EditInsert,
   type EditLayers,
   type EditPopup,
   type HookLook,
 } from "@/lib/edit-overlay";
+import {
+  getViralBed,
+  pickViralBed,
+  resolveBgMusicBed,
+  VIRAL_BEDS,
+  VIRAL_MOODS,
+  type BgMusicBedChoice,
+  type ViralMood,
+} from "@/lib/edit-music-catalog";
 import { EDIT_THEMES, type EditThemeId } from "@/lib/editing";
 import { ensurePublicStockThumb } from "@/lib/editing-stock-public";
 import type { StockMoment, StockOption } from "@/lib/editing-stock";
@@ -844,6 +859,409 @@ function HookThumb({
   );
 }
 
+/** CSS preview of a caption look for the Text tab “Aa” chips. */
+function captionLookSampleStyle(partial: Partial<CaptionLook>): CSSProperties {
+  const font = CAPTION_FONTS.find((f) => f.id === partial.font) ?? CAPTION_FONTS[0]!;
+  const fill = partial.textColor ?? "#FFFFFF";
+  const stroke = partial.strokeColor ?? "#000000";
+  const shadow = partial.shadowColor ?? "#000000";
+  const bold = partial.bold !== false;
+  const italic = Boolean(partial.italic);
+  const effect = partial.effect ?? "shadow";
+  const style: React.CSSProperties = {
+    fontFamily: font.family,
+    fontWeight: bold ? font.weight : 400,
+    fontStyle: italic ? "italic" : "normal",
+    color: fill,
+    lineHeight: 1,
+    letterSpacing: partial.uppercase ? "0.02em" : undefined,
+  };
+  if (effect === "stroke") {
+    style.WebkitTextStroke = `2px ${stroke}`;
+    style.paintOrder = "stroke fill";
+    style.textShadow = `0 1px 0 ${stroke}`;
+  } else if (effect === "shadow") {
+    style.textShadow = `1px 2px 0 ${shadow}, 2px 3px 6px ${shadow}`;
+  } else if (effect === "glow") {
+    style.textShadow =
+      /^#([fF]{3}|[fF]{6})$/.test(shadow)
+        ? `0 0 8px rgba(255,255,255,0.95), 0 0 18px rgba(255,255,255,0.65), 0 0 28px rgba(255,255,255,0.35)`
+        : `0 0 6px ${shadow}, 0 0 14px ${shadow}, 0 0 22px rgba(0,0,0,0.55)`;
+  } else if (effect === "box") {
+    style.background = partial.boxColor ?? "#0B0B0B";
+    style.padding = "4px 10px";
+    style.borderRadius = 8;
+  } else if (effect === "glass") {
+    style.color = "#F2EDE4";
+    style.opacity = 0.92;
+    style.textShadow = "0 2px 8px rgba(0,0,0,0.35)";
+    style.WebkitTextStroke = "1px rgba(255,255,255,0.25)";
+  }
+  return style;
+}
+
+/** Caption design — font, effect, colour, size, place. Words stay on the Captions tab. */
+export function TextPanel({
+  doc,
+  apply,
+}: {
+  doc: EditDoc;
+  apply: ApplyFn;
+}) {
+  const look = doc.look;
+  const setLayer = (k: keyof EditLayers, v: boolean) =>
+    apply((d) => ({ ...d, layers: { ...d.layers, [k]: v } }));
+  const patchLook = (p: Partial<CaptionLook>, key?: string) =>
+    apply(
+      (d) => ({
+        ...d,
+        look: { ...d.look, ...p },
+        layers: { ...d.layers, captions: true },
+      }),
+      key,
+    );
+
+  const fontMeta = CAPTION_FONTS.find((f) => f.id === look.font) ?? CAPTION_FONTS[0]!;
+  const fontLabel = fontMeta.label;
+  const chip = (active: boolean) =>
+    cn(
+      "rounded-xl border transition",
+      active
+        ? "border-foreground bg-foreground/5 ring-1 ring-foreground/20"
+        : "border-border hover:border-foreground/40",
+    );
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <SectionTitle hint={`${fontLabel} · ${look.size.toUpperCase()} · ${look.effect}`}>
+          Caption Design
+        </SectionTitle>
+        <Toggle
+          label="On"
+          on={doc.layers.captions}
+          onChange={(v) => setLayer("captions", v)}
+        />
+      </div>
+
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[11px] font-medium text-muted-foreground">Looks</p>
+          <button
+            type="button"
+            className="text-[11px] text-muted-foreground hover:text-foreground"
+            onClick={() =>
+              patchLook({ ...defaultLook(doc.styleId) }, "caption-reset")
+            }
+          >
+            Reset
+          </button>
+        </div>
+        <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
+          {CAPTION_TEMPLATES.map((t) => {
+            const active =
+              (t.look.font == null || look.font === t.look.font) &&
+              (t.look.effect == null || look.effect === t.look.effect) &&
+              (t.look.size == null || look.size === t.look.size) &&
+              (t.look.italic == null || look.italic === Boolean(t.look.italic));
+            const sample =
+              t.look.casing === "upper" || t.look.uppercase
+                ? "AA"
+                : t.look.casing === "lower"
+                  ? "aa"
+                  : "Aa";
+            return (
+              <button
+                key={t.id}
+                type="button"
+                title={t.hint}
+                onClick={() =>
+                  patchLook(applyCaptionTemplate(look, t.id), `caption-preset-${t.id}`)
+                }
+                className={cn(
+                  "flex flex-col items-center gap-1.5 rounded-xl border px-1.5 pt-2 pb-2 transition",
+                  active
+                    ? "border-foreground bg-foreground/5 ring-1 ring-foreground/20"
+                    : "border-border hover:border-foreground/40",
+                )}
+              >
+                <span className="w-full truncate px-0.5 text-center text-[10px] font-medium leading-none text-muted-foreground">
+                  {t.label}
+                </span>
+                <span
+                  className="flex h-12 w-full items-center justify-center overflow-hidden rounded-lg bg-neutral-950"
+                  aria-hidden
+                >
+                  <span className="text-[28px] leading-none" style={captionLookSampleStyle(t.look)}>
+                    {sample}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-[11px] font-medium text-muted-foreground">Typeface</p>
+        <Dropdown
+          ariaLabel="Caption font"
+          value={look.font}
+          onChange={(font) => patchLook({ font }, "caption-font")}
+          options={CAPTION_FONTS.map((f) => ({ value: f.id, label: f.label }))}
+          triggerClassName="w-full rounded-lg px-2.5 py-2 text-xs"
+        />
+      </div>
+
+      {/* Visual type controls — sample the look, no hint walls. */}
+      <div className="space-y-3">
+        <div className="space-y-1.5">
+          <p className="text-[11px] font-medium text-muted-foreground">Type</p>
+          <div className="flex flex-wrap gap-1 rounded-2xl border border-border/70 bg-muted/10 p-1.5">
+            {CAPTION_SIZES.map((s) => {
+              const px = ({ sm: 13, md: 16, lg: 19, xl: 22 } as const)[s.id];
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  title={`Size ${s.label}`}
+                  onClick={() => patchLook({ size: s.id }, "caption-size")}
+                  className={cn(
+                    chip(look.size === s.id),
+                    "flex h-11 min-w-[2.75rem] flex-1 flex-col items-center justify-center",
+                  )}
+                >
+                  <span
+                    className="leading-none text-foreground"
+                    style={{
+                      fontFamily: fontMeta.family,
+                      fontWeight: look.bold ? fontMeta.weight : 400,
+                      fontStyle: look.italic ? "italic" : "normal",
+                      fontSize: px,
+                    }}
+                  >
+                    Aa
+                  </span>
+                </button>
+              );
+            })}
+            <span className="mx-0.5 hidden w-px self-stretch bg-border sm:block" aria-hidden />
+            {(
+              [
+                ["default", "Aa"],
+                ["upper", "AA"],
+                ["lower", "aa"],
+              ] as const
+            ).map(([id, sample]) => (
+              <button
+                key={id}
+                type="button"
+                title={id === "default" ? "As spoken" : id === "upper" ? "ALL CAPS" : "lowercase"}
+                onClick={() =>
+                  patchLook({ casing: id, uppercase: id === "upper" }, "caption-case")
+                }
+                className={cn(
+                  chip(look.casing === id),
+                  "flex h-11 min-w-[2.5rem] flex-1 items-center justify-center",
+                )}
+              >
+                <span
+                  className="text-[15px] leading-none text-foreground"
+                  style={{
+                    fontFamily: fontMeta.family,
+                    fontWeight: look.bold ? fontMeta.weight : 500,
+                  }}
+                >
+                  {sample}
+                </span>
+              </button>
+            ))}
+            <span className="mx-0.5 hidden w-px self-stretch bg-border sm:block" aria-hidden />
+            <button
+              type="button"
+              title="Bold"
+              onClick={() => patchLook({ bold: !look.bold }, "caption-bold")}
+              className={cn(chip(look.bold), "flex h-11 w-11 shrink-0 items-center justify-center")}
+            >
+              <span
+                className="text-base leading-none text-foreground"
+                style={{ fontFamily: fontMeta.family, fontWeight: 800 }}
+              >
+                B
+              </span>
+            </button>
+            <button
+              type="button"
+              title="Italic"
+              onClick={() => patchLook({ italic: !look.italic }, "caption-italic")}
+              className={cn(chip(look.italic), "flex h-11 w-11 shrink-0 items-center justify-center")}
+            >
+              <span
+                className="text-base leading-none text-foreground italic"
+                style={{ fontFamily: fontMeta.family, fontWeight: 600 }}
+              >
+                I
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <p className="text-[11px] font-medium text-muted-foreground">Effect</p>
+          <div className="grid grid-cols-3 gap-1.5">
+            {CAPTION_EFFECTS.map((e) => {
+              const active = look.effect === e.id;
+              return (
+                <button
+                  key={e.id}
+                  type="button"
+                  title={e.label}
+                  onClick={() => patchLook({ effect: e.id }, "caption-effect")}
+                  className={cn(chip(active), "flex flex-col items-center gap-1 px-1 pt-2 pb-1.5")}
+                >
+                  <span
+                    className="flex h-10 w-full items-center justify-center overflow-hidden rounded-md bg-neutral-950"
+                    aria-hidden
+                  >
+                    <span
+                      className="text-[22px] leading-none"
+                      style={captionLookSampleStyle({
+                        font: look.font,
+                        effect: e.id,
+                        bold: look.bold,
+                        italic: look.italic,
+                        textColor: look.textColor,
+                        strokeColor: look.strokeColor,
+                        shadowColor: look.shadowColor,
+                        boxColor: look.boxColor,
+                      })}
+                    >
+                      Aa
+                    </span>
+                  </span>
+                  <span className="text-[9px] font-medium text-muted-foreground">{e.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <p className="text-[11px] font-medium text-muted-foreground">Pace</p>
+          <div className="grid grid-cols-4 gap-1">
+            {(
+              [
+                [0, "one two three"],
+                [1, "one"],
+                [2, "one two"],
+                [3, "one two three"],
+              ] as const
+            ).map(([n, sample]) => {
+              const active = (look.wordsPerChunk || 0) === n;
+              const label = n === 0 ? "Line" : String(n);
+              return (
+                <button
+                  key={n}
+                  type="button"
+                  title={n === 0 ? "Whole phrase" : `${n} word${n === 1 ? "" : "s"}`}
+                  onClick={() => patchLook({ wordsPerChunk: n }, "caption-chunk")}
+                  className={cn(chip(active), "flex h-14 flex-col items-center justify-center gap-1 px-1")}
+                >
+                  <span
+                    className="max-w-full truncate px-0.5 text-center leading-none text-foreground"
+                    style={{
+                      fontFamily: fontMeta.family,
+                      fontWeight: 600,
+                      fontSize: n === 1 ? 15 : n === 2 ? 12 : 10,
+                    }}
+                  >
+                    {sample}
+                  </span>
+                  <span className="text-[9px] text-muted-foreground">{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-[11px] font-medium text-muted-foreground">Colours</p>
+        <ColorRow
+          label="Text"
+          value={look.textColor}
+          onChange={(textColor) => patchLook({ textColor }, "caption-tc")}
+        />
+        <ColorRow
+          label="Active"
+          value={look.activeColor}
+          onChange={(activeColor) => patchLook({ activeColor }, "caption-ac")}
+        />
+        <ColorRow
+          label="Emphasis"
+          value={look.emphasisColor}
+          onChange={(emphasisColor) => patchLook({ emphasisColor }, "caption-em")}
+        />
+        <ColorRow
+          label="Stroke"
+          value={look.strokeColor}
+          onChange={(strokeColor) =>
+            patchLook({ strokeColor, effect: "stroke" }, "caption-sc")
+          }
+        />
+        <ColorRow
+          label="Glow / Shadow"
+          value={look.shadowColor}
+          onChange={(shadowColor) => patchLook({ shadowColor }, "caption-sh")}
+        />
+        <ColorRow
+          label="Box"
+          value={look.boxColor}
+          onChange={(boxColor) => patchLook({ boxColor, effect: "box" }, "caption-box")}
+        />
+      </div>
+
+      <div className="space-y-2 rounded-xl border border-border/70 bg-muted/15 p-2.5">
+        <p className="text-[11px] font-medium text-muted-foreground">Place on frame</p>
+        <RangeRow
+          label="Scale"
+          value={look.scale}
+          min={0.55}
+          max={2.4}
+          step={0.05}
+          format={(v) => `${Math.round(v * 100)}%`}
+          onChange={(scale) => patchLook({ scale }, "caption-scale")}
+          onReset={() => patchLook({ scale: 1 }, "caption-scale")}
+        />
+        <RangeRow
+          label="Horizontal"
+          value={look.x}
+          min={0.08}
+          max={0.92}
+          step={0.01}
+          format={(v) => `${Math.round(v * 100)}%`}
+          onChange={(x) => patchLook({ x }, "caption-x")}
+          centerValue={0.5}
+        />
+        <RangeRow
+          label="Vertical"
+          value={look.y}
+          min={0.2}
+          max={0.92}
+          step={0.01}
+          format={(v) => `${Math.round(v * 100)}%`}
+          onChange={(y) => patchLook({ y }, "caption-y")}
+          centerValue={0.5}
+        />
+      </div>
+
+      <p className="text-[11px] text-muted-foreground">
+        Edit spoken words on the Captions tab. Templates still apply a full look in one tap.
+      </p>
+    </div>
+  );
+}
+
 export function HooksPanel({
   doc,
   apply,
@@ -858,12 +1276,13 @@ export function HooksPanel({
   const template = doc.hookTemplate ?? "bar";
   const hookLook: HookLook = { ...DEFAULT_HOOK_LOOK, ...(doc.hookLook ?? {}) };
   const hookSec = clampHookSec(doc.hookSec ?? HOOK_SECONDS);
+  const stickyLetterbox =
+    doc.layers.letterbox === true || template === "letterbox";
   const kicker = doc.hookKicker ?? "";
   const linesText = (doc.hookLines?.length ? doc.hookLines : parseHookLines(doc.hookTitle, null)).join(
     "\n",
   );
   const activeMeta = HOOK_TEMPLATES.find((t) => t.id === template);
-  const previewText = [kicker, linesText].filter(Boolean).join("\n") || doc.hookTitle;
 
   const patchLook = (p: Partial<HookLook>, key?: string) =>
     apply(
@@ -876,7 +1295,11 @@ export function HooksPanel({
     );
 
   const setKicker = (raw: string) => {
-    const next = raw.replace(/\n/g, " ").slice(0, 48);
+    const next = raw
+      .split("\n")
+      .map((l) => l.slice(0, 48))
+      .slice(0, 4)
+      .join("\n");
     apply(
       (d) => ({
         ...d,
@@ -884,15 +1307,17 @@ export function HooksPanel({
         layers: { ...d.layers, hook: true },
         // Pair fields → dual layout unless they already picked another multi-line style.
         hookTemplate:
-          next.trim() && (d.hookTemplate === "bar" || !d.hookTemplate) ? "dual" : d.hookTemplate,
+          next.trim() && (d.hookTemplate === "bar" || !d.hookTemplate)
+            ? "dual-pill"
+            : d.hookTemplate,
       }),
       "hook-kicker",
     );
   };
 
   const setLines = (raw: string) => {
-    const lines = raw.split("\n").map((l) => l.slice(0, 40)).slice(0, 4);
-    const hookTitle = lines.map((l) => l.trim()).filter(Boolean).join(" ").slice(0, 120);
+    const lines = raw.split("\n").map((l) => l.slice(0, 48)).slice(0, 6);
+    const hookTitle = lines.map((l) => l.trim()).filter(Boolean).join(" ").slice(0, 160);
     apply(
       (d) => ({
         ...d,
@@ -907,12 +1332,26 @@ export function HooksPanel({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <SectionTitle hint={`On for ${hookSec.toFixed(1)}s · preview = export`}>
+        <SectionTitle
+          hint={
+            stickyLetterbox
+              ? "Stays on for the whole take · preview = export"
+              : `On for ${hookSec.toFixed(1)}s · preview = export`
+          }
+        >
           Opening Hook
         </SectionTitle>
         <Toggle label="On" on={doc.layers.hook} onChange={(v) => setLayer("hook", v)} />
       </div>
 
+      {stickyLetterbox ? (
+        <div className="space-y-1 rounded-2xl border border-border bg-muted/15 p-3">
+          <p className="text-xs font-medium">Duration</p>
+          <p className="text-[11px] text-muted-foreground">
+            Letterbox Serif keeps the top-bar hook on for the entire cut — no timed exit.
+          </p>
+        </div>
+      ) : (
       <div className="space-y-2 rounded-2xl border border-border bg-muted/15 p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs font-medium">Duration</p>
@@ -970,6 +1409,7 @@ export function HooksPanel({
           Starts at the first kept frame after cuts. Drag the slider or tap a preset.
         </p>
       </div>
+      )}
 
       {/* Customize — collapsed summary shows live look */}
       <Collapsible
@@ -1215,73 +1655,33 @@ export function HooksPanel({
         </div>
         <label className="block space-y-1.5">
           <span className="text-[11px] font-medium text-muted-foreground">Hook</span>
-          <input
+          <textarea
+            rows={Math.max(2, Math.min(4, kicker.split("\n").length + 1))}
             value={kicker}
             onChange={(e) => setKicker(e.target.value)}
             onFocus={() => seek(0.15)}
-            placeholder="IN THE NEXT MONTH"
-            maxLength={48}
-            className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-semibold uppercase tracking-[0.14em]"
+            placeholder={"IN THE NEXT MONTH\n(optional second line)"}
+            className="w-full resize-none rounded-xl border border-border bg-background px-3 py-2 text-xs font-semibold uppercase tracking-[0.14em] leading-snug"
           />
+          <p className="text-[10px] text-muted-foreground">Enter = new line · up to 4</p>
         </label>
         <label className="block space-y-1.5">
           <span className="text-[11px] font-medium text-muted-foreground">Headline</span>
           <textarea
-            rows={Math.max(2, Math.min(4, linesText.split("\n").length + 1))}
+            rows={Math.max(2, Math.min(5, linesText.split("\n").length + 1))}
             value={linesText}
             onChange={(e) => setLines(e.target.value)}
             onFocus={() => seek(0.15)}
             placeholder={"$100,000\nfrom zero"}
             className="w-full resize-none rounded-xl border border-border bg-background px-3 py-2 text-sm font-semibold leading-snug"
           />
-          <p className="text-[10px] text-muted-foreground">One line per row · up to 4</p>
-        </label>
-      </div>
+          <p className="text-[10px] text-muted-foreground">Enter = new line · up to 6</p>
+        </label>      </div>
 
-      {/* 3 · Template */}
-      <div className="space-y-2">
-        <div className="flex items-baseline justify-between gap-2">
-          <span className="text-[11px] font-medium text-muted-foreground">Template</span>
-          {activeMeta ? (
-            <span className="truncate text-[10px] text-muted-foreground">{activeMeta.label}</span>
-          ) : null}
-        </div>
-        <div className="grid max-h-[320px] grid-cols-2 gap-2 overflow-y-auto pr-0.5">
-          {HOOK_TEMPLATES.map((t) => (
-            <HookThumb
-              key={t.id}
-              template={t.id}
-              text={previewText}
-              look={doc.look}
-              hookLook={hookLook}
-              active={template === t.id}
-              onPick={() => {
-                apply(
-                  (d) => ({
-                    ...d,
-                    hookTemplate: t.id,
-                    layers: { ...d.layers, hook: true },
-                    ...(t.id === "caption"
-                      ? {
-                          hookLook: {
-                            ...DEFAULT_HOOK_LOOK,
-                            ...(d.hookLook ?? {}),
-                            ...captionStyleHookLook(d.look),
-                            motion:
-                              d.hookLook?.motion ??
-                              DEFAULT_HOOK_LOOK.motion,
-                          },
-                        }
-                      : {}),
-                  }),
-                  "hook-tpl",
-                );
-                seek(0.2);
-              }}
-            />
-          ))}
-        </div>
-      </div>
+      <p className="text-[11px] text-muted-foreground">
+        Hook layout comes from Templates. Edit the copy and duration here.
+        {activeMeta ? ` Active: ${activeMeta.label}.` : ""}
+      </p>
     </div>
   );
 }
@@ -2723,7 +3123,7 @@ export function ColorPanel({
       </div>
 
       <div className="space-y-2.5">
-        <SectionTitle hint="Shown on your own frame">Look</SectionTitle>
+        <SectionTitle hint="Thumbs = export grade · live preview now tracks the same recipe">Look</SectionTitle>
         <div className="grid grid-cols-5 gap-2">
           {GRADE_LOOKS.map((g) => {
             const active = doc.grade === g.id;
@@ -2818,6 +3218,200 @@ export function ColorPanel({
           <Toggle label="B-roll" on={doc.layers.inserts} onChange={(v) => setLayer("inserts", v)} />
         </div>
       </Collapsible>
+    </div>
+  );
+}
+
+/** Viral BG music — off by default; export mixes a soft bed under VO. */
+export function MusicPanel({
+  doc,
+  apply,
+}: {
+  doc: EditDoc;
+  apply: ApplyFn;
+}) {
+  const [mood, setMood] = useState<ViralMood | "all">("all");
+  const on = doc.bgMusic === true;
+  const choice: BgMusicBedChoice = doc.bgMusicBed ?? "auto";
+  const aiMode = choice === "auto";
+  const suggested = pickViralBed(doc);
+  const activeId = resolveBgMusicBed(doc);
+  const activeMeta = getViralBed(activeId);
+  const suggestedMeta = getViralBed(suggested);
+
+  const beds = useMemo(
+    () => (mood === "all" ? VIRAL_BEDS : VIRAL_BEDS.filter((b) => b.mood === mood)),
+    [mood],
+  );
+
+  const setBed = (next: BgMusicBedChoice) =>
+    apply((d) => ({ ...d, bgMusic: true, bgMusicBed: next }), "bg-music-bed");
+
+  const chip = (active: boolean) =>
+    cn(
+      "rounded-xl border px-3 py-2 text-left transition",
+      active
+        ? "border-foreground bg-foreground/5 ring-1 ring-foreground/20"
+        : "border-border hover:border-foreground/40",
+    );
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <SectionTitle hint={`${VIRAL_BEDS.length} beds · live + export`}>
+          Music
+        </SectionTitle>
+        <Toggle
+          label="On"
+          on={on}
+          onChange={(v) => apply((d) => ({ ...d, bgMusic: v }), "bg-music")}
+        />
+      </div>
+
+      <div
+        className={cn(
+          "rounded-2xl border p-3.5 transition",
+          on ? "border-foreground/30 bg-foreground/[0.03]" : "border-border bg-muted/15",
+        )}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-sm font-medium">Now playing</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {on
+                ? "Soft under the take — same bed goes into export."
+                : "Off by default. Turn on to hear a bed under preview."}
+            </p>
+          </div>
+          <span
+            className={cn(
+              "shrink-0 rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
+              on ? "bg-foreground text-background" : "bg-muted text-muted-foreground",
+            )}
+          >
+            {aiMode ? "AI" : "Manual"}
+          </span>
+        </div>
+        <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2.5">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold">{activeMeta.label}</p>
+            <p className="truncate text-[11px] text-muted-foreground">
+              {aiMode ? `AI pick · ${activeMeta.hint}` : activeMeta.hint}
+            </p>
+          </div>
+          {aiMode ? (
+            <span className="inline-flex shrink-0 items-center gap-1 text-[10px] font-medium text-muted-foreground">
+              <Sparkles className="size-3" aria-hidden />
+              Best fit
+            </span>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          className={chip(aiMode)}
+          onClick={() => setBed("auto")}
+        >
+          <span className="flex items-center gap-1.5 text-sm font-semibold">
+            <Sparkles className="size-3.5 shrink-0" aria-hidden />
+            Let AI pick
+          </span>
+          <span className="mt-1 block text-[11px] text-muted-foreground">
+            Matches look · grade · length
+          </span>
+          {aiMode ? (
+            <span className="mt-2 block truncate text-[11px] font-medium">
+              → {suggestedMeta.label}
+            </span>
+          ) : null}
+        </button>
+        <button
+          type="button"
+          className={chip(!aiMode)}
+          onClick={() => {
+            if (aiMode) setBed(suggested);
+          }}
+        >
+          <span className="text-sm font-semibold">Pick myself</span>
+          <span className="mt-1 block text-[11px] text-muted-foreground">
+            Choose any bed below
+          </span>
+          {!aiMode ? (
+            <span className="mt-2 block truncate text-[11px] font-medium">
+              → {activeMeta.label}
+            </span>
+          ) : null}
+        </button>
+      </div>
+
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[11px] font-medium text-muted-foreground">
+            Catalog · {beds.length}
+          </p>
+          {!aiMode ? (
+            <button
+              type="button"
+              className="text-[11px] text-muted-foreground hover:text-foreground"
+              onClick={() => setBed("auto")}
+            >
+              Back to AI
+            </button>
+          ) : null}
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {VIRAL_MOODS.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => setMood(m.id)}
+              className={cn(
+                "rounded-lg border px-2.5 py-1 text-[11px] font-medium transition",
+                mood === m.id
+                  ? "border-foreground bg-foreground text-background"
+                  : "border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground",
+              )}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+        <div className="grid max-h-[22rem] gap-1.5 overflow-y-auto pr-0.5">
+          {beds.map((bed) => {
+            const selected = !aiMode && bed.id === choice;
+            const aiSuggest = aiMode && bed.id === suggested;
+            return (
+              <button
+                key={bed.id}
+                type="button"
+                onClick={() => setBed(bed.id)}
+                className={cn(
+                  "flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition",
+                  selected
+                    ? "border-foreground bg-foreground/5 ring-1 ring-foreground/20"
+                    : aiSuggest
+                      ? "border-foreground/40 bg-foreground/[0.03]"
+                      : "border-border bg-background hover:border-foreground/40",
+                )}
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-medium">{bed.label}</p>
+                  <p className="truncate text-[11px] text-muted-foreground">{bed.hint}</p>
+                </div>
+                <span className="shrink-0 text-[10px] font-medium text-muted-foreground">
+                  {selected ? "Selected" : aiSuggest ? "AI pick" : bed.mood}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <p className="text-[11px] text-muted-foreground">
+        Hit play on the take to hear the bed under the voice. Volume stays soft so talk leads.
+      </p>
     </div>
   );
 }

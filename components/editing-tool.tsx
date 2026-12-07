@@ -2,11 +2,10 @@
 
 import {
   Building2,
-  Captions,
   Clapperboard,
   Film,
   Mic2,
-  Shapes,
+  Sparkles,
   Tags,
   Upload,
   X,
@@ -24,14 +23,15 @@ import {
   type ReactNode,
 } from "react";
 
+import { StyleTemplateCard } from "@/components/editing-style-templates";
 import { MockupGenerationAgentPanel } from "@/components/mockup-generation-agent-panel";
 import { Button } from "@/components/ui/button";
 import {
   clearEditingImport,
   DEFAULT_EDITING_MODULES,
   DEFAULT_EDIT_ELEMENTS,
-  EDIT_THEMES,
   editStyleLabel,
+  livePreviewUrl,
   loadEditingImport,
   loadEditingSession,
   MAX_SCRIPT_CHARS,
@@ -46,6 +46,11 @@ import {
 } from "@/lib/editing";
 import type { EditIdeasPlan } from "@/lib/edit-ideas";
 import type { EditDoc } from "@/lib/edit-overlay";
+import {
+  STYLE_TEMPLATES,
+  isStyleTemplateId,
+  type StyleTemplateId,
+} from "@/lib/edit-style-templates";
 import { cn } from "@/lib/utils";
 
 type SourceMode = "upload" | "script";
@@ -66,66 +71,64 @@ const SCRIPT_STEPS = [
 
 const FINAL_HOLD_MS = 700;
 
-/** The two editing styles are presets over theme + elements. */
-function withEditStyle(p: EditingInput, editStyle: EditStyleId, script: boolean): EditingInput {
-  const motion = editStyle === "motion";
-  const keepTheme = EDIT_THEMES.find((t) => t.id === p.theme)?.styleBias === editStyle;
+/** Lean captions-only defaults — motion graphics stay in git for reuse. */
+function leanCaptionsInput(p: EditingInput): EditingInput {
+  const tpl = String(p.styleTemplate ?? "").trim();
   return {
     ...p,
-    editStyle,
-    theme: keepTheme ? p.theme : motion ? "high-energy" : "big-type",
-    // Captions = burn-ins + hook + cuts. Motion = full graphics pack.
-    autoVisuals: motion,
+    editStyle: "captions",
+    theme: "big-type",
+    styleTemplate:
+      tpl === "auto" || isStyleTemplateId(tpl) ? tpl : "auto",
+    autoVisuals: false,
+    visualIntensity: 0,
     elements: {
-      motion,
-      charts: motion,
-      popups: motion,
-      callouts: motion,
-      behind: motion && !script,
+      motion: false,
+      charts: false,
+      popups: false,
+      callouts: false,
+      behind: false,
       zooms: false,
     },
-    visualIntensity: motion ? (p.visualIntensity ?? 70) : 0,
   };
 }
 const MAX_MB = 250;
 
 const emptyInput = (): EditingInput =>
-  withEditStyle(
-    {
-      businessName: "",
-      niche: "",
-      platform: "instagram-reel",
-      modules: { ...DEFAULT_EDITING_MODULES },
-      editStyle: "captions",
-      theme: "big-type",
-      elements: { ...DEFAULT_EDIT_ELEMENTS },
-      visualIntensity: 70,
-      autoVisuals: true,
-      captionStyle: "bold-operator",
-      gradePreset: "neutral",
-      pacing: "tight-jump-cut",
-      scriptContext: "",
-      offer: "",
-      brandVoice: "",
-      cta: "",
-    },
-    "captions",
-    false,
-  );
+  leanCaptionsInput({
+    businessName: "",
+    niche: "",
+    platform: "instagram-reel",
+    modules: { ...DEFAULT_EDITING_MODULES },
+    editStyle: "captions",
+    theme: "big-type",
+    styleTemplate: "auto",
+    elements: { ...DEFAULT_EDIT_ELEMENTS },
+    visualIntensity: 0,
+    autoVisuals: false,
+    captionStyle: "bold-operator",
+    gradePreset: "neutral",
+    pacing: "smooth",
+    scriptContext: "",
+    offer: "",
+    brandVoice: "",
+    cta: "",
+  });
 
-const DEV_AUTOFILL: EditingInput = {
+const DEV_AUTOFILL: EditingInput = leanCaptionsInput({
   businessName: "Mr Illiquid",
   niche: "Personal brand / content agency operator",
   platform: "instagram-reel",
   modules: { ...DEFAULT_EDITING_MODULES },
   editStyle: "captions",
   theme: "big-type",
+  styleTemplate: "auto",
   elements: { ...DEFAULT_EDIT_ELEMENTS, behind: false },
-  visualIntensity: 75,
-  autoVisuals: true,
+  visualIntensity: 0,
+  autoVisuals: false,
   captionStyle: "bold-operator",
-  gradePreset: "contrast",
-  pacing: "tight-jump-cut",
+  gradePreset: "neutral",
+  pacing: "smooth",
   scriptContext:
     "Most creators are soft. They teach without proof and flex without a lesson. If you want money and standards, stop watching entertainers. Follow an operator. One hard opinion per clip. Proof over flex. Hit Telegram and start building.",
   offer:
@@ -133,8 +136,7 @@ const DEV_AUTOFILL: EditingInput = {
   brandVoice:
     "Direct, confrontational honesty, calm authority, proof over flex",
   cta: "Join the Telegram",
-};
-
+});
 const isDev = process.env.NODE_ENV === "development";
 
 function Label({ children }: { children: React.ReactNode }) {
@@ -294,8 +296,9 @@ export function EditingTool() {
   const [form, setForm] = useState<EditingInput>(emptyInput);
   const [sourceMode, setSourceMode] = useState<SourceMode>("upload");
   const [ttsVoice, setTtsVoice] = useState<TtsVoiceId>("nova");
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const file = files[0] ?? null;
   const [importLabel, setImportLabel] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -391,21 +394,27 @@ export function EditingTool() {
     }
   };
 
-  const acceptFile = (next: File | null) => {
-    if (!next) return;
-    if (next.size > MAX_MB * 1_000_000) {
-      setError(`Keep uploads under ${MAX_MB}MB.`);
+  const acceptFiles = (incoming: FileList | File[] | null) => {
+    if (!incoming) return;
+    const list = Array.from(incoming).filter((f) => f.type.startsWith("video/") || /\.(mp4|mov|webm|m4v)$/i.test(f.name));
+    if (!list.length) {
+      setError("Drop video files (MP4 / MOV / WebM).");
+      return;
+    }
+    const tooBig = list.find((f) => f.size > MAX_MB * 1_000_000);
+    if (tooBig) {
+      setError(`Keep each upload under ${MAX_MB}MB (${tooBig.name}).`);
       return;
     }
     if (previewUrl) URL.revokeObjectURL(previewUrl);
-    setFile(next);
-    setPreviewUrl(URL.createObjectURL(next));
+    setFiles(list);
+    setPreviewUrl(URL.createObjectURL(list[0]!));
     setError(null);
   };
 
   const clearFile = () => {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
-    setFile(null);
+    setFiles([]);
     setPreviewUrl(null);
     if (fileRef.current) fileRef.current.value = "";
   };
@@ -413,8 +422,7 @@ export function EditingTool() {
   const onDrop = (e: DragEvent) => {
     e.preventDefault();
     setDragOver(false);
-    const f = e.dataTransfer.files?.[0];
-    if (f) acceptFile(f);
+    acceptFiles(e.dataTransfer.files);
   };
 
   const canSubmit = useMemo(() => {
@@ -423,10 +431,10 @@ export function EditingTool() {
 
   const onSubmit = async () => {
     if (!canSubmit) return;
-    if (sourceMode === "upload" && !file) return;
+    if (sourceMode === "upload" && !files.length) return;
     if (sourceMode === "script" && scriptText.length < 12) return;
 
-    const inputForRender: EditingInput =
+    const inputForRender: EditingInput = leanCaptionsInput(
       sourceMode === "script"
         ? {
             ...form,
@@ -436,100 +444,173 @@ export function EditingTool() {
               behind: false,
             },
           }
-        : form;
+        : form,
+    );
+
+    const batch = sourceMode === "upload" && files.length > 1;
+    const queue = sourceMode === "script" ? [null as File | null] : files;
 
     setLoading(true);
     setError(null);
     setCompletedCount(0);
     setActiveStepIndex(0);
     setProgressLabel(
-      sourceMode === "script" ? "Preparing script…" : "Preparing upload…",
+      sourceMode === "script"
+        ? "Preparing script…"
+        : batch
+          ? `Batch · ${files.length} takes…`
+          : "Preparing upload…",
     );
 
     try {
-      setActiveStepIndex(1);
-      let analysis: VideoAnalysis;
+      const finishedJobIds: string[] = [];
+      let lastSession: {
+        jobId: string;
+        edit: EditDoc;
+        video: RenderedVideo;
+        ideas?: EditIdeasPlan | null;
+        styleTemplate?: string;
+      } | null = null;
 
-      if (sourceMode === "script") {
-        setProgressLabel("Generating voice + timed captions…");
-        const genRes = await fetch("/api/editing/generate", {
+      for (let i = 0; i < queue.length; i++) {
+        const current = queue[i];
+        const label = batch
+          ? `Take ${i + 1}/${queue.length}${current ? ` · ${current.name}` : ""}`
+          : null;
+        setActiveStepIndex(1);
+        setProgressLabel(
+          sourceMode === "script"
+            ? "Generating voice + timed captions…"
+            : `${label ? `${label} · ` : ""}Transcribing and sampling frames…`,
+        );
+
+        let analysis: VideoAnalysis;
+        if (sourceMode === "script") {
+          const genRes = await fetch("/api/editing/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              script: scriptText,
+              voice: ttsVoice,
+              theme: form.theme,
+              businessName: form.businessName,
+              niche: form.niche,
+            }),
+          });
+          const genJson = (await genRes.json()) as {
+            analysis?: VideoAnalysis;
+            error?: string;
+          };
+          if (!genRes.ok || !genJson.analysis) {
+            throw new Error(genJson.error || "Script video generation failed.");
+          }
+          analysis = genJson.analysis;
+        } else {
+          const fd = new FormData();
+          fd.append("video", current!);
+          const analyzeRes = await fetch("/api/editing/analyze", {
+            method: "POST",
+            body: fd,
+          });
+          const analyzeJson = (await analyzeRes.json()) as {
+            analysis?: VideoAnalysis;
+            error?: string;
+          };
+          if (!analyzeRes.ok || !analyzeJson.analysis) {
+            throw new Error(
+              analyzeJson.error ||
+                `Video analysis failed${current ? ` (${current.name})` : ""}.`,
+            );
+          }
+          analysis = analyzeJson.analysis;
+        }
+
+        const jobId = analysis.jobId;
+        if (!jobId) throw new Error("Job was not saved. Try again.");
+        const styleId: EditStyleId = "captions";
+
+        setCompletedCount(2);
+        setActiveStepIndex(2);
+        const auto =
+          String(inputForRender.styleTemplate ?? "") === "auto" ||
+          !isStyleTemplateId(inputForRender.styleTemplate);
+        setProgressLabel(
+          `${label ? `${label} · ` : ""}${
+            auto ? "Claude picking style + rendering…" : `Rendering ${editStyleLabel(styleId)} edit…`
+          }`,
+        );
+
+        const renderRes = await fetch("/api/editing/render", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            script: scriptText,
-            voice: ttsVoice,
-            theme: form.theme,
-            businessName: form.businessName,
-            niche: form.niche,
-          }),
+          body: JSON.stringify({ jobId, styleId, input: inputForRender }),
         });
-        const genJson = (await genRes.json()) as {
-          analysis?: VideoAnalysis;
+        const renderJson = (await renderRes.json()) as {
+          video?: RenderedVideo;
+          edit?: EditDoc;
+          ideas?: EditIdeasPlan | null;
+          stylePick?: { styleTemplate?: string } | null;
+          previewUrl?: string;
           error?: string;
         };
-        if (!genRes.ok || !genJson.analysis) {
-          throw new Error(genJson.error || "Script video generation failed.");
+        if (!renderRes.ok || !renderJson.video || !renderJson.edit || !renderJson.previewUrl) {
+          throw new Error(
+            renderJson.error ||
+              `Video render failed${current ? ` (${current.name})` : ""}.`,
+          );
         }
-        analysis = genJson.analysis;
-      } else {
-        setProgressLabel("Transcribing and sampling frames…");
-        const fd = new FormData();
-        fd.append("video", file!);
-        const analyzeRes = await fetch("/api/editing/analyze", {
-          method: "POST",
-          body: fd,
-        });
-        const analyzeJson = (await analyzeRes.json()) as {
-          analysis?: VideoAnalysis;
-          error?: string;
+
+        finishedJobIds.push(jobId);
+        lastSession = {
+          jobId,
+          edit: renderJson.edit,
+          video: renderJson.video,
+          ideas: renderJson.ideas,
+          styleTemplate: renderJson.stylePick?.styleTemplate,
         };
-        if (!analyzeRes.ok || !analyzeJson.analysis) {
-          throw new Error(analyzeJson.error || "Video analysis failed.");
-        }
-        analysis = analyzeJson.analysis;
       }
 
-      const jobId = analysis.jobId;
-      if (!jobId) throw new Error("Job was not saved. Try again.");
-      const styleId: EditStyleId = form.editStyle ?? "captions";
-
-      setCompletedCount(2);
-      setActiveStepIndex(2);
-      setProgressLabel(`Rendering ${editStyleLabel(styleId)} edit…`);
-
-      const renderRes = await fetch("/api/editing/render", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jobId, styleId, input: inputForRender }),
-      });
-      const renderJson = (await renderRes.json()) as {
-        video?: RenderedVideo;
-        edit?: EditDoc;
-        ideas?: EditIdeasPlan | null;
-        previewUrl?: string;
-        error?: string;
-      };
-      if (!renderRes.ok || !renderJson.video || !renderJson.edit || !renderJson.previewUrl) {
-        throw new Error(renderJson.error || "Video render failed.");
-      }
+      if (!lastSession) throw new Error("Nothing rendered.");
 
       setCompletedCount(3);
       setActiveStepIndex(3);
-      setProgressLabel("Opening editor…");
+      setProgressLabel(batch ? "Opening batch…" : "Opening editor…");
+      const sessionInput: EditingInput = {
+        ...inputForRender,
+        styleTemplate:
+          (isStyleTemplateId(lastSession.styleTemplate)
+            ? lastSession.styleTemplate
+            : inputForRender.styleTemplate) ?? "auto",
+      };
       saveEditingSession({
-        jobId,
-        input: inputForRender,
-        previewUrl: renderJson.previewUrl,
-        edit: renderJson.edit,
-        exported: renderJson.video,
-        exportedKey: JSON.stringify(renderJson.edit),
-        ideas: renderJson.ideas ?? undefined,
+        jobId: lastSession.jobId,
+        input: sessionInput,
+        previewUrl: livePreviewUrl(lastSession.jobId),
+        edit: lastSession.edit,
+        exported: lastSession.video,
+        exportedKey: JSON.stringify(lastSession.edit),
+        ideas: lastSession.ideas ?? undefined,
         createdAt: new Date().toISOString(),
       });
+      if (batch && finishedJobIds.length > 1) {
+        try {
+          localStorage.setItem(
+            "end-editing-batch",
+            JSON.stringify({ jobIds: finishedJobIds, at: Date.now() }),
+          );
+        } catch {
+          /* ignore */
+        }
+      }
       setCompletedCount(4);
 
       await new Promise((r) => setTimeout(r, FINAL_HOLD_MS));
-      const go = () => router.push("/tools/editing/results");
+      const go = () =>
+        router.push(
+          batch && finishedJobIds.length > 1
+            ? "/tools/editing/saves?batch=1"
+            : "/tools/editing/results",
+        );
       if (typeof document !== "undefined" && typeof document.startViewTransition === "function") {
         document.startViewTransition(go);
       } else {
@@ -564,7 +645,7 @@ export function EditingTool() {
             modelLabel={
               sourceMode === "script"
                 ? "Claude + OpenAI TTS + Whisper"
-                : "Claude recipe + Whisper + ffmpeg"
+                : "Claude style pick + Whisper + ffmpeg"
             }
             providerLabel="Anthropic / OpenAI"
             framesLabel="Word-timed captions"
@@ -589,9 +670,9 @@ export function EditingTool() {
           <p className="max-w-sm text-center text-xs text-muted-foreground">
             {sourceMode === "script"
               ? "Voiceover, canvas, and captions build from your script. Usually under a minute."
-              : form.editStyle === "motion"
-                ? "Full motion pack from your take. Usually under a minute for a short clip."
-                : "Captions, silence cuts, and a hook only. Usually under a minute for a short take."}
+              : files.length > 1
+                ? `Batching ${files.length} takes — Claude styles each, then you open them from Saves.`
+                : "Claude picks a pack, then captions + hook render. Usually under a minute."}
           </p>
         </div>
       </div>
@@ -653,8 +734,8 @@ export function EditingTool() {
           if (!footageReady) {
             setError(
               sourceMode === "script"
-                ? "Paste A Script First."
-                : "Add A Video First.",
+                ? "Paste a script first."
+                : "Add a video first.",
             );
             return;
           }
@@ -678,10 +759,10 @@ export function EditingTool() {
               </p>
               <h1 className="mt-1 flex items-center gap-2 text-xl font-light tracking-tight md:text-2xl">
                 <Clapperboard className="size-5 shrink-0 opacity-70" aria-hidden />
-                Editing Workflow
+                Editing
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">
-                Upload A Take Or Generate From Script, Then Edit Live
+                Upload takes (or a batch), let Claude pick a pack, then fine-tune live.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -703,13 +784,18 @@ export function EditingTool() {
                   Autofill · Mr Illiquid
                 </Button>
               ) : null}
-              <div className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
                 <span className="rounded-md border border-border bg-background/80 px-2 py-1">
-                  {sourceMode === "script" ? "Script" : "Footage"}
+                  {sourceMode === "script" ? "Script" : files.length > 1 ? `Batch · ${files.length}` : "Footage"}
                 </span>
-                <span aria-hidden>+</span>
-                <span className="rounded-md border border-border bg-background/80 px-2 py-1">
+                <span aria-hidden className="opacity-40">→</span>
+                <span className="inline-flex items-center gap-1 rounded-md border border-border bg-background/80 px-2 py-1">
+                  <Sparkles className="size-3 opacity-70" aria-hidden />
                   Style
+                </span>
+                <span aria-hidden className="opacity-40">→</span>
+                <span className="rounded-md border border-border bg-background/80 px-2 py-1">
+                  Edit
                 </span>
               </div>
             </div>
@@ -785,15 +871,17 @@ export function EditingTool() {
                 <div className="flex items-end justify-between gap-3">
                   <div>
                     <Label>Raw Footage</Label>
-                    <Hint>MP4 / MOV / WebM · Max {MAX_MB}MB</Hint>
+                    <Hint>
+                      MP4 / MOV / WebM · Max {MAX_MB}MB each · multi-select for batch
+                    </Hint>
                   </div>
-                  {file ? (
+                  {files.length ? (
                     <button
                       type="button"
                       onClick={clearFile}
                       className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
                     >
-                      Remove
+                      Remove all
                     </button>
                   ) : null}
                 </div>
@@ -814,7 +902,7 @@ export function EditingTool() {
                         : "border-border bg-muted/20 hover:border-foreground/35 hover:bg-muted/35",
                   )}
                 >
-                  {!file ? (
+                  {!files.length ? (
                     <button
                       type="button"
                       onClick={() => fileRef.current?.click()}
@@ -827,11 +915,11 @@ export function EditingTool() {
                         </span>
                       </span>
                       <div>
-                        <p className="text-sm font-medium">Drop Your Take Here</p>
+                        <p className="text-sm font-medium">Drop Takes Here</p>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          Or{" "}
+                          One file or a batch ·{" "}
                           <span className="font-medium text-foreground underline underline-offset-2">
-                            Browse Files
+                            Browse
                           </span>
                         </p>
                       </div>
@@ -844,34 +932,99 @@ export function EditingTool() {
                           controls
                           className="max-h-44 w-full object-contain lg:max-h-52"
                         />
+                        {files.length > 1 ? (
+                          <span className="absolute top-2 left-2 rounded-full bg-black/70 px-2 py-0.5 text-[10px] font-medium tracking-wide text-white uppercase backdrop-blur-sm">
+                            Batch · {files.length}
+                          </span>
+                        ) : null}
                       </div>
-                      <div className="flex items-center justify-between gap-3 border-t border-border px-3 py-2.5">
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium">
-                            {file.name}
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            {(file.size / 1_000_000).toFixed(1)} MB Ready
-                          </p>
+                      <div className="space-y-2 border-t border-border px-3 py-2.5">
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium">
+                              {files.length === 1
+                                ? file!.name
+                                : `${files.length} takes ready`}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {files.length === 1
+                                ? `${(file!.size / 1_000_000).toFixed(1)} MB`
+                                : "Claude styles each, then open from Saves"}
+                            </p>
+                          </div>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="shrink-0 rounded-full font-normal"
+                            onClick={() => fileRef.current?.click()}
+                          >
+                            {files.length > 1 ? "Add / replace" : "Replace"}
+                          </Button>
                         </div>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="shrink-0 rounded-full font-normal"
-                          onClick={() => fileRef.current?.click()}
-                        >
-                          Replace
-                        </Button>
+                        {files.length > 1 ? (
+                          <ul className="flex max-h-28 flex-col gap-1 overflow-y-auto">
+                            {files.map((f, i) => (
+                              <li
+                                key={`${f.name}-${f.size}-${i}`}
+                                className="flex items-center gap-2 rounded-lg border border-border/70 bg-muted/20 px-2 py-1.5"
+                              >
+                                <button
+                                  type="button"
+                                  className="min-w-0 flex-1 truncate text-left text-[11px] font-medium hover:underline"
+                                  onClick={() => {
+                                    if (previewUrl) URL.revokeObjectURL(previewUrl);
+                                    setPreviewUrl(URL.createObjectURL(f));
+                                    // Move selected to front for preview clarity.
+                                    setFiles((prev) => {
+                                      const next = [...prev];
+                                      const [picked] = next.splice(i, 1);
+                                      return picked ? [picked, ...next] : next;
+                                    });
+                                  }}
+                                  title="Preview this take"
+                                >
+                                  {i + 1}. {f.name}
+                                </button>
+                                <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground">
+                                  {(f.size / 1_000_000).toFixed(1)}MB
+                                </span>
+                                <button
+                                  type="button"
+                                  className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-background hover:text-foreground"
+                                  aria-label={`Remove ${f.name}`}
+                                  onClick={() => {
+                                    setFiles((prev) => {
+                                      const next = prev.filter((_, k) => k !== i);
+                                      if (!next.length) {
+                                        if (previewUrl) URL.revokeObjectURL(previewUrl);
+                                        setPreviewUrl(null);
+                                        return [];
+                                      }
+                                      if (i === 0) {
+                                        if (previewUrl) URL.revokeObjectURL(previewUrl);
+                                        setPreviewUrl(URL.createObjectURL(next[0]!));
+                                      }
+                                      return next;
+                                    });
+                                  }}
+                                >
+                                  <X className="size-3.5" />
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : null}
                       </div>
                     </div>
                   )}
                   <input
                     ref={fileRef}
                     type="file"
+                    multiple
                     accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm,.m4v"
                     className="hidden"
-                    onChange={(e) => acceptFile(e.target.files?.[0] ?? null)}
+                    onChange={(e) => acceptFiles(e.target.files)}
                   />
                 </div>
               </div>
@@ -985,137 +1138,91 @@ export function EditingTool() {
 
           {/* Style pane */}
           <section className="min-h-0 space-y-5 overflow-y-auto p-5 md:p-6">
-            <div className="space-y-2.5">
-              <p className="text-sm font-medium">Editing Style</p>
-              <div role="radiogroup" aria-label="Editing style" className="grid gap-2.5 sm:grid-cols-2">
-                {(
-                  [
-                    {
-                      id: "captions",
-                      label: "Captions",
-                      hint: "Just captions, clean cuts, and a hook. No graphics or zooms.",
-                      icon: <Captions className="size-5" aria-hidden />,
-                    },
-                    {
-                      id: "motion",
-                      label: "Motion Graphics",
-                      hint: "Full pack — captions, callouts, behind-head, info cards, B-roll.",
-                      icon: <Shapes className="size-5" aria-hidden />,
-                    },
-                  ] as const
-                ).map((opt) => {
-                  const active = (form.editStyle ?? "captions") === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      onClick={() => setForm((p) => withEditStyle(p, opt.id, sourceMode === "script"))}
-                      className={cn(
-                        "flex items-start gap-3 rounded-2xl border p-3.5 text-left transition-colors",
-                        active
-                          ? "border-foreground bg-foreground/[0.04] ring-1 ring-foreground"
-                          : "border-border hover:border-foreground/40",
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          "inline-flex size-10 shrink-0 items-center justify-center rounded-xl border",
-                          active
-                            ? "border-foreground bg-foreground text-background"
-                            : "border-border bg-muted/40 text-muted-foreground",
-                        )}
-                      >
-                        {opt.icon}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium">{opt.label}</span>
-                        <span className="mt-0.5 block text-xs text-muted-foreground">{opt.hint}</span>
-                      </span>
-                      <span
-                        className={cn(
-                          "mt-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded-full border",
-                          active ? "border-foreground" : "border-border",
-                        )}
-                      >
-                        {active ? <span className="size-2 rounded-full bg-foreground" /> : null}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="space-y-2.5">
-              <p className="text-sm font-medium">Look</p>
-              <div className="flex flex-wrap gap-1.5">
-                {EDIT_THEMES.filter((t) => t.styleBias === (form.editStyle ?? "captions")).map((t) => {
-                  const active = form.theme === t.id;
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      title={t.hint}
-                      aria-pressed={active}
-                      onClick={() => setForm((p) => ({ ...p, theme: t.id }))}
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
-                        active
-                          ? "border-foreground bg-foreground text-background"
-                          : "border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground",
-                      )}
-                    >
-                      <span className="flex">
-                        {t.colors.slice(0, 3).map((c) => (
-                          <span
-                            key={c}
-                            className="-ml-1 size-2.5 rounded-full border border-black/20 first:ml-0"
-                            style={{ background: c }}
-                          />
-                        ))}
-                      </span>
-                      {t.label}
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {EDIT_THEMES.find((t) => t.id === form.theme)?.hint}. Everything can be changed in
-                the editor, including colour grade and export resolution.
-              </p>
-            </div>
-
-            {form.editStyle === "motion" ? (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm font-medium">How Many Graphics</p>
-                  <span className="text-xs text-muted-foreground">
-                    {(form.visualIntensity ?? 70) < 40
-                      ? "A few"
-                      : (form.visualIntensity ?? 70) < 75
-                        ? "Balanced"
-                        : "Lots"}
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min={20}
-                  max={100}
-                  step={5}
-                  value={form.visualIntensity ?? 70}
-                  onChange={(e) =>
-                    setForm((p) => ({ ...p, visualIntensity: Number(e.target.value) }))
-                  }
-                  className="h-1.5 w-full accent-foreground"
-                  aria-label="How many graphics"
-                />
-                <p className="text-xs text-muted-foreground">
-                  The editor also suggests 3 to 5 alternatives for every part, so you can swap any
-                  of them.
+            <div className="space-y-3">
+              <div>
+                <p className="text-sm font-medium">Style</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  Recommended: let Claude assign a pack. Lock one below only if you already know the look.
                 </p>
               </div>
-            ) : null}
+              <button
+                type="button"
+                onClick={() =>
+                  setForm((p) => leanCaptionsInput({ ...p, styleTemplate: "auto" }))
+                }
+                className={cn(
+                  "flex w-full items-start gap-3 rounded-2xl border px-3.5 py-3.5 text-left transition",
+                  String(form.styleTemplate ?? "auto") === "auto"
+                    ? "border-foreground bg-foreground/[0.03] ring-1 ring-foreground"
+                    : "border-border hover:border-foreground/40",
+                )}
+              >
+                <span
+                  className={cn(
+                    "mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-xl border",
+                    String(form.styleTemplate ?? "auto") === "auto"
+                      ? "border-foreground/20 bg-foreground text-background"
+                      : "border-border bg-muted/40 text-foreground",
+                  )}
+                >
+                  <Sparkles className="size-4" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-medium">Auto · Claude picks</span>
+                    <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-emerald-700 uppercase dark:text-emerald-400">
+                      Recommended
+                    </span>
+                  </span>
+                  <span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground">
+                    Template, caption position, and hook font from your library — per take in a batch.
+                  </span>
+                </span>
+              </button>
+
+              <div>
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <p className="text-xs font-medium text-muted-foreground">Or lock a pack</p>
+                  {isStyleTemplateId(form.styleTemplate) ? (
+                    <button
+                      type="button"
+                      className="text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                      onClick={() =>
+                        setForm((p) => leanCaptionsInput({ ...p, styleTemplate: "auto" }))
+                      }
+                    >
+                      Back to Auto
+                    </button>
+                  ) : null}
+                </div>
+                <div className="grid grid-cols-3 gap-2.5">
+                  {STYLE_TEMPLATES.map((t) => {
+                    const active =
+                      isStyleTemplateId(form.styleTemplate) && form.styleTemplate === t.id;
+                    return (
+                      <StyleTemplateCard
+                        key={t.id}
+                        template={t}
+                        active={active}
+                        videoSrc={previewUrl}
+                        onPick={() =>
+                          setForm((p) =>
+                            leanCaptionsInput({ ...p, styleTemplate: t.id as StyleTemplateId }),
+                          )
+                        }
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {String(form.styleTemplate ?? "auto") === "auto"
+                  ? files.length > 1
+                    ? `Batch of ${files.length}: each take gets its own Claude pick.`
+                    : "Claude chooses after analyse — best default for new takes."
+                  : STYLE_TEMPLATES.find((t) => t.id === form.styleTemplate)?.summary}
+              </p>
+            </div>
           </section>
         </div>
 
@@ -1126,20 +1233,30 @@ export function EditingTool() {
         ) : null}
 
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-border bg-muted/20 px-5 py-3.5 md:px-6">
-          <p className="text-xs text-muted-foreground">
+          <p className="max-w-[20rem] text-xs leading-snug text-muted-foreground sm:max-w-none">
             {sourceMode === "script"
-              ? "Voice + Canvas First, Then Edit Live · Job Kept 1 Hour"
-              : "One Render, Then Edit Live And Re-Export · Upload Kept 1 Hour"}
+              ? "Voice + canvas first, then edit live · kept ~1 hour"
+              : files.length > 1
+                ? `${files.length} takes · Claude styles each · open from Saves when done`
+                : String(form.styleTemplate ?? "auto") === "auto"
+                  ? "Claude picks style → render → live editor · kept ~1 hour"
+                  : "Render with locked pack → live editor · kept ~1 hour"}
           </p>
           <Button
             type="submit"
             className="rounded-full"
             disabled={!canSubmit}
           >
-            <Clapperboard className="size-3.5" aria-hidden />
+            {files.length > 1 && sourceMode === "upload" ? (
+              <Sparkles className="size-3.5" aria-hidden />
+            ) : (
+              <Clapperboard className="size-3.5" aria-hidden />
+            )}
             {sourceMode === "script"
-              ? "Generate & Open Editor"
-              : "Render & Open Editor"}
+              ? "Generate & open editor"
+              : files.length > 1
+                ? `Batch edit ${files.length}`
+                : "Render & open editor"}
           </Button>
         </div>
       </form>
