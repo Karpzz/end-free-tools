@@ -135,13 +135,13 @@ export function MockupGenerationAgentPanel({
         ? `${clampedPercent}%`
         : `${doneCount}/${total}`;
 
-  const tabs =
+  const tabs: ReadonlyArray<{ id: string; label: string; active?: boolean }> =
     navTabs ??
-    ([
+    [
       { id: "brief", label: "Brief" },
       { id: "design", label: "Design system" },
       { id: "frames", label: "Frames", active: true },
-    ] as const);
+    ];
 
   const unitLabel = framesLabel ?? `${total} frames`;
 

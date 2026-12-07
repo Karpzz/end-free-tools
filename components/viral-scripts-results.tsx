@@ -615,11 +615,9 @@ function ScriptsWorkspace({
 
   const platforms = useMemo(() => {
     const present = new Set(rows.map((r) => r.platform));
-    const ordered = PLATFORM_ORDER.filter((p) => present.has(p));
+    const ordered: string[] = PLATFORM_ORDER.filter((p) => present.has(p));
     for (const p of present) {
-      if (!ordered.includes(p as (typeof PLATFORM_ORDER)[number])) {
-        ordered.push(p);
-      }
+      if (!ordered.includes(p)) ordered.push(p);
     }
     return ordered;
   }, [rows]);

@@ -96,6 +96,7 @@ export type RenderCallout = {
   x?: number;
   y?: number;
   scale?: number;
+  rotate?: number;
 };
 export type RenderZoom = { start: number; end: number; scale: number };
 export type RenderPopup = {
