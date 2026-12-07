@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "SecureNest Property Management",
+      "industry": "Property Management",
+      "businessDescription": "We manage rental properties, tenants, maintenance, rent collection, and owner reporting.",
+      "location": "Local Area",
+      "serviceArea": "Local / Regional"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate landlord and property owner leads",
+      "secondaryGoal": "Explain services and build trust",
+      "primaryAction": "Request management quote",
+      "ctaText": "Get Property Management Help"
+    },
+    "targetAudience": {
+      "idealCustomer": "Landlords, real estate investors, and property owners who want professional rental management.",
+      "ageRange": "30–75",
+      "gender": "All",
+      "customerType": "Rental property owners and investors",
+      "problem": "They need help managing tenants, maintenance, rent, vacancies, and compliance.",
+      "whyChooseYou": "Reliable tenant management, clear owner communication, maintenance coordination, and consistent rental operations."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Blue", "White", "Gray"],
+      "websiteFeel": ["Professional", "Trustworthy", "Organized", "Clean"]
+    },
+    "services": [
+      { "name": "Tenant Placement", "description": "Market rentals, screen tenants, and handle move-ins.", "price": null },
+      { "name": "Rent Collection", "description": "Manage rent payments and owner reporting.", "price": null },
+      { "name": "Maintenance Coordination", "description": "Coordinate repairs and vendor communication.", "price": null },
+      { "name": "Full-Service Management", "description": "Complete property management for rental owners.", "price": null }
+    ],
+    "highlightedService": "Full-Service Management",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Owners", "Tenants", "Services", "Pricing", "Contact"]
+    },
+    "features": ["Owner lead form", "Tenant portal link", "Maintenance request form", "Pricing section", "FAQ"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Number of properties", "Property location", "Message"]
+    }
+  }

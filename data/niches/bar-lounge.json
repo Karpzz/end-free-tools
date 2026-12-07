@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Velvet Room Lounge",
+      "industry": "Bar / Lounge",
+      "businessDescription": "We offer handcrafted drinks, music, private tables, and a stylish lounge atmosphere.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Drive reservations and nightlife visits",
+      "secondaryGoal": "Promote events, bottle service, and private bookings",
+      "primaryAction": "Reserve table",
+      "ctaText": "Reserve Your Night"
+    },
+    "targetAudience": {
+      "idealCustomer": "Adults looking for cocktails, nightlife, private tables, music, and a stylish social experience.",
+      "ageRange": "21–45",
+      "gender": "All",
+      "customerType": "Local nightlife customers and event groups",
+      "problem": "They want a memorable place to drink, celebrate, and enjoy a premium night out.",
+      "whyChooseYou": "Stylish atmosphere, curated drinks, music, private tables, and elevated nightlife service."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "Gold", "Deep Red"],
+      "websiteFeel": ["Luxury", "Dark", "Cinematic", "Nightlife"]
+    },
+    "services": [
+      { "name": "Cocktails", "description": "Craft cocktails and premium drinks.", "price": null },
+      { "name": "Table Reservations", "description": "Reserve seating for groups and nights out.", "price": null },
+      { "name": "Bottle Service", "description": "Premium bottle service for celebrations.", "price": null },
+      { "name": "Private Events", "description": "Host birthdays, corporate events, and private parties.", "price": null }
+    ],
+    "highlightedService": "Table Reservations",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Menu", "Events", "Reservations", "Gallery", "Contact"]
+    },
+    "features": ["Reservation form", "Events calendar", "Gallery", "Menu", "Instagram feed"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Reservation date", "Party size", "Occasion", "Message"]
+    }
+  }

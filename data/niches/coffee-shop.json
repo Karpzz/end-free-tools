@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Bean & Co.",
+      "industry": "Coffee Shop",
+      "businessDescription": "We serve handcrafted coffee, espresso drinks, pastries, and a comfortable community space.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Increase foot traffic",
+      "secondaryGoal": "Showcase drinks, vibe, and opening hours",
+      "primaryAction": "View location",
+      "ctaText": "Find Us"
+    },
+    "targetAudience": {
+      "idealCustomer": "Coffee lovers, remote workers, students, locals, and visitors.",
+      "ageRange": "16–65",
+      "gender": "All",
+      "customerType": "Local daily customers",
+      "problem": "They want quality coffee, a comfortable place to sit, and a consistent local spot.",
+      "whyChooseYou": "Craft coffee, friendly staff, cozy atmosphere, and a strong community feel."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Espresso Brown", "Cream", "Black"],
+      "websiteFeel": ["Warm", "Craft", "Modern", "Local"]
+    },
+    "services": [
+      { "name": "Espresso Drinks", "description": "Lattes, cappuccinos, americanos, and seasonal drinks.", "price": null },
+      { "name": "Drip Coffee", "description": "Freshly brewed coffee made daily.", "price": null },
+      { "name": "Pastries", "description": "Fresh baked goods and small bites.", "price": null },
+      { "name": "Seasonal Specials", "description": "Rotating drinks inspired by the season.", "price": null }
+    ],
+    "highlightedService": "Espresso Drinks",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Menu", "Gallery", "Location", "Contact"]
+    },
+    "features": ["Menu section", "Opening hours", "Google Maps", "Gallery", "Instagram feed"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Email", "Message"]
+    }
+  }

@@ -1,0 +1,117 @@
+{
+  "businessInfo": {
+    "businessName": "Piercing Studio Pros",
+    "industry": "Piercing Studio",
+    "businessDescription": "Piercing Studio Pros delivers professional piercing studio services with responsive communication and clear pricing.",
+    "location": "Local Area",
+    "serviceArea": "Local",
+    "website": null,
+    "socialMedia": []
+  },
+  "websiteGoal": {
+    "mainGoal": "Book appointments",
+    "secondaryGoal": "Build trust and convert visitors into booked conversations.",
+    "primaryAction": "Book now",
+    "ctaText": "Book Piercing Studio"
+  },
+  "targetAudience": {
+    "idealCustomer": "Buyers comparing piercing studio providers who want clarity, proof, and easy next steps.",
+    "ageRange": "25–65",
+    "gender": "All",
+    "customerType": "Local and regional clients prioritizing quality",
+    "problem": "They struggle to compare options quickly and want a partner who communicates clearly.",
+    "whyChooseYou": "Transparent process, responsive team, and outcomes-focused delivery backed by strong reviews."
+  },
+  "brandStyle": {
+    "hasLogo": false,
+    "brandColors": [
+      "Black",
+      "White",
+      "Gold"
+    ],
+    "websiteFeel": [
+      "Luxury",
+      "Modern",
+      "Minimal",
+      "Premium"
+    ]
+  },
+  "services": [
+    {
+      "name": "Consultation",
+      "description": "Personalized assessment and recommendations.",
+      "price": null
+    },
+    {
+      "name": "Signature service",
+      "description": "Core treatment clients book most often.",
+      "price": null
+    },
+    {
+      "name": "Premium package",
+      "description": "Bundled experience for repeat guests.",
+      "price": null
+    },
+    {
+      "name": "Aftercare / Add-on",
+      "description": "Maintenance and enhancement options.",
+      "price": null
+    }
+  ],
+  "highlightedService": "Consultation",
+  "content": {
+    "photos": false,
+    "videos": false,
+    "testimonials": false,
+    "reviews": false,
+    "contentSupport": "Generate all content and use premium, editorial-quality imagery."
+  },
+  "pages": {
+    "type": "Multi-page",
+    "recommendedPages": [
+      "Home",
+      "Services",
+      "Gallery",
+      "Testimonials",
+      "Booking",
+      "Contact"
+    ]
+  },
+  "features": [
+    "Booking flow",
+    "Contact form",
+    "Gallery",
+    "Testimonials",
+    "Google Maps"
+  ],
+  "contactSetup": {
+    "methods": [
+      "Phone",
+      "Email",
+      "Form"
+    ],
+    "formFields": [
+      "Name",
+      "Email",
+      "Phone",
+      "Service interest",
+      "Timeline",
+      "Message"
+    ]
+  },
+  "preview": {
+    "mockupType": "Both desktop and mobile",
+    "previewBeforeBuild": true
+  },
+  "finalNotes": {
+    "mustInclude": [
+      "Luxury tone",
+      "Clear booking CTA",
+      "Service highlights"
+    ],
+    "mustAvoid": [
+      "Cheap stock look",
+      "Cluttered layout"
+    ]
+  }
+}

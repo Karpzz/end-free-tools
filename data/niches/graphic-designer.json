@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "BoldMark Design",
+      "industry": "Graphic Designer",
+      "businessDescription": "We create visual design assets including logos, social graphics, brand materials, and marketing collateral.",
+      "location": "Online",
+      "serviceArea": "Local / National"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate design project inquiries",
+      "secondaryGoal": "Show portfolio and design packages",
+      "primaryAction": "Start design project",
+      "ctaText": "Request Design Work"
+    },
+    "targetAudience": {
+      "idealCustomer": "Businesses, creators, startups, and entrepreneurs needing professional visual design.",
+      "ageRange": "21–65",
+      "gender": "All",
+      "customerType": "Businesses, brands, and creators",
+      "problem": "They need better visuals, consistent branding, and professional marketing materials.",
+      "whyChooseYou": "Creative design, brand consistency, fast communication, and polished visual assets."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "White", "Yellow"],
+      "websiteFeel": ["Creative", "Bold", "Modern", "Portfolio-focused"]
+    },
+    "services": [
+      { "name": "Logo Design", "description": "Custom logo concepts for brands and businesses.", "price": null },
+      { "name": "Social Media Graphics", "description": "Branded graphics for online content.", "price": null },
+      { "name": "Marketing Materials", "description": "Flyers, brochures, decks, and sales assets.", "price": null },
+      { "name": "Brand Design", "description": "Visual systems including colors, fonts, and assets.", "price": null }
+    ],
+    "highlightedService": "Brand Design",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Portfolio", "Services", "Packages", "Contact"]
+    },
+    "features": ["Portfolio gallery", "Project inquiry form", "Package cards", "Testimonials"],
+    "contactSetup": {
+      "methods": ["Email", "Form"],
+      "formFields": ["Name", "Email", "Design need", "Timeline", "Budget range", "Message"]
+    }
+  }

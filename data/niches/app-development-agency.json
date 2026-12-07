@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "LaunchStack Apps",
+      "industry": "App Development Agency",
+      "businessDescription": "We design and build mobile and web applications for startups, businesses, and digital products.",
+      "location": "Local Area",
+      "serviceArea": "National / International"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate project inquiries",
+      "secondaryGoal": "Show technical capability and case studies",
+      "primaryAction": "Book product call",
+      "ctaText": "Build Your App"
+    },
+    "targetAudience": {
+      "idealCustomer": "Startup founders, business owners, and teams that need a custom app or software product built.",
+      "ageRange": "21–65",
+      "gender": "All",
+      "customerType": "Founders, startups, and businesses",
+      "problem": "They have an app idea or internal software need but need a technical team to design, build, and launch it.",
+      "whyChooseYou": "Full-stack development, product strategy, scalable architecture, clean UI, and ongoing support."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Dark Navy", "White", "Electric Blue"],
+      "websiteFeel": ["Techy", "Premium", "Modern", "Sleek"]
+    },
+    "services": [
+      { "name": "Mobile App Development", "description": "iOS and Android apps built for real users.", "price": null },
+      { "name": "Web App Development", "description": "Custom web platforms and dashboards.", "price": null },
+      { "name": "MVP Development", "description": "Launch-ready MVPs for startups and new ideas.", "price": null },
+      { "name": "Product Maintenance", "description": "Ongoing feature development, fixes, and support.", "price": null }
+    ],
+    "highlightedService": "MVP Development",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "Case Studies", "Process", "Tech Stack", "Contact"]
+    },
+    "features": ["Project inquiry form", "Case studies", "Tech stack section", "Discovery call booking", "FAQ"],
+    "contactSetup": {
+      "methods": ["Email", "Form", "Calendar booking"],
+      "formFields": ["Name", "Email", "App idea", "Platform needed", "Budget range", "Timeline"]
+    }
+  }

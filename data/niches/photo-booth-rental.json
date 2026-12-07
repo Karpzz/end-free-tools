@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "FlashFrame Booths",
+      "industry": "Photo Booth Rental",
+      "businessDescription": "We provide modern photo booth rentals for weddings, parties, and corporate events.",
+      "location": "Local Area",
+      "serviceArea": "Local / Regional"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book photo booth rentals",
+      "secondaryGoal": "Show booth options and features",
+      "primaryAction": "Book booth",
+      "ctaText": "Reserve a Photo Booth"
+    },
+    "targetAudience": {
+      "idealCustomer": "Event planners, couples, and clients looking to add fun experiences to events.",
+      "ageRange": "18–60",
+      "gender": "All",
+      "customerType": "Event clients",
+      "problem": "They want a fun, interactive activity that creates memories at their event.",
+      "whyChooseYou": "Modern booths, custom prints, fun props, and smooth event setup."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "White", "Neon Pink"],
+      "websiteFeel": ["Fun", "Modern", "Interactive"]
+    },
+    "services": [
+      { "name": "Photo Booth Rental", "description": "Standard photo booth setup for events.", "price": null },
+      { "name": "Custom Prints", "description": "Personalized photo print designs.", "price": null },
+      { "name": "Props & Backdrops", "description": "Fun props and backgrounds for photos.", "price": null },
+      { "name": "Event Packages", "description": "Bundled services for different event types.", "price": null }
+    ],
+    "highlightedService": "Photo Booth Rental",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Packages", "Gallery", "Contact"]
+    },
+    "features": ["Booking form", "Gallery", "Package cards", "Testimonials", "Instagram feed"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Email", "Event type", "Date", "Location", "Message"]
+    }
+  }

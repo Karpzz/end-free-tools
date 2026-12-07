@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "ClearPath Mortgage",
+      "industry": "Mortgage Broker",
+      "businessDescription": "We help buyers and homeowners compare mortgage options and secure financing that fits their goals.",
+      "location": "Local Area",
+      "serviceArea": "Local / National"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate mortgage consultations",
+      "secondaryGoal": "Explain loan options and build trust",
+      "primaryAction": "Get pre-approved",
+      "ctaText": "Start Pre-Approval"
+    },
+    "targetAudience": {
+      "idealCustomer": "Home buyers, homeowners, investors, and families looking for mortgage guidance.",
+      "ageRange": "21–70",
+      "gender": "All",
+      "customerType": "Home buyers and refinance clients",
+      "problem": "They need help understanding mortgage options, rates, pre-approval, or refinancing.",
+      "whyChooseYou": "Clear guidance, access to multiple loan options, responsive support, and a smoother mortgage process."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Blue", "White", "Gold"],
+      "websiteFeel": ["Trustworthy", "Professional", "Clean", "Reassuring"]
+    },
+    "services": [
+      { "name": "Home Purchase Loans", "description": "Mortgage support for buying a home.", "price": null },
+      { "name": "Refinancing", "description": "Explore refinancing options for better terms or cash-out needs.", "price": null },
+      { "name": "First-Time Buyer Support", "description": "Guidance for buyers navigating their first mortgage.", "price": null },
+      { "name": "Investment Property Loans", "description": "Financing options for real estate investors.", "price": null }
+    ],
+    "highlightedService": "Pre-Approval",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Loan Options", "Pre-Approval", "Calculators", "About", "Contact"]
+    },
+    "features": ["Pre-approval form", "Mortgage calculator", "FAQ", "Testimonials", "Lead capture"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Loan type", "Estimated budget", "Message"]
+    }
+  }

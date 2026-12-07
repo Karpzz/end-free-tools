@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Precision Auto Repair",
+      "industry": "Auto Repair Shop",
+      "businessDescription": "We provide reliable diagnostics, maintenance, and repair services for cars, trucks, and SUVs.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book repair appointments",
+      "secondaryGoal": "Build trust and explain services",
+      "primaryAction": "Schedule service",
+      "ctaText": "Book Auto Service"
+    },
+    "targetAudience": {
+      "idealCustomer": "Vehicle owners needing honest repairs, maintenance, diagnostics, or inspections.",
+      "ageRange": "18–70",
+      "gender": "All",
+      "customerType": "Local vehicle owners",
+      "problem": "They need their vehicle fixed quickly, correctly, and at a fair price.",
+      "whyChooseYou": "Experienced technicians, clear diagnostics, honest recommendations, and dependable service."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Navy", "White", "Red"],
+      "websiteFeel": ["Trustworthy", "Clean", "Professional", "Local"]
+    },
+    "services": [
+      { "name": "Diagnostics", "description": "Identify engine lights, noises, and performance issues.", "price": null },
+      { "name": "Brake Repair", "description": "Brake inspections, pads, rotors, and repairs.", "price": null },
+      { "name": "Oil Changes", "description": "Routine oil and filter service.", "price": null },
+      { "name": "Engine Repair", "description": "Repair engine performance and mechanical issues.", "price": null }
+    ],
+    "highlightedService": "Diagnostics",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "Repairs", "Reviews", "About", "Contact"]
+    },
+    "features": ["Appointment booking", "Click-to-call", "Reviews", "Service pages", "Google Maps"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Vehicle make/model", "Service needed", "Message"]
+    }
+  }

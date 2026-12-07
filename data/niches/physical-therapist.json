@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "RecoverStrong Physical Therapy",
+      "industry": "Physical Therapy",
+      "businessDescription": "We help clients recover from injuries, improve mobility, and regain strength through personalized therapy.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book evaluations",
+      "secondaryGoal": "Explain treatment areas and build trust",
+      "primaryAction": "Schedule evaluation",
+      "ctaText": "Book Physical Therapy Evaluation"
+    },
+    "targetAudience": {
+      "idealCustomer": "People recovering from injury, surgery, chronic pain, or mobility limitations.",
+      "ageRange": "18–75",
+      "gender": "All",
+      "customerType": "Local healthcare clients",
+      "problem": "They need expert help to recover safely, reduce pain, and return to normal activity.",
+      "whyChooseYou": "Personalized treatment plans, hands-on care, measurable progress, and supportive therapists."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Navy", "White", "Teal"],
+      "websiteFeel": ["Professional", "Clinical", "Supportive", "Modern"]
+    },
+    "services": [
+      { "name": "Injury Rehab", "description": "Rehabilitation for sports, work, and everyday injuries.", "price": null },
+      { "name": "Post-Surgery Rehab", "description": "Guided recovery after surgical procedures.", "price": null },
+      { "name": "Mobility Training", "description": "Improve flexibility, movement quality, and function.", "price": null },
+      { "name": "Pain Management", "description": "Treatment focused on reducing pain and improving comfort.", "price": null }
+    ],
+    "highlightedService": "Physical Therapy Evaluation",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "Conditions Treated", "About", "Reviews", "Contact"]
+    },
+    "features": ["Booking form", "Condition pages", "Insurance info section", "Testimonials", "SEO setup"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Condition/injury", "Insurance provider", "Message"]
+    }
+  }

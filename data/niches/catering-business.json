@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Gather Catering Co.",
+      "industry": "Catering Business",
+      "businessDescription": "We provide professional catering services for weddings, corporate events, private parties, and special occasions.",
+      "location": "Local Area",
+      "serviceArea": "Local / Regional"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate event catering inquiries",
+      "secondaryGoal": "Show menus, event styles, and past work",
+      "primaryAction": "Request quote",
+      "ctaText": "Plan Your Event"
+    },
+    "targetAudience": {
+      "idealCustomer": "Couples, businesses, families, event planners, and organizations planning events.",
+      "ageRange": "25–65",
+      "gender": "All",
+      "customerType": "Event and corporate clients",
+      "problem": "They need reliable food service, menu planning, and professional event execution.",
+      "whyChooseYou": "Custom menus, reliable service, beautiful presentation, and smooth event coordination."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["White", "Black", "Gold"],
+      "websiteFeel": ["Elegant", "Professional", "Premium", "Event-focused"]
+    },
+    "services": [
+      { "name": "Wedding Catering", "description": "Elegant catering for wedding celebrations.", "price": null },
+      { "name": "Corporate Catering", "description": "Professional catering for meetings, launches, and company events.", "price": null },
+      { "name": "Private Events", "description": "Catering for birthdays, dinners, and private parties.", "price": null },
+      { "name": "Custom Menus", "description": "Menus tailored to your event theme and guest needs.", "price": null }
+    ],
+    "highlightedService": "Wedding Catering",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "Menus", "Gallery", "Testimonials", "Contact"]
+    },
+    "features": ["Event inquiry form", "Menu downloads", "Gallery", "Testimonials", "FAQ"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Email", "Event type", "Event date", "Guest count", "Message"]
+    }
+  }

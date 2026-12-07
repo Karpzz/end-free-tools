@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "The Midnight Set",
+      "industry": "Band / Live Music",
+      "businessDescription": "We perform live music for weddings, events, venues, and private functions.",
+      "location": "Local Area",
+      "serviceArea": "Local / Regional"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book live performances",
+      "secondaryGoal": "Show videos, sound, and event experience",
+      "primaryAction": "Book the band",
+      "ctaText": "Hire Live Music"
+    },
+    "targetAudience": {
+      "idealCustomer": "Event planners, venues, couples, and clients looking for live music entertainment.",
+      "ageRange": "21–65",
+      "gender": "All",
+      "customerType": "Event and venue clients",
+      "problem": "They want high-quality live music that fits their event vibe and audience.",
+      "whyChooseYou": "Professional musicians, versatile setlists, strong stage presence, and reliable performance."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "Gold", "Red"],
+      "websiteFeel": ["Performance-focused", "Elegant", "Energetic"]
+    },
+    "services": [
+      { "name": "Wedding Performances", "description": "Live music for ceremonies and receptions.", "price": null },
+      { "name": "Corporate Events", "description": "Music for business and networking events.", "price": null },
+      { "name": "Private Parties", "description": "Live entertainment for personal celebrations.", "price": null },
+      { "name": "Venue Performances", "description": "Regular or one-time performances at venues.", "price": null }
+    ],
+    "highlightedService": "Wedding Performances",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Videos", "Services", "Reviews", "Contact"]
+    },
+    "features": ["Video embeds", "Booking form", "Setlist section", "Testimonials", "Gallery"],
+    "contactSetup": {
+      "methods": ["Email", "Form"],
+      "formFields": ["Name", "Email", "Event type", "Date", "Venue", "Message"]
+    }
+  }

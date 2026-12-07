@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "ThrottleWorks Moto",
+      "industry": "Motorcycle Repair",
+      "businessDescription": "We provide motorcycle repair, maintenance, diagnostics, and performance services.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book motorcycle service",
+      "secondaryGoal": "Show expertise and build rider trust",
+      "primaryAction": "Schedule service",
+      "ctaText": "Book Moto Service"
+    },
+    "targetAudience": {
+      "idealCustomer": "Motorcycle owners, riders, enthusiasts, and commuters needing reliable motorcycle service.",
+      "ageRange": "18–65",
+      "gender": "All",
+      "customerType": "Motorcycle owners and enthusiasts",
+      "problem": "They need trustworthy maintenance, repair, tuning, or diagnostics for their bike.",
+      "whyChooseYou": "Experienced motorcycle technicians, rider-focused service, quality parts, and dependable repairs."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "Orange", "Steel Gray"],
+      "websiteFeel": ["Bold", "Gritty", "Performance-focused", "Trustworthy"]
+    },
+    "services": [
+      { "name": "Motorcycle Repair", "description": "Fix mechanical, electrical, and performance issues.", "price": null },
+      { "name": "Maintenance", "description": "Oil changes, chains, tires, brakes, and inspections.", "price": null },
+      { "name": "Diagnostics", "description": "Identify issues affecting ride quality or performance.", "price": null },
+      { "name": "Performance Upgrades", "description": "Improve power, handling, and riding experience.", "price": null }
+    ],
+    "highlightedService": "Motorcycle Repair",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Services", "Gallery", "Reviews", "Contact"]
+    },
+    "features": ["Service booking form", "Gallery", "Reviews", "Click-to-call", "Google Maps"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Bike make/model", "Service needed", "Message"]
+    }
+  }

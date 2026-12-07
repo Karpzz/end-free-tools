@@ -1,0 +1,60 @@
+{
+    "businessInfo": {
+      "businessName": "SmoothWall Drywall",
+      "industry": "Drywall Contractor",
+      "businessDescription": "We provide drywall installation, repair, finishing, and texture services.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate quote requests",
+      "secondaryGoal": "Show clean finishing and reliable service",
+      "primaryAction": "Request quote",
+      "ctaText": "Get Drywall Quote"
+    },
+    "targetAudience": {
+      "idealCustomer": "Homeowners, contractors, property managers, and businesses needing drywall work.",
+      "ageRange": "25–70",
+      "gender": "All",
+      "customerType": "Residential and commercial clients",
+      "problem": "They need drywall installed, repaired, textured, or finished cleanly.",
+      "whyChooseYou": "Clean work, smooth finishes, dependable timelines, and professional results."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["White", "Gray", "Blue"],
+      "websiteFeel": ["Clean", "Professional", "Reliable"]
+    },
+    "services": [
+      {
+        "name": "Drywall Installation",
+        "description": "Install drywall for new builds, remodels, and additions.",
+        "price": null
+      },
+      {
+        "name": "Drywall Repair",
+        "description": "Fix holes, cracks, water damage, and wall issues.",
+        "price": null
+      },
+      {
+        "name": "Texture Matching",
+        "description": "Match existing wall textures for seamless repairs.",
+        "price": null
+      },
+      {
+        "name": "Finishing",
+        "description": "Taping, mudding, sanding, and smooth finishes.",
+        "price": null
+      }
+    ],
+    "highlightedService": "Drywall Repair",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Services", "Before & After", "Reviews", "Contact"]
+    },
+    "features": ["Quote form", "Before/after gallery", "Reviews", "Click-to-call"],
+    "contactSetup": {
+      "methods": ["Phone", "Form"],
+      "formFields": ["Name", "Phone", "Drywall issue", "Property type", "Message"]
+    }
+  }

@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "GrowthBridge Marketing",
+      "industry": "Marketing Agency",
+      "businessDescription": "We help businesses grow through strategy, branding, advertising, content, and digital marketing campaigns.",
+      "location": "Local Area",
+      "serviceArea": "Local / National"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate consultation calls",
+      "secondaryGoal": "Showcase services, results, and credibility",
+      "primaryAction": "Book strategy call",
+      "ctaText": "Book a Strategy Call"
+    },
+    "targetAudience": {
+      "idealCustomer": "Business owners, startups, and growing companies that need better leads, visibility, and brand presence.",
+      "ageRange": "25–65",
+      "gender": "All",
+      "customerType": "Businesses and entrepreneurs",
+      "problem": "They need more customers, stronger branding, better campaigns, or a clearer marketing strategy.",
+      "whyChooseYou": "Clear strategy, creative execution, measurable campaigns, and growth-focused marketing support."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "White", "Electric Blue"],
+      "websiteFeel": ["Modern", "Bold", "Creative", "Premium"]
+    },
+    "services": [
+      { "name": "Digital Marketing", "description": "Campaigns designed to increase visibility and leads.", "price": null },
+      { "name": "Brand Strategy", "description": "Define positioning, messaging, and brand direction.", "price": null },
+      { "name": "Paid Advertising", "description": "Launch and optimize ads across digital platforms.", "price": null },
+      { "name": "Content Marketing", "description": "Create content that builds trust and drives engagement.", "price": null }
+    ],
+    "highlightedService": "Digital Marketing",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "Case Studies", "About", "Pricing", "Contact"]
+    },
+    "features": ["Strategy call booking", "Case studies", "Lead capture form", "Testimonials", "Newsletter signup"],
+    "contactSetup": {
+      "methods": ["Email", "Phone", "Form", "Calendar booking"],
+      "formFields": ["Name", "Email", "Business name", "Monthly marketing budget", "Main goal"]
+    }
+  }

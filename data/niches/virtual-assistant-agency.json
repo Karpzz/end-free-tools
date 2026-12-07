@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "TaskFlow Assistants",
+      "industry": "Virtual Assistant Agency",
+      "businessDescription": "We provide remote administrative, operations, customer support, and executive assistant services.",
+      "location": "Online",
+      "serviceArea": "National / International"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate consultation calls",
+      "secondaryGoal": "Explain packages and assistant services",
+      "primaryAction": "Book consultation",
+      "ctaText": "Hire a Virtual Assistant"
+    },
+    "targetAudience": {
+      "idealCustomer": "Entrepreneurs, small business owners, executives, and teams needing reliable remote support.",
+      "ageRange": "25–65",
+      "gender": "All",
+      "customerType": "Business owners and professionals",
+      "problem": "They are overwhelmed with admin, scheduling, inboxes, operations, or repetitive tasks.",
+      "whyChooseYou": "Reliable assistants, flexible support, organized systems, and more time back for business growth."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["White", "Blue", "Purple"],
+      "websiteFeel": ["Modern", "Organized", "Friendly", "Professional"]
+    },
+    "services": [
+      { "name": "Administrative Support", "description": "Inbox, calendar, documents, and daily admin tasks.", "price": null },
+      { "name": "Customer Support", "description": "Help manage customer messages and support tickets.", "price": null },
+      { "name": "Executive Assistance", "description": "High-level support for founders and executives.", "price": null },
+      { "name": "Operations Support", "description": "Help organize workflows, tools, and recurring tasks.", "price": null }
+    ],
+    "highlightedService": "Administrative Support",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "Packages", "How It Works", "About", "Contact"]
+    },
+    "features": ["Consultation booking", "Package cards", "Assistant matching form", "Testimonials", "FAQ"],
+    "contactSetup": {
+      "methods": ["Email", "Form", "Calendar booking"],
+      "formFields": ["Name", "Email", "Business type", "Support needed", "Hours per week"]
+    }
+  }

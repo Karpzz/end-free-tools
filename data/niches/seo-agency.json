@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "RankRise SEO",
+      "industry": "SEO Agency",
+      "businessDescription": "We help businesses increase organic traffic, improve rankings, and generate more qualified leads from search engines.",
+      "location": "Local Area",
+      "serviceArea": "National / International"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book SEO audits",
+      "secondaryGoal": "Explain services and prove expertise",
+      "primaryAction": "Get free SEO audit",
+      "ctaText": "Get Free SEO Audit"
+    },
+    "targetAudience": {
+      "idealCustomer": "Business owners and marketing teams that want better visibility, more traffic, and more leads from Google.",
+      "ageRange": "25–65",
+      "gender": "All",
+      "customerType": "Small businesses, ecommerce brands, agencies, and service providers",
+      "problem": "They are not ranking well, not getting enough organic traffic, or do not know what SEO issues are holding them back.",
+      "whyChooseYou": "Technical SEO knowledge, content strategy, transparent reporting, and growth-focused optimization."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["White", "Black", "Green"],
+      "websiteFeel": ["Data-driven", "Modern", "Professional", "Trustworthy"]
+    },
+    "services": [
+      { "name": "SEO Audit", "description": "Identify technical, content, and ranking opportunities.", "price": null },
+      { "name": "Local SEO", "description": "Improve visibility for local search and map rankings.", "price": null },
+      { "name": "Technical SEO", "description": "Fix site structure, speed, indexing, and technical issues.", "price": null },
+      { "name": "Content SEO", "description": "Create and optimize content for search visibility.", "price": null }
+    ],
+    "highlightedService": "SEO Audit",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "Case Studies", "SEO Audit", "Blog", "Contact"]
+    },
+    "features": ["SEO audit form", "Case studies", "Blog", "Reporting dashboard preview", "Lead magnet"],
+    "contactSetup": {
+      "methods": ["Email", "Form", "Calendar booking"],
+      "formFields": ["Name", "Email", "Website URL", "SEO goal", "Monthly budget", "Message"]
+    }
+  }

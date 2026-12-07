@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "TrueView Home Inspections",
+      "industry": "Home Inspector",
+      "businessDescription": "We provide detailed home inspections to help buyers, sellers, and homeowners make informed property decisions.",
+      "location": "Local Area",
+      "serviceArea": "Local / Regional"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book inspection appointments",
+      "secondaryGoal": "Explain inspection services and build trust",
+      "primaryAction": "Schedule inspection",
+      "ctaText": "Book Home Inspection"
+    },
+    "targetAudience": {
+      "idealCustomer": "Home buyers, sellers, real estate agents, and homeowners needing professional property inspections.",
+      "ageRange": "25–70",
+      "gender": "All",
+      "customerType": "Property buyers, sellers, and agents",
+      "problem": "They need to understand property condition before buying, selling, or making repairs.",
+      "whyChooseYou": "Detailed reports, clear explanations, reliable scheduling, and professional inspection standards."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Navy", "White", "Green"],
+      "websiteFeel": ["Trustworthy", "Detailed", "Professional", "Clean"]
+    },
+    "services": [
+      { "name": "Buyer Inspection", "description": "Detailed inspection before purchasing a home.", "price": null },
+      { "name": "Seller Inspection", "description": "Pre-listing inspection to identify issues before selling.", "price": null },
+      { "name": "New Construction Inspection", "description": "Inspect newly built homes for workmanship and safety concerns.", "price": null },
+      { "name": "Report Review", "description": "Clear walkthrough of findings and recommendations.", "price": null }
+    ],
+    "highlightedService": "Buyer Inspection",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Services", "Sample Report", "Reviews", "Contact"]
+    },
+    "features": ["Booking form", "Sample report download", "Reviews", "Agent referral CTA", "FAQ"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Property address", "Inspection type", "Preferred date"]
+    }
+  }

@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "CutLab Editing",
+      "industry": "Video Editor",
+      "businessDescription": "We edit short-form, long-form, commercial, podcast, and social media videos for creators and businesses.",
+      "location": "Online",
+      "serviceArea": "National / International"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate editing project inquiries",
+      "secondaryGoal": "Show editing samples and packages",
+      "primaryAction": "Submit project",
+      "ctaText": "Start Editing Project"
+    },
+    "targetAudience": {
+      "idealCustomer": "Creators, YouTubers, podcasters, businesses, agencies, and brands needing polished video editing.",
+      "ageRange": "18–65",
+      "gender": "All",
+      "customerType": "Creators and businesses",
+      "problem": "They have raw footage but need it turned into clean, engaging, platform-ready content.",
+      "whyChooseYou": "Strong pacing, clean cuts, captions, motion graphics, platform knowledge, and reliable turnaround."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "White", "Electric Green"],
+      "websiteFeel": ["Sleek", "Creative", "Fast-paced", "Modern"]
+    },
+    "services": [
+      { "name": "Short-Form Editing", "description": "Reels, TikToks, and Shorts edited for attention and retention.", "price": null },
+      { "name": "YouTube Editing", "description": "Long-form videos with pacing, structure, and polish.", "price": null },
+      { "name": "Podcast Editing", "description": "Video podcast editing with clips and highlights.", "price": null },
+      { "name": "Commercial Editing", "description": "Professional edits for brands, ads, and campaigns.", "price": null }
+    ],
+    "highlightedService": "Short-Form Editing",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Work", "Services", "Packages", "Contact"]
+    },
+    "features": ["Video examples", "Project submission form", "Package pricing", "Testimonials", "FAQ"],
+    "contactSetup": {
+      "methods": ["Email", "Form"],
+      "formFields": ["Name", "Email", "Video type", "Amount of footage", "Deadline", "Message"]
+    }
+  }

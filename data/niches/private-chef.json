@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Atelier Chef",
+      "industry": "Private Chef",
+      "businessDescription": "We create elevated private dining experiences, custom menus, and chef-led events.",
+      "location": "Local Area",
+      "serviceArea": "Local / Regional"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book private dining inquiries",
+      "secondaryGoal": "Showcase menus, culinary style, and premium experience",
+      "primaryAction": "Request private dining",
+      "ctaText": "Book a Private Chef"
+    },
+    "targetAudience": {
+      "idealCustomer": "Luxury clients, couples, families, executives, and event hosts wanting a premium dining experience.",
+      "ageRange": "25–70",
+      "gender": "All",
+      "customerType": "High-end private clients and event hosts",
+      "problem": "They want restaurant-quality food and service in a private setting without managing the details.",
+      "whyChooseYou": "Custom menus, elevated presentation, premium ingredients, and seamless private dining service."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "Ivory", "Gold"],
+      "websiteFeel": ["Luxury", "Elegant", "Cinematic", "Premium"]
+    },
+    "services": [
+      { "name": "Private Dining", "description": "Custom chef-led meals in your home or private venue.", "price": null },
+      { "name": "Dinner Parties", "description": "Elevated menus for intimate celebrations.", "price": null },
+      { "name": "Corporate Dining", "description": "Premium dining experiences for executive events.", "price": null },
+      { "name": "Custom Menus", "description": "Menus tailored to your tastes, occasion, and guests.", "price": null }
+    ],
+    "highlightedService": "Private Dining",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Menus", "Private Dining", "Gallery", "About", "Contact"]
+    },
+    "features": ["Private dining inquiry form", "Menu showcase", "Gallery", "Testimonials", "FAQ"],
+    "contactSetup": {
+      "methods": ["Email", "Phone", "Form"],
+      "formFields": ["Name", "Email", "Event date", "Guest count", "Cuisine preference", "Message"]
+    }
+  }

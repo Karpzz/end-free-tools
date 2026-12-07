@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "CoreLine Pilates",
+      "industry": "Pilates Studio",
+      "businessDescription": "We provide reformer Pilates, mat Pilates, and strength-focused movement classes.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book classes",
+      "secondaryGoal": "Sell memberships and intro offers",
+      "primaryAction": "Book intro class",
+      "ctaText": "Start Pilates"
+    },
+    "targetAudience": {
+      "idealCustomer": "People who want strength, posture, flexibility, toning, and a premium studio experience.",
+      "ageRange": "20–60",
+      "gender": "All",
+      "customerType": "Local wellness and fitness clients",
+      "problem": "They want low-impact strength training, better posture, and consistent guided classes.",
+      "whyChooseYou": "Expert instructors, clean studio, small class sizes, and personalized movement support."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["White", "Taupe", "Black"],
+      "websiteFeel": ["Premium", "Minimal", "Clean", "Elegant"]
+    },
+    "services": [
+      { "name": "Reformer Pilates", "description": "Machine-based Pilates for strength and alignment.", "price": null },
+      { "name": "Mat Pilates", "description": "Core-focused movement using bodyweight and props.", "price": null },
+      { "name": "Private Sessions", "description": "One-on-one Pilates coaching tailored to your needs.", "price": null },
+      { "name": "Intro Classes", "description": "Beginner-friendly classes for new members.", "price": null }
+    ],
+    "highlightedService": "Reformer Pilates",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Classes", "Schedule", "Pricing", "Instructors", "Contact"]
+    },
+    "features": ["Class booking", "Membership pricing", "Intro offer CTA", "Instructor profiles"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Class interest", "Experience level", "Message"]
+    }
+  }

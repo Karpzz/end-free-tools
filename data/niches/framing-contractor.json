@@ -1,0 +1,60 @@
+{
+    "businessInfo": {
+      "businessName": "TrueFrame Construction",
+      "industry": "Framing Contractor",
+      "businessDescription": "We provide structural framing services for residential and commercial construction projects.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate contractor and builder inquiries",
+      "secondaryGoal": "Show reliability and structural expertise",
+      "primaryAction": "Request bid",
+      "ctaText": "Request Framing Bid"
+    },
+    "targetAudience": {
+      "idealCustomer": "General contractors, builders, developers, and homeowners needing framing crews.",
+      "ageRange": "30–65",
+      "gender": "All",
+      "customerType": "Contractors, builders, and property owners",
+      "problem": "They need accurate, reliable framing completed on schedule.",
+      "whyChooseYou": "Experienced crews, strong structural knowledge, accurate execution, and dependable timelines."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Wood Brown", "Black", "White"],
+      "websiteFeel": ["Professional", "Reliable", "Craftsmanship-focused"]
+    },
+    "services": [
+      {
+        "name": "Residential Framing",
+        "description": "Framing for new homes, additions, and remodels.",
+        "price": null
+      },
+      {
+        "name": "Commercial Framing",
+        "description": "Framing support for commercial projects.",
+        "price": null
+      },
+      {
+        "name": "Roof Framing",
+        "description": "Roof structures built with precision and care.",
+        "price": null
+      },
+      {
+        "name": "Structural Repairs",
+        "description": "Repair and reinforce structural framing issues.",
+        "price": null
+      }
+    ],
+    "highlightedService": "Residential Framing",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Services", "Projects", "About", "Contact"]
+    },
+    "features": ["Bid request form", "Project gallery", "Service areas", "Contact CTA"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Company", "Phone", "Project type", "Timeline", "Message"]
+    }
+  }

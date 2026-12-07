@@ -1,0 +1,60 @@
+{
+    "businessInfo": {
+      "businessName": "ThermoShield Insulation",
+      "industry": "Insulation Contractor",
+      "businessDescription": "We provide insulation installation and upgrades to improve comfort, efficiency, and energy savings.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate estimate requests",
+      "secondaryGoal": "Educate homeowners on energy efficiency",
+      "primaryAction": "Request estimate",
+      "ctaText": "Get Insulation Estimate"
+    },
+    "targetAudience": {
+      "idealCustomer": "Homeowners, builders, and property owners looking to improve comfort and reduce energy costs.",
+      "ageRange": "25–70",
+      "gender": "All",
+      "customerType": "Residential and contractor clients",
+      "problem": "They experience high energy bills, uneven temperatures, drafts, or poor insulation.",
+      "whyChooseYou": "Proper installation, quality materials, energy-focused recommendations, and reliable service."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Blue", "White", "Gray"],
+      "websiteFeel": ["Clean", "Trustworthy", "Energy-efficient"]
+    },
+    "services": [
+      {
+        "name": "Attic Insulation",
+        "description": "Improve home comfort and efficiency with attic insulation.",
+        "price": null
+      },
+      {
+        "name": "Wall Insulation",
+        "description": "Insulate walls for better temperature control.",
+        "price": null
+      },
+      {
+        "name": "Spray Foam Insulation",
+        "description": "High-performance insulation for air sealing and efficiency.",
+        "price": null
+      },
+      {
+        "name": "Insulation Removal",
+        "description": "Remove old or damaged insulation safely.",
+        "price": null
+      }
+    ],
+    "highlightedService": "Attic Insulation",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Services", "Benefits", "Reviews", "Contact"]
+    },
+    "features": ["Estimate form", "Benefits section", "Reviews", "Service areas"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Service needed", "Property type", "Message"]
+    }
+  }

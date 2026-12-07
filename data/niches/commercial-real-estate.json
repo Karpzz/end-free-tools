@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Atlas Commercial Realty",
+      "industry": "Commercial Real Estate",
+      "businessDescription": "We help businesses, landlords, and investors buy, lease, and sell commercial properties.",
+      "location": "Local Area",
+      "serviceArea": "Local / Regional"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate commercial property leads",
+      "secondaryGoal": "Showcase listings and market expertise",
+      "primaryAction": "View opportunities",
+      "ctaText": "Explore Commercial Properties"
+    },
+    "targetAudience": {
+      "idealCustomer": "Business owners, investors, landlords, tenants, and developers needing commercial real estate guidance.",
+      "ageRange": "25–70",
+      "gender": "All",
+      "customerType": "Business and investment clients",
+      "problem": "They need help finding, leasing, buying, selling, or evaluating commercial property.",
+      "whyChooseYou": "Market knowledge, deal experience, negotiation support, and commercial property expertise."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Navy", "White", "Silver"],
+      "websiteFeel": ["Corporate", "Premium", "Professional", "Trustworthy"]
+    },
+    "services": [
+      { "name": "Commercial Leasing", "description": "Support for tenants and landlords with lease opportunities.", "price": null },
+      { "name": "Investment Sales", "description": "Buy and sell income-producing commercial properties.", "price": null },
+      { "name": "Tenant Representation", "description": "Help businesses find and negotiate the right space.", "price": null },
+      { "name": "Property Valuation", "description": "Evaluate commercial property value and market positioning.", "price": null }
+    ],
+    "highlightedService": "Commercial Leasing",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Listings", "Services", "Market Insights", "About", "Contact"]
+    },
+    "features": ["Commercial listings", "Lead capture forms", "Market insights signup", "Broker profiles", "PDF downloads"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Company", "Phone", "Property need", "Budget range", "Message"]
+    }
+  }

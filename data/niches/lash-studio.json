@@ -1,0 +1,19 @@
+{
+    "businessInfo": {
+      "businessName": "Luxe Lash Studio",
+      "industry": "Lash Extensions",
+      "businessDescription": "We specialize in premium eyelash extensions and beauty enhancements."
+    },
+    "websiteGoal": {
+      "mainGoal": "Book appointments"
+    },
+    "targetAudience": {
+      "idealCustomer": "Women seeking beauty enhancement and convenience."
+    },
+    "brandStyle": {
+      "websiteFeel": ["Luxury", "Feminine"]
+    },
+    "services": [
+      { "name": "Lash Extensions", "description": "Full and natural looks.", "price": null }
+    ]
+  }

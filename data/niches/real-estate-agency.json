@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Summit Realty Group",
+      "industry": "Real Estate Agency",
+      "businessDescription": "We are a full-service real estate agency helping clients buy, sell, lease, and invest in property.",
+      "location": "Local Area",
+      "serviceArea": "Local / Regional"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate real estate leads",
+      "secondaryGoal": "Showcase agents, listings, and credibility",
+      "primaryAction": "View listings",
+      "ctaText": "Explore Properties"
+    },
+    "targetAudience": {
+      "idealCustomer": "Buyers, sellers, renters, landlords, and investors looking for professional real estate support.",
+      "ageRange": "25–70",
+      "gender": "All",
+      "customerType": "Residential and commercial property clients",
+      "problem": "They need a trusted agency to help with listings, negotiations, marketing, and property decisions.",
+      "whyChooseYou": "Experienced agents, strong local knowledge, full-service support, and professional marketing."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Navy", "White", "Gold"],
+      "websiteFeel": ["Professional", "Premium", "Corporate", "Trustworthy"]
+    },
+    "services": [
+      { "name": "Residential Sales", "description": "Support for buying and selling homes.", "price": null },
+      { "name": "Commercial Real Estate", "description": "Property guidance for business and investment needs.", "price": null },
+      { "name": "Leasing", "description": "Help tenants and landlords with rental opportunities.", "price": null },
+      { "name": "Property Marketing", "description": "Professional marketing for listings and sellers.", "price": null }
+    ],
+    "highlightedService": "Residential Sales",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Listings", "Agents", "Services", "About", "Contact"]
+    },
+    "features": ["Property listings", "Agent profiles", "Lead forms", "Testimonials", "Market report signup"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Service needed", "Property type", "Message"]
+    }
+  }

@@ -1,0 +1,62 @@
+
+{
+    "businessInfo": {
+      "businessName": "Elite Salon",
+      "industry": "Salon / Haircare",
+      "businessDescription": "We provide premium haircuts, coloring, and luxury hair treatments tailored to each client.",
+      "location": "Local Area",
+      "serviceArea": "Local",
+      "website": null,
+      "socialMedia": []
+    },
+    "websiteGoal": {
+      "mainGoal": "Book appointments",
+      "secondaryGoal": "Showcase services and build trust",
+      "primaryAction": "Book appointment",
+      "ctaText": "Book Appointment"
+    },
+    "targetAudience": {
+      "idealCustomer": "Women and men looking for high-quality hair services and a premium salon experience.",
+      "ageRange": "20–50",
+      "gender": "All",
+      "customerType": "Local clients",
+      "problem": "They want better styling, healthier hair, and a reliable salon they trust.",
+      "whyChooseYou": "Experienced stylists, premium products, and personalized service."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "White", "Gold"],
+      "websiteFeel": ["Luxury", "Modern", "Clean"],
+      "referenceWebsites": []
+    },
+    "services": [
+      { "name": "Haircuts", "description": "Custom cuts tailored to your style.", "price": null },
+      { "name": "Coloring", "description": "Highlights, balayage, and full color.", "price": null },
+      { "name": "Treatments", "description": "Hair repair and hydration treatments.", "price": null }
+    ],
+    "highlightedService": "Haircuts",
+    "content": {
+      "photos": false,
+      "videos": false,
+      "testimonials": false,
+      "reviews": false,
+      "contentSupport": "Generate all content and use stock imagery"
+    },
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "Gallery", "About", "Contact", "Booking"]
+    },
+    "features": ["Booking system", "Gallery", "Contact form"],
+    "contactSetup": {
+      "methods": ["Phone", "Form"],
+      "formFields": ["Name", "Email", "Service", "Date", "Message"]
+    },
+    "preview": {
+      "mockupType": "Desktop",
+      "previewBeforeBuild": true
+    },
+    "finalNotes": {
+      "mustInclude": ["Luxury feel", "Clear booking CTA"],
+      "avoid": ["Clutter", "Cheap visuals"]
+    }
+  }

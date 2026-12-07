@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Luxe Auto Detail",
+      "industry": "Car Detailing",
+      "businessDescription": "We provide premium interior and exterior detailing to restore and protect your vehicle’s appearance.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book detailing appointments",
+      "secondaryGoal": "Show before-and-after results",
+      "primaryAction": "Book detail",
+      "ctaText": "Book Your Detail"
+    },
+    "targetAudience": {
+      "idealCustomer": "Car owners who care about their vehicle’s appearance, cleanliness, and long-term protection.",
+      "ageRange": "18–65",
+      "gender": "All",
+      "customerType": "Vehicle owners, luxury car owners, enthusiasts",
+      "problem": "They want their car cleaned, restored, protected, and looking its best.",
+      "whyChooseYou": "Premium products, careful workmanship, strong results, and attention to detail."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "White", "Silver"],
+      "websiteFeel": ["Luxury", "Clean", "Premium", "Automotive"]
+    },
+    "services": [
+      { "name": "Interior Detail", "description": "Deep clean seats, carpets, panels, and interior surfaces.", "price": null },
+      { "name": "Exterior Detail", "description": "Wash, polish, and protect exterior paint and trim.", "price": null },
+      { "name": "Paint Correction", "description": "Improve swirl marks, scratches, and paint clarity.", "price": null },
+      { "name": "Ceramic Coating", "description": "Long-lasting protection and gloss for your vehicle.", "price": null }
+    ],
+    "highlightedService": "Ceramic Coating",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Packages", "Ceramic Coating", "Gallery", "Reviews", "Contact"]
+    },
+    "features": ["Booking form", "Before/after gallery", "Package pricing", "Reviews", "Instagram feed"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Vehicle type", "Service package", "Preferred date"]
+    }
+  }

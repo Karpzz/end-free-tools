@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Celebration Rentals Co.",
+      "industry": "Party Rental",
+      "businessDescription": "We provide event rentals including tables, chairs, decor, tents, and party equipment.",
+      "location": "Local Area",
+      "serviceArea": "Local / Regional"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate rental inquiries",
+      "secondaryGoal": "Show inventory and packages",
+      "primaryAction": "Browse rentals",
+      "ctaText": "View Rental Items"
+    },
+    "targetAudience": {
+      "idealCustomer": "Event planners, families, businesses, and individuals hosting events.",
+      "ageRange": "25–65",
+      "gender": "All",
+      "customerType": "Event clients",
+      "problem": "They need reliable rental items to create a complete event setup.",
+      "whyChooseYou": "Wide inventory, clean equipment, reliable delivery, and flexible rental options."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["White", "Blue", "Gold"],
+      "websiteFeel": ["Bright", "Friendly", "Organized"]
+    },
+    "services": [
+      { "name": "Tables & Chairs", "description": "Essential seating and setup items.", "price": null },
+      { "name": "Tents & Covers", "description": "Outdoor event structures and protection.", "price": null },
+      { "name": "Decor Rentals", "description": "Event decor and styling items.", "price": null },
+      { "name": "Full Event Packages", "description": "Bundled rental options for convenience.", "price": null }
+    ],
+    "highlightedService": "Full Event Packages",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Inventory", "Packages", "Gallery", "Contact"]
+    },
+    "features": ["Inventory gallery", "Quote form", "Package pricing", "Delivery info", "Testimonials"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Email", "Event type", "Date", "Items needed", "Message"]
+    }
+  }

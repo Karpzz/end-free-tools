@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "GripPoint Tires",
+      "industry": "Tire Shop",
+      "businessDescription": "We sell, install, repair, and rotate tires for cars, trucks, and SUVs.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Get tire service appointments",
+      "secondaryGoal": "Promote tire sales and repairs",
+      "primaryAction": "Request tires",
+      "ctaText": "Find My Tires"
+    },
+    "targetAudience": {
+      "idealCustomer": "Vehicle owners needing new tires, flat repair, rotation, or alignment support.",
+      "ageRange": "18–70",
+      "gender": "All",
+      "customerType": "Local vehicle owners",
+      "problem": "They need safe, reliable tires and fast installation or repair.",
+      "whyChooseYou": "Quality tire options, fast service, honest recommendations, and professional installation."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "Red", "White"],
+      "websiteFeel": ["Bold", "Reliable", "Professional"]
+    },
+    "services": [
+      { "name": "New Tires", "description": "Quality tire options for different vehicles and budgets.", "price": null },
+      { "name": "Tire Installation", "description": "Professional mounting and balancing.", "price": null },
+      { "name": "Flat Repair", "description": "Repair punctures and tire leaks when possible.", "price": null },
+      { "name": "Tire Rotation", "description": "Extend tire life with routine rotation service.", "price": null }
+    ],
+    "highlightedService": "New Tires",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Tires", "Services", "Reviews", "Contact"]
+    },
+    "features": ["Tire request form", "Click-to-call", "Reviews", "Google Maps", "Opening hours"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Vehicle make/model", "Tire size", "Service needed"]
+    }
+  }

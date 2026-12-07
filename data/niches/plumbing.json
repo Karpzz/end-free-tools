@@ -1,0 +1,61 @@
+{
+    "businessInfo": {
+      "businessName": "Reliable Plumbing Co.",
+      "industry": "Plumbing",
+      "businessDescription": "We provide fast, reliable plumbing repairs, installations, and emergency plumbing services.",
+      "location": "Local Area",
+      "serviceArea": "Local",
+      "website": null,
+      "socialMedia": []
+    },
+    "websiteGoal": {
+      "mainGoal": "Get service calls",
+      "secondaryGoal": "Build trust and generate local leads",
+      "primaryAction": "Call now",
+      "ctaText": "Request Plumbing Service"
+    },
+    "targetAudience": {
+      "idealCustomer": "Homeowners, landlords, and local businesses needing reliable plumbing help.",
+      "ageRange": "25–65",
+      "gender": "All",
+      "customerType": "Local residential and commercial clients",
+      "problem": "They need leaks, clogs, broken fixtures, or plumbing emergencies fixed quickly.",
+      "whyChooseYou": "Licensed technicians, fast response times, honest pricing, and dependable service."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Blue", "White", "Gray"],
+      "websiteFeel": ["Trustworthy", "Clean", "Professional", "Local"]
+    },
+    "services": [
+      { "name": "Emergency Plumbing", "description": "Fast plumbing help for urgent issues.", "price": null },
+      { "name": "Drain Cleaning", "description": "Clear clogged drains and restore flow.", "price": null },
+      { "name": "Leak Repair", "description": "Find and repair leaks quickly.", "price": null },
+      { "name": "Water Heater Services", "description": "Repair and install water heaters.", "price": null }
+    ],
+    "highlightedService": "Emergency Plumbing",
+    "content": {
+      "photos": false,
+      "videos": false,
+      "testimonials": false,
+      "reviews": false,
+      "contentSupport": "Generate all content and use clean professional imagery"
+    },
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "Emergency Plumbing", "About", "Reviews", "Contact"]
+    },
+    "features": ["Click-to-call", "Contact form", "Google Maps", "Reviews section", "SEO setup"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Service needed", "Urgency", "Message"]
+    },
+    "preview": {
+      "mockupType": "Both desktop and mobile",
+      "previewBeforeBuild": true
+    },
+    "finalNotes": {
+      "mustInclude": ["Emergency CTA", "Trust badges", "Service area", "Reviews"],
+      "avoid": ["Overly flashy design", "Weak CTA"]
+    }
+  }

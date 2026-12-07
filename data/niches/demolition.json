@@ -1,0 +1,60 @@
+{
+    "businessInfo": {
+      "businessName": "ClearPath Demolition",
+      "industry": "Demolition",
+      "businessDescription": "We provide safe, efficient demolition and removal services for residential and commercial projects.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate demolition project leads",
+      "secondaryGoal": "Build confidence around safety and experience",
+      "primaryAction": "Request quote",
+      "ctaText": "Get Demolition Quote"
+    },
+    "targetAudience": {
+      "idealCustomer": "Homeowners, contractors, developers, and businesses needing structures or interiors removed.",
+      "ageRange": "25–70",
+      "gender": "All",
+      "customerType": "Residential and commercial clients",
+      "problem": "They need safe removal of structures, interiors, concrete, or debris.",
+      "whyChooseYou": "Safe planning, efficient crews, proper cleanup, and reliable project execution."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "Orange", "White"],
+      "websiteFeel": ["Bold", "Industrial", "Trustworthy"]
+    },
+    "services": [
+      {
+        "name": "Residential Demolition",
+        "description": "Safe demolition for homes, garages, sheds, and structures.",
+        "price": null
+      },
+      {
+        "name": "Commercial Demolition",
+        "description": "Demolition services for business and commercial spaces.",
+        "price": null
+      },
+      {
+        "name": "Interior Demolition",
+        "description": "Selective interior removal for renovations.",
+        "price": null
+      },
+      {
+        "name": "Debris Removal",
+        "description": "Hauling and cleanup after demolition work.",
+        "price": null
+      }
+    ],
+    "highlightedService": "Interior Demolition",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Services", "Safety", "Projects", "Contact"]
+    },
+    "features": ["Quote form", "Safety section", "Project gallery", "Click-to-call"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Demolition type", "Property address", "Message"]
+    }
+  }

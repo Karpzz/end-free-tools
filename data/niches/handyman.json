@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "FixIt Handyman Services",
+      "industry": "Handyman",
+      "businessDescription": "We handle home repairs, maintenance, installations, and small improvement projects.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Get repair requests",
+      "secondaryGoal": "Show reliability and range of services",
+      "primaryAction": "Request service",
+      "ctaText": "Book a Handyman"
+    },
+    "targetAudience": {
+      "idealCustomer": "Homeowners, renters, landlords, and property managers needing repair help.",
+      "ageRange": "25–70",
+      "gender": "All",
+      "customerType": "Residential clients and property managers",
+      "problem": "They need small repairs completed quickly and professionally.",
+      "whyChooseYou": "Reliable scheduling, broad repair skills, clear communication, and quality work."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Navy", "Orange", "White"],
+      "websiteFeel": ["Friendly", "Reliable", "Practical"]
+    },
+    "services": [
+      { "name": "Home Repairs", "description": "General fixes around the home.", "price": null },
+      { "name": "Furniture Assembly", "description": "Assembly for furniture and home items.", "price": null },
+      { "name": "TV Mounting", "description": "Safe wall mounting and setup.", "price": null },
+      { "name": "Painting & Touchups", "description": "Small painting and repair jobs.", "price": null }
+    ],
+    "highlightedService": "Home Repairs",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Services", "Reviews", "Contact"]
+    },
+    "features": ["Service request form", "Click-to-call", "Reviews", "Service area"],
+    "contactSetup": {
+      "methods": ["Phone", "Form"],
+      "formFields": ["Name", "Phone", "Task needed", "Preferred date", "Message"]
+    }
+  }

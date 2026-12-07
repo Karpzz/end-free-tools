@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "PowerPro Electric",
+      "industry": "Electrical Services",
+      "businessDescription": "We provide safe, professional electrical repairs, installations, and upgrades for homes and businesses.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Get service requests",
+      "secondaryGoal": "Build trust with homeowners and businesses",
+      "primaryAction": "Request quote",
+      "ctaText": "Schedule Electrical Service"
+    },
+    "targetAudience": {
+      "idealCustomer": "Homeowners, property managers, and businesses needing licensed electrical work.",
+      "ageRange": "25–65",
+      "gender": "All",
+      "customerType": "Residential and commercial clients",
+      "problem": "They need safe repairs, upgrades, wiring, or troubleshooting.",
+      "whyChooseYou": "Licensed electricians, safe workmanship, clear pricing, and dependable scheduling."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Navy", "Yellow", "White"],
+      "websiteFeel": ["Professional", "Trustworthy", "Modern"]
+    },
+    "services": [
+      { "name": "Electrical Repairs", "description": "Fix outlets, breakers, switches, and wiring issues.", "price": null },
+      { "name": "Panel Upgrades", "description": "Upgrade outdated electrical panels.", "price": null },
+      { "name": "Lighting Installation", "description": "Install indoor, outdoor, and security lighting.", "price": null },
+      { "name": "EV Charger Installation", "description": "Install home and commercial EV chargers.", "price": null }
+    ],
+    "highlightedService": "Electrical Repairs",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "About", "Reviews", "Contact"]
+    },
+    "features": ["Quote form", "Click-to-call", "Service area section", "Reviews", "SEO setup"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Type of electrical work", "Property type", "Message"]
+    }
+  }

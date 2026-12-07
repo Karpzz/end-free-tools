@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "IronCore Fitness",
+      "industry": "Gym / Fitness Center",
+      "businessDescription": "We provide strength training, cardio equipment, classes, and a motivating fitness environment.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Get new memberships",
+      "secondaryGoal": "Promote classes and personal training",
+      "primaryAction": "Join now",
+      "ctaText": "Start Your Membership"
+    },
+    "targetAudience": {
+      "idealCustomer": "Local people who want to get stronger, lose weight, improve confidence, or build a fitness routine.",
+      "ageRange": "18–55",
+      "gender": "All",
+      "customerType": "Local fitness-focused clients",
+      "problem": "They need a motivating place to train with the right equipment, support, and structure.",
+      "whyChooseYou": "Modern equipment, supportive community, flexible memberships, and expert coaching."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "White", "Red"],
+      "websiteFeel": ["Bold", "Energetic", "Modern", "Motivational"]
+    },
+    "services": [
+      { "name": "Gym Memberships", "description": "Flexible access to equipment and training facilities.", "price": null },
+      { "name": "Group Classes", "description": "High-energy classes for strength, cardio, and conditioning.", "price": null },
+      { "name": "Personal Training", "description": "One-on-one coaching tailored to your goals.", "price": null },
+      { "name": "Fitness Assessments", "description": "Goal-setting and progress tracking with expert guidance.", "price": null }
+    ],
+    "highlightedService": "Gym Memberships",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Memberships", "Classes", "Personal Training", "About", "Contact"]
+    },
+    "features": ["Membership signup", "Class schedule", "Trainer profiles", "Contact form", "SEO setup"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Fitness goal", "Preferred membership", "Message"]
+    }
+  }

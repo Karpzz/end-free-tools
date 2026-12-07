@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "VaultSound Studio",
+      "industry": "Recording Studio",
+      "businessDescription": "We provide professional recording, mixing, mastering, and studio rental services for artists and creators.",
+      "location": "Local Area",
+      "serviceArea": "Local / Regional"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book studio sessions",
+      "secondaryGoal": "Show studio quality, equipment, and services",
+      "primaryAction": "Book session",
+      "ctaText": "Reserve Studio Time"
+    },
+    "targetAudience": {
+      "idealCustomer": "Artists, bands, producers, podcasters, voiceover clients, and creators needing professional recording space.",
+      "ageRange": "16–60",
+      "gender": "All",
+      "customerType": "Artists, music creators, and audio clients",
+      "problem": "They need a professional recording environment, quality sound, and engineering support.",
+      "whyChooseYou": "Professional equipment, clean recording rooms, experienced engineers, and a creative studio atmosphere."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "Red", "Gold"],
+      "websiteFeel": ["Premium", "Dark", "Creative", "Music-focused"]
+    },
+    "services": [
+      { "name": "Recording Sessions", "description": "Professional recording with engineer support.", "price": null },
+      { "name": "Mixing", "description": "Polish your tracks with balanced, professional mixes.", "price": null },
+      { "name": "Mastering", "description": "Final audio preparation for release.", "price": null },
+      { "name": "Studio Rental", "description": "Book studio space for recording, writing, or production.", "price": null }
+    ],
+    "highlightedService": "Recording Sessions",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Studio", "Services", "Rates", "Gallery", "Contact"]
+    },
+    "features": ["Booking calendar", "Rates section", "Studio gallery", "Equipment list", "Audio samples"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form", "Instagram"],
+      "formFields": ["Name", "Email", "Session type", "Preferred date", "Hours needed", "Message"]
+    }
+  }

@@ -1,0 +1,24 @@
+{
+    "businessInfo": {
+      "businessName": "Gloss Nail Studio",
+      "industry": "Nail Salon",
+      "businessDescription": "We offer high-quality nail services including manicures, pedicures, and nail art.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book appointments",
+      "primaryAction": "Book now"
+    },
+    "targetAudience": {
+      "idealCustomer": "Women who want stylish and high-quality nail services.",
+      "ageRange": "18–45"
+    },
+    "brandStyle": {
+      "websiteFeel": ["Clean", "Feminine", "Modern"]
+    },
+    "services": [
+      { "name": "Manicure", "description": "Professional nail care.", "price": null },
+      { "name": "Pedicure", "description": "Relaxing foot treatments.", "price": null }
+    ]
+  }

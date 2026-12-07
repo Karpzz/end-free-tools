@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "WaveLab Productions",
+      "industry": "Music Producer",
+      "businessDescription": "We produce custom beats, songs, mixing, and artist development support for musicians and creators.",
+      "location": "Local Area",
+      "serviceArea": "Local / Online"
+    },
+    "websiteGoal": {
+      "mainGoal": "Sell beats and book studio/production sessions",
+      "secondaryGoal": "Show sound, portfolio, and packages",
+      "primaryAction": "Hear beats",
+      "ctaText": "Listen to Beats"
+    },
+    "targetAudience": {
+      "idealCustomer": "Artists, rappers, singers, songwriters, creators, and labels needing music production.",
+      "ageRange": "16–45",
+      "gender": "All",
+      "customerType": "Artists and music creators",
+      "problem": "They need high-quality production, original beats, mixing, or help shaping their sound.",
+      "whyChooseYou": "Unique sound, professional production, artist-focused collaboration, and polished final tracks."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "Purple", "Neon Blue"],
+      "websiteFeel": ["Dark", "Creative", "Urban", "Premium"]
+    },
+    "services": [
+      { "name": "Beat Production", "description": "Custom and ready-to-license beats for artists.", "price": null },
+      { "name": "Song Production", "description": "Full production support from idea to finished record.", "price": null },
+      { "name": "Mixing", "description": "Clean, balanced mixes for release-ready music.", "price": null },
+      { "name": "Artist Development", "description": "Creative direction and support for developing your sound.", "price": null }
+    ],
+    "highlightedService": "Beat Production",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Beats", "Services", "Portfolio", "About", "Contact"]
+    },
+    "features": ["Beat player", "Online checkout", "Session booking", "Portfolio", "Contact form"],
+    "contactSetup": {
+      "methods": ["Email", "Form", "Instagram"],
+      "formFields": ["Name", "Email", "Service needed", "Music style", "Message"]
+    }
+  }

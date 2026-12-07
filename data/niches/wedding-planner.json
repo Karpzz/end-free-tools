@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Forever Begins Weddings",
+      "industry": "Wedding Planner",
+      "businessDescription": "We design and plan elegant, personalized weddings with attention to every detail.",
+      "location": "Local Area",
+      "serviceArea": "Local / Destination"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book wedding consultations",
+      "secondaryGoal": "Show wedding portfolio and services",
+      "primaryAction": "Start your wedding",
+      "ctaText": "Plan Your Dream Wedding"
+    },
+    "targetAudience": {
+      "idealCustomer": "Engaged couples looking for professional wedding planning and design support.",
+      "ageRange": "22–45",
+      "gender": "All",
+      "customerType": "Couples and families",
+      "problem": "They want a beautiful wedding but need help managing details, vendors, and logistics.",
+      "whyChooseYou": "Elegant designs, organized planning, trusted vendor network, and stress-free execution."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Ivory", "Gold", "Soft Pink"],
+      "websiteFeel": ["Romantic", "Luxury", "Elegant", "Editorial"]
+    },
+    "services": [
+      { "name": "Full Wedding Planning", "description": "End-to-end support from engagement to wedding day.", "price": null },
+      { "name": "Partial Planning", "description": "Support for couples who already started planning.", "price": null },
+      { "name": "Day-of Coordination", "description": "Ensure everything runs smoothly on the wedding day.", "price": null },
+      { "name": "Wedding Design", "description": "Visual styling and creative direction for the event.", "price": null }
+    ],
+    "highlightedService": "Full Wedding Planning",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Portfolio", "Services", "Process", "About", "Contact"]
+    },
+    "features": ["Consultation form", "Wedding gallery", "Testimonials", "Packages", "Instagram feed"],
+    "contactSetup": {
+      "methods": ["Email", "Form"],
+      "formFields": ["Name", "Email", "Wedding date", "Location", "Budget range", "Message"]
+    }
+  }

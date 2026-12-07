@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "StreetBite Food Truck",
+      "industry": "Food Truck",
+      "businessDescription": "We serve fresh, flavorful street food from our mobile food truck at events, pop-ups, and local locations.",
+      "location": "Local Area",
+      "serviceArea": "Local / Regional"
+    },
+    "websiteGoal": {
+      "mainGoal": "Show schedule and get event bookings",
+      "secondaryGoal": "Promote menu and social following",
+      "primaryAction": "View schedule",
+      "ctaText": "Find the Truck"
+    },
+    "targetAudience": {
+      "idealCustomer": "Food lovers, event organizers, local customers, festivals, offices, and private parties.",
+      "ageRange": "16–55",
+      "gender": "All",
+      "customerType": "Local customers and event clients",
+      "problem": "They want convenient, fresh food or a food truck for their event.",
+      "whyChooseYou": "Bold flavors, fast service, memorable menu, and mobile event flexibility."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "Red", "White"],
+      "websiteFeel": ["Bold", "Fun", "Street-style", "Energetic"]
+    },
+    "services": [
+      { "name": "Street Food", "description": "Fresh food served from the truck.", "price": null },
+      { "name": "Event Catering", "description": "Bring the truck to private and public events.", "price": null },
+      { "name": "Pop-Ups", "description": "Scheduled pop-ups at local spots.", "price": null },
+      { "name": "Festival Service", "description": "Food service for festivals and community events.", "price": null }
+    ],
+    "highlightedService": "Event Catering",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Menu", "Schedule", "Book the Truck", "Contact"]
+    },
+    "features": ["Truck schedule", "Menu section", "Event booking form", "Instagram feed", "Google Maps"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form", "Instagram"],
+      "formFields": ["Name", "Email", "Event type", "Event date", "Location", "Message"]
+    }
+  }

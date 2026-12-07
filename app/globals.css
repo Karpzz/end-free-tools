@@ -1,0 +1,443 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-raleway), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-heading: var(--font-raleway), ui-sans-serif, system-ui, sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+/* Softer cross-document feel when leaving home for /brief (View Transitions API). */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes mockup-agent-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes mockup-agent-shimmer {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.88;
+  }
+}
+
+/* Design Agent logo bars — subtle staggered EQ motion */
+@keyframes mockup-agent-logo-bar {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.42);
+  }
+}
+
+@keyframes prompt-caret {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@layer utilities {
+  .animate-mockup-agent-pulse {
+    animation: mockup-agent-pulse 1.4s ease-in-out infinite;
+  }
+  .animate-mockup-agent-shimmer {
+    animation: mockup-agent-shimmer 1.8s ease-in-out infinite;
+  }
+  .animate-mockup-agent-logo-bar {
+    transform-origin: bottom center;
+    animation: mockup-agent-logo-bar 1.75s ease-in-out infinite;
+  }
+  .animate-prompt-caret {
+    animation: prompt-caret 0.95s steps(1, end) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-mockup-agent-pulse,
+  .animate-mockup-agent-shimmer,
+  .animate-mockup-agent-logo-bar,
+  .animate-prompt-caret {
+    animation: none !important;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* Applied while the print dialog is open — catches sticky chrome browsers still paint */
+html.is-printing .site-header,
+html.is-printing [data-site-header],
+html.is-printing .report-chrome {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+@page {
+  size: A4;
+  margin: 14mm 16mm 16mm;
+}
+
+@media print {
+  html {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .site-header,
+  [data-site-header],
+  .report-chrome,
+  nav[aria-label="Primary"],
+  nav[aria-label="Report sections"],
+  .theme-toggle {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    max-height: 0 !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    position: static !important;
+  }
+
+  a[href]::after {
+    content: none !important;
+  }
+
+  body {
+    background: var(--background) !important;
+    color: var(--foreground) !important;
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+
+  /* —— Research report document layout —— */
+  .research-report {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  .research-report .report-print-masthead {
+    display: block !important;
+    margin-bottom: 10mm !important;
+    padding-bottom: 4mm !important;
+    border-bottom: 0.5pt solid oklch(0.5 0 0 / 35%) !important;
+    opacity: 0.9;
+  }
+
+  .research-report .report-print-footer {
+    display: block !important;
+    margin-top: 10mm !important;
+    padding-top: 3mm !important;
+    border-top: 0.5pt solid oklch(0.5 0 0 / 35%) !important;
+  }
+
+  .research-report .report-title {
+    font-size: 26pt !important;
+    line-height: 1.15 !important;
+    letter-spacing: -0.02em !important;
+    margin: 0 0 3mm !important;
+  }
+
+  .research-report .report-hero {
+    max-width: none !important;
+    margin-bottom: 5mm !important;
+  }
+
+  .research-report .report-stats {
+    border-radius: 0 !important;
+    margin-top: 5mm !important;
+    break-inside: avoid;
+  }
+
+  .research-report .report-stats > div {
+    padding: 3.5mm 3mm !important;
+  }
+
+  .research-report .report-stats dd {
+    font-size: 18pt !important;
+    margin-top: 1.5mm !important;
+  }
+
+  .research-report .report-brief {
+    padding: 5mm 0 6mm !important;
+    margin-bottom: 2mm !important;
+  }
+
+  .research-report .report-brief p:last-child {
+    font-size: 11pt !important;
+    line-height: 1.55 !important;
+    max-width: none !important;
+  }
+
+  .research-report .report-body {
+    gap: 0 !important;
+    row-gap: 0 !important;
+  }
+
+  .research-report .report-section {
+    padding-top: 6mm !important;
+    padding-bottom: 6mm !important;
+    margin: 0 !important;
+  }
+
+  .research-report .report-section + .report-section {
+    border-top: 0.4pt solid oklch(0.5 0 0 / 28%);
+  }
+
+  .research-report .report-section-break {
+    break-before: page;
+  }
+
+  .research-report .report-section h2 {
+    font-size: 14pt !important;
+    margin: 1mm 0 3mm !important;
+  }
+
+  .research-report .print-break-inside-avoid,
+  .research-report li.print-break-inside-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .research-report section {
+    scroll-margin: 0 !important;
+  }
+
+  .research-report [class*="rounded"] {
+    border-radius: 2px !important;
+  }
+
+  .research-report .shadow,
+  .research-report [class*="shadow"] {
+    box-shadow: none !important;
+  }
+
+  .research-report a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+
+  /* Hairline borders — never full white on dark */
+  .research-report .border,
+  .research-report .border-border,
+  .research-report .border-b,
+  .research-report .border-t,
+  .research-report .border-y,
+  .research-report .border-r,
+  .research-report .divide-border > :not([hidden]) ~ :not([hidden]) {
+    border-color: oklch(0.55 0 0 / 32%) !important;
+  }
+
+  html.dark,
+  html[data-print-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  html.dark body,
+  html[data-print-theme="dark"] body {
+    background: oklch(0.145 0 0) !important;
+    color: oklch(0.985 0 0) !important;
+  }
+
+  html.dark .bg-background,
+  html[data-print-theme="dark"] .bg-background {
+    background-color: oklch(0.145 0 0) !important;
+  }
+
+  html.dark .research-report .border,
+  html.dark .research-report .border-border,
+  html.dark .research-report .border-b,
+  html.dark .research-report .border-t,
+  html.dark .research-report .border-y,
+  html.dark .research-report .border-r,
+  html[data-print-theme="dark"] .research-report .border,
+  html[data-print-theme="dark"] .research-report .border-border,
+  html[data-print-theme="dark"] .research-report .border-b,
+  html[data-print-theme="dark"] .research-report .border-t,
+  html[data-print-theme="dark"] .research-report .border-y,
+  html[data-print-theme="dark"] .research-report .border-r {
+    border-color: oklch(1 0 0 / 12%) !important;
+  }
+
+  html.dark .research-report .report-stats,
+  html.dark .research-report .bg-border,
+  html[data-print-theme="dark"] .research-report .report-stats,
+  html[data-print-theme="dark"] .research-report .bg-border {
+    background-color: oklch(1 0 0 / 8%) !important;
+  }
+
+  html.dark .research-report .report-stats > div,
+  html[data-print-theme="dark"] .research-report .report-stats > div {
+    background-color: oklch(0.165 0 0) !important;
+  }
+
+  html.dark .research-report .report-print-masthead,
+  html.dark .research-report .report-print-footer,
+  html[data-print-theme="dark"] .research-report .report-print-masthead,
+  html[data-print-theme="dark"] .research-report .report-print-footer {
+    border-color: oklch(1 0 0 / 14%) !important;
+  }
+
+  html:not(.dark):not([data-print-theme="dark"]) {
+    color-scheme: light;
+  }
+
+  html:not(.dark):not([data-print-theme="dark"]) body {
+    background: oklch(1 0 0) !important;
+    color: oklch(0.145 0 0) !important;
+  }
+
+  html:not(.dark):not([data-print-theme="dark"]) .research-report .report-stats > div {
+    background-color: oklch(0.99 0 0) !important;
+  }
+}

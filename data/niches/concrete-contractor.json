@@ -1,0 +1,60 @@
+{
+    "businessInfo": {
+      "businessName": "SolidForm Concrete",
+      "industry": "Concrete Contractor",
+      "businessDescription": "We provide concrete installation, repair, and finishing for residential and commercial projects.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate quote requests",
+      "secondaryGoal": "Showcase durable concrete work",
+      "primaryAction": "Request quote",
+      "ctaText": "Get Concrete Quote"
+    },
+    "targetAudience": {
+      "idealCustomer": "Homeowners, businesses, builders, and property managers needing concrete work.",
+      "ageRange": "25–70",
+      "gender": "All",
+      "customerType": "Residential and commercial clients",
+      "problem": "They need driveways, patios, slabs, foundations, or repairs completed professionally.",
+      "whyChooseYou": "Durable work, precise finishing, reliable scheduling, and experienced crews."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Concrete Gray", "Black", "White"],
+      "websiteFeel": ["Strong", "Industrial", "Professional"]
+    },
+    "services": [
+      {
+        "name": "Driveways",
+        "description": "Install durable concrete driveways with clean finishes.",
+        "price": null
+      },
+      {
+        "name": "Patios",
+        "description": "Create functional outdoor concrete spaces.",
+        "price": null
+      },
+      {
+        "name": "Concrete Slabs",
+        "description": "Pour slabs for garages, sheds, additions, and commercial use.",
+        "price": null
+      },
+      {
+        "name": "Concrete Repair",
+        "description": "Repair cracks, damage, and worn concrete surfaces.",
+        "price": null
+      }
+    ],
+    "highlightedService": "Driveways",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Services", "Projects", "Reviews", "Contact"]
+    },
+    "features": ["Quote form", "Project gallery", "Before/after section", "Click-to-call"],
+    "contactSetup": {
+      "methods": ["Phone", "Form"],
+      "formFields": ["Name", "Phone", "Project type", "Project size", "Message"]
+    }
+  }

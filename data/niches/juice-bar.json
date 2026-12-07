@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "PurePress Juice Bar",
+      "industry": "Juice Bar",
+      "businessDescription": "We serve fresh juices, smoothies, wellness shots, and healthy grab-and-go options.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Drive visits and showcase menu",
+      "secondaryGoal": "Promote wellness products and subscriptions",
+      "primaryAction": "View menu",
+      "ctaText": "Explore the Menu"
+    },
+    "targetAudience": {
+      "idealCustomer": "Health-conscious locals, gym-goers, professionals, and wellness-focused customers.",
+      "ageRange": "16–55",
+      "gender": "All",
+      "customerType": "Local wellness customers",
+      "problem": "They want convenient, healthy drinks and food that support energy and wellness.",
+      "whyChooseYou": "Fresh ingredients, healthy options, fast service, and wellness-focused menu choices."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Green", "White", "Orange"],
+      "websiteFeel": ["Fresh", "Bright", "Healthy", "Modern"]
+    },
+    "services": [
+      { "name": "Cold-Pressed Juices", "description": "Fresh juices made with quality produce.", "price": null },
+      { "name": "Smoothies", "description": "Blended drinks for energy, recovery, and wellness.", "price": null },
+      { "name": "Wellness Shots", "description": "Small shots packed with functional ingredients.", "price": null },
+      { "name": "Cleanse Packages", "description": "Curated juice plans for reset and wellness routines.", "price": null }
+    ],
+    "highlightedService": "Cold-Pressed Juices",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Menu", "Cleanses", "About", "Contact"]
+    },
+    "features": ["Menu section", "Online ordering", "Subscription signup", "Google Maps", "Reviews"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Email", "Order/inquiry type", "Message"]
+    }
+  }

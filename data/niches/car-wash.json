@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "ShineWay Car Wash",
+      "industry": "Car Wash",
+      "businessDescription": "We provide fast, convenient car washing and vehicle cleaning packages for local drivers.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Drive visits and memberships",
+      "secondaryGoal": "Promote wash packages",
+      "primaryAction": "View packages",
+      "ctaText": "See Wash Plans"
+    },
+    "targetAudience": {
+      "idealCustomer": "Local drivers who want a clean car quickly and affordably.",
+      "ageRange": "18–70",
+      "gender": "All",
+      "customerType": "Local vehicle owners",
+      "problem": "They want a convenient way to keep their car clean.",
+      "whyChooseYou": "Fast service, affordable packages, convenient location, and consistent results."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Blue", "White", "Aqua"],
+      "websiteFeel": ["Clean", "Bright", "Friendly", "Convenient"]
+    },
+    "services": [
+      { "name": "Basic Wash", "description": "Quick exterior wash for everyday clean.", "price": null },
+      { "name": "Premium Wash", "description": "Enhanced clean with added shine and protection.", "price": null },
+      { "name": "Interior Cleaning", "description": "Vacuuming and interior wipe-down options.", "price": null },
+      { "name": "Monthly Memberships", "description": "Unlimited wash plans for frequent drivers.", "price": null }
+    ],
+    "highlightedService": "Monthly Memberships",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Packages", "Memberships", "Location", "Contact"]
+    },
+    "features": ["Package pricing", "Membership signup", "Google Maps", "Opening hours", "Reviews"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Email", "Membership interest", "Message"]
+    }
+  }

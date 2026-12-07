@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Precision Garage Doors",
+      "industry": "Garage Door Repair",
+      "businessDescription": "We repair, install, and maintain garage doors and openers for local homeowners.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Get repair calls",
+      "secondaryGoal": "Promote same-day service",
+      "primaryAction": "Call now",
+      "ctaText": "Schedule Garage Door Repair"
+    },
+    "targetAudience": {
+      "idealCustomer": "Homeowners needing garage door repairs, replacements, or opener installation.",
+      "ageRange": "30–70",
+      "gender": "All",
+      "customerType": "Residential homeowners",
+      "problem": "They have broken springs, noisy doors, damaged panels, or faulty openers.",
+      "whyChooseYou": "Fast response, experienced technicians, quality parts, and dependable repairs."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Dark Blue", "White", "Red"],
+      "websiteFeel": ["Reliable", "Local", "Professional"]
+    },
+    "services": [
+      { "name": "Spring Repair", "description": "Replace broken or worn garage door springs.", "price": null },
+      { "name": "Garage Door Repair", "description": "Fix noisy, stuck, or damaged doors.", "price": null },
+      { "name": "Opener Installation", "description": "Install and repair garage door openers.", "price": null },
+      { "name": "New Door Installation", "description": "Install new garage doors.", "price": null }
+    ],
+    "highlightedService": "Spring Repair",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Services", "Reviews", "Contact"]
+    },
+    "features": ["Click-to-call", "Quote form", "Reviews", "Emergency CTA"],
+    "contactSetup": {
+      "methods": ["Phone", "Form"],
+      "formFields": ["Name", "Phone", "Garage door issue", "Preferred date", "Message"]
+    }
+  }

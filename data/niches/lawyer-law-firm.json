@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Harbor Legal Group",
+      "industry": "Lawyer / Law Firm",
+      "businessDescription": "We provide professional legal guidance and representation for individuals, families, and businesses.",
+      "location": "Local Area",
+      "serviceArea": "Local / Regional"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate consultation requests",
+      "secondaryGoal": "Build trust and explain practice areas",
+      "primaryAction": "Request consultation",
+      "ctaText": "Speak With an Attorney"
+    },
+    "targetAudience": {
+      "idealCustomer": "Individuals, families, and businesses needing trusted legal advice or representation.",
+      "ageRange": "21–75",
+      "gender": "All",
+      "customerType": "Legal clients and businesses",
+      "problem": "They need help understanding their legal options, protecting their interests, or resolving a legal issue.",
+      "whyChooseYou": "Experienced legal guidance, clear communication, professional representation, and client-focused support."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Navy", "White", "Gold"],
+      "websiteFeel": ["Professional", "Trustworthy", "Authoritative", "Premium"]
+    },
+    "services": [
+      { "name": "Legal Consultation", "description": "Discuss your situation and understand possible next steps.", "price": null },
+      { "name": "Business Law", "description": "Legal support for contracts, companies, and business matters.", "price": null },
+      { "name": "Family Law", "description": "Guidance for family-related legal matters.", "price": null },
+      { "name": "Civil Representation", "description": "Professional representation for civil disputes and claims.", "price": null }
+    ],
+    "highlightedService": "Legal Consultation",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Practice Areas", "Attorneys", "Resources", "About", "Contact"]
+    },
+    "features": ["Consultation form", "Practice area pages", "Attorney profiles", "FAQ", "Disclaimer section"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Email", "Phone", "Legal issue", "Preferred contact method"]
+    }
+  }

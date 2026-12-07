@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "ClearLedger Accounting",
+      "industry": "Accountant",
+      "businessDescription": "We provide accounting, bookkeeping, tax support, and financial organization for individuals and businesses.",
+      "location": "Local Area",
+      "serviceArea": "Local / National"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate client inquiries",
+      "secondaryGoal": "Explain services and build financial trust",
+      "primaryAction": "Book consultation",
+      "ctaText": "Get Accounting Help"
+    },
+    "targetAudience": {
+      "idealCustomer": "Small business owners, freelancers, families, and individuals needing financial clarity and accounting support.",
+      "ageRange": "21–70",
+      "gender": "All",
+      "customerType": "Individuals and small businesses",
+      "problem": "They need accurate records, tax preparation, bookkeeping, or help understanding finances.",
+      "whyChooseYou": "Reliable accounting support, clear communication, organized records, and practical financial guidance."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Navy", "White", "Green"],
+      "websiteFeel": ["Trustworthy", "Professional", "Clean", "Organized"]
+    },
+    "services": [
+      { "name": "Accounting Services", "description": "Financial reporting and accounting support for individuals and businesses.", "price": null },
+      { "name": "Bookkeeping", "description": "Keep your books accurate, organized, and up to date.", "price": null },
+      { "name": "Tax Preparation", "description": "Prepare and file personal or business tax returns.", "price": null },
+      { "name": "Financial Reporting", "description": "Understand business performance with clear reports.", "price": null }
+    ],
+    "highlightedService": "Bookkeeping",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "Small Business", "Tax Help", "About", "Contact"]
+    },
+    "features": ["Consultation form", "Service packages", "FAQ", "Secure document upload", "Testimonials"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Email", "Service needed", "Business or personal", "Message"]
+    }
+  }

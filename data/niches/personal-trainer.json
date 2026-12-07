@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "PeakForm Coaching",
+      "industry": "Personal Trainer",
+      "businessDescription": "We provide personalized fitness coaching, strength training, and transformation programs.",
+      "location": "Local Area",
+      "serviceArea": "Local / Online"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book consultations",
+      "secondaryGoal": "Sell coaching programs",
+      "primaryAction": "Apply for coaching",
+      "ctaText": "Start Your Transformation"
+    },
+    "targetAudience": {
+      "idealCustomer": "People who want accountability, custom workouts, fat loss, muscle gain, or improved fitness.",
+      "ageRange": "18–55",
+      "gender": "All",
+      "customerType": "Fitness beginners and motivated clients",
+      "problem": "They struggle with consistency, confidence, nutrition, or knowing what workouts to do.",
+      "whyChooseYou": "Personalized plans, accountability, proven coaching, and measurable progress."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "White", "Electric Blue"],
+      "websiteFeel": ["Motivational", "Premium", "Strong", "Clean"]
+    },
+    "services": [
+      { "name": "1:1 Personal Training", "description": "Private training sessions built around your goals.", "price": null },
+      { "name": "Online Coaching", "description": "Remote fitness coaching with workouts and accountability.", "price": null },
+      { "name": "Nutrition Guidance", "description": "Simple nutrition support to improve results.", "price": null },
+      { "name": "Transformation Program", "description": "Structured program for fat loss, strength, and confidence.", "price": null }
+    ],
+    "highlightedService": "Transformation Program",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Programs", "Results", "About", "Contact"]
+    },
+    "features": ["Application form", "Before/after gallery", "Testimonials", "Program cards"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Email", "Fitness goal", "Current challenge", "Message"]
+    }
+  }

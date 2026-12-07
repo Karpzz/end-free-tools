@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Influence by Ava",
+      "industry": "Influencer",
+      "businessDescription": "We create lifestyle, beauty, fashion, travel, and brand partnership content for engaged audiences.",
+      "location": "Online",
+      "serviceArea": "National / International"
+    },
+    "websiteGoal": {
+      "mainGoal": "Secure brand partnerships",
+      "secondaryGoal": "Show media kit, audience stats, and collaborations",
+      "primaryAction": "Partner with me",
+      "ctaText": "Start a Partnership"
+    },
+    "targetAudience": {
+      "idealCustomer": "Brands, PR teams, agencies, and businesses looking for influencer marketing partnerships.",
+      "ageRange": "21–65",
+      "gender": "All",
+      "customerType": "Brands and marketing teams",
+      "problem": "They need trusted creator content and access to an engaged audience.",
+      "whyChooseYou": "Authentic content, clear niche alignment, professional collaboration process, and audience trust."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["White", "Blush", "Black"],
+      "websiteFeel": ["Personal", "Premium", "Editorial", "Lifestyle"]
+    },
+    "services": [
+      { "name": "Sponsored Content", "description": "Brand features across social platforms.", "price": null },
+      { "name": "Product Reviews", "description": "Authentic product-focused content for audience trust.", "price": null },
+      { "name": "UGC Packages", "description": "Content created for brands to use on their own channels.", "price": null },
+      { "name": "Brand Ambassadorships", "description": "Long-term partnerships with aligned brands.", "price": null }
+    ],
+    "highlightedService": "Sponsored Content",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "About", "Collaborations", "Media Kit", "Contact"]
+    },
+    "features": ["Media kit download", "Audience stats", "Past brand logos", "Inquiry form", "Social feed"],
+    "contactSetup": {
+      "methods": ["Email", "Form", "Instagram"],
+      "formFields": ["Name", "Email", "Brand", "Campaign details", "Budget"]
+    }
+  }

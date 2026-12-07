@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "FlowSpace Yoga",
+      "industry": "Yoga Studio",
+      "businessDescription": "We offer yoga classes, wellness sessions, and mindful movement for all levels.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book classes",
+      "secondaryGoal": "Promote memberships and workshops",
+      "primaryAction": "View schedule",
+      "ctaText": "Book a Class"
+    },
+    "targetAudience": {
+      "idealCustomer": "People seeking flexibility, stress relief, mindfulness, and a supportive wellness community.",
+      "ageRange": "18–65",
+      "gender": "All",
+      "customerType": "Local wellness-focused clients",
+      "problem": "They want to reduce stress, move better, improve balance, and feel more grounded.",
+      "whyChooseYou": "Welcoming instructors, calming atmosphere, beginner-friendly classes, and intentional wellness experiences."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Cream", "Sage Green", "White"],
+      "websiteFeel": ["Calm", "Minimal", "Natural", "Warm"]
+    },
+    "services": [
+      { "name": "Beginner Yoga", "description": "Gentle classes for new students.", "price": null },
+      { "name": "Vinyasa Flow", "description": "Dynamic movement and breath-based classes.", "price": null },
+      { "name": "Restorative Yoga", "description": "Slow, calming classes for recovery and relaxation.", "price": null },
+      { "name": "Workshops", "description": "Special wellness and mindfulness events.", "price": null }
+    ],
+    "highlightedService": "Beginner Yoga",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Classes", "Schedule", "Workshops", "About", "Contact"]
+    },
+    "features": ["Class booking", "Schedule calendar", "Memberships", "Instructor profiles", "SEO setup"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Email", "Class interest", "Experience level", "Message"]
+    }
+  }

@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "LedgerEase Bookkeeping",
+      "industry": "Bookkeeping Service",
+      "businessDescription": "We help businesses keep their books clean, organized, and ready for financial decisions.",
+      "location": "Local Area",
+      "serviceArea": "Local / National"
+    },
+    "websiteGoal": {
+      "mainGoal": "Get bookkeeping clients",
+      "secondaryGoal": "Explain monthly packages and benefits",
+      "primaryAction": "Book cleanup call",
+      "ctaText": "Clean Up My Books"
+    },
+    "targetAudience": {
+      "idealCustomer": "Small business owners, freelancers, ecommerce brands, and service providers needing organized finances.",
+      "ageRange": "21–65",
+      "gender": "All",
+      "customerType": "Small businesses and self-employed clients",
+      "problem": "They feel behind, confused, or overwhelmed by messy books and monthly financial tracking.",
+      "whyChooseYou": "Accurate bookkeeping, monthly reporting, clear communication, and stress-free financial organization."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["White", "Navy", "Green"],
+      "websiteFeel": ["Clean", "Friendly", "Trustworthy", "Organized"]
+    },
+    "services": [
+      { "name": "Monthly Bookkeeping", "description": "Ongoing bookkeeping to keep your finances organized.", "price": null },
+      { "name": "Book Cleanup", "description": "Clean up past records and correct bookkeeping issues.", "price": null },
+      { "name": "Financial Reports", "description": "Monthly reports to understand income, expenses, and profit.", "price": null },
+      { "name": "Software Setup", "description": "Set up bookkeeping tools and workflows for your business.", "price": null }
+    ],
+    "highlightedService": "Monthly Bookkeeping",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Services", "Packages", "About", "Contact"]
+    },
+    "features": ["Package pricing", "Consultation form", "FAQ", "Client portal link", "Testimonials"],
+    "contactSetup": {
+      "methods": ["Email", "Form", "Calendar booking"],
+      "formFields": ["Name", "Email", "Business type", "Current bookkeeping status", "Message"]
+    }
+  }

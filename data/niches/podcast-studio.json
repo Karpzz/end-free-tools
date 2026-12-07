@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "StudioCast Rooms",
+      "industry": "Podcast Studio",
+      "businessDescription": "We provide professional podcast recording space, equipment, production support, and editing services.",
+      "location": "Local Area",
+      "serviceArea": "Local / Online"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book studio sessions",
+      "secondaryGoal": "Promote production packages and editing services",
+      "primaryAction": "Book studio time",
+      "ctaText": "Reserve the Studio"
+    },
+    "targetAudience": {
+      "idealCustomer": "Podcasters, creators, businesses, coaches, and teams needing a professional recording setup.",
+      "ageRange": "18–65",
+      "gender": "All",
+      "customerType": "Creators, brands, and business owners",
+      "problem": "They need a quality recording environment, professional equipment, and production support.",
+      "whyChooseYou": "Professional gear, clean studio, easy booking, production support, and polished final output."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "Purple", "White"],
+      "websiteFeel": ["Creative", "Modern", "Sleek", "Media-focused"]
+    },
+    "services": [
+      { "name": "Studio Rental", "description": "Book professional podcast recording space by the hour.", "price": null },
+      { "name": "Audio Recording", "description": "High-quality audio capture with professional microphones.", "price": null },
+      { "name": "Video Podcasting", "description": "Record podcast episodes with multi-camera video.", "price": null },
+      { "name": "Editing Services", "description": "Polish audio and video episodes for publishing.", "price": null }
+    ],
+    "highlightedService": "Studio Rental",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Studio", "Packages", "Equipment", "Gallery", "Contact"]
+    },
+    "features": ["Booking calendar", "Package pricing", "Equipment list", "Gallery", "FAQ"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Email", "Session type", "Preferred date", "Message"]
+    }
+  }

@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Sweet Scoop Creamery",
+      "industry": "Ice Cream Shop",
+      "businessDescription": "We serve handcrafted ice cream, sundaes, milkshakes, and seasonal flavors.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Drive store visits",
+      "secondaryGoal": "Showcase flavors, events, and catering",
+      "primaryAction": "See flavors",
+      "ctaText": "View Flavors"
+    },
+    "targetAudience": {
+      "idealCustomer": "Families, kids, dessert lovers, couples, and local customers looking for a sweet treat.",
+      "ageRange": "All ages",
+      "gender": "All",
+      "customerType": "Local dessert customers",
+      "problem": "They want a fun, delicious dessert experience with great flavors.",
+      "whyChooseYou": "Handcrafted flavors, friendly service, fun atmosphere, and seasonal treats."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Pastel Pink", "Cream", "Brown"],
+      "websiteFeel": ["Fun", "Sweet", "Friendly", "Playful"]
+    },
+    "services": [
+      { "name": "Ice Cream Scoops", "description": "Classic and seasonal handcrafted flavors.", "price": null },
+      { "name": "Milkshakes", "description": "Creamy shakes made with your favorite flavors.", "price": null },
+      { "name": "Sundaes", "description": "Loaded dessert creations with toppings.", "price": null },
+      { "name": "Party Catering", "description": "Ice cream service for birthdays and events.", "price": null }
+    ],
+    "highlightedService": "Ice Cream Scoops",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Flavors", "Gallery", "Parties", "Contact"]
+    },
+    "features": ["Flavor menu", "Gallery", "Party inquiry form", "Google Maps", "Reviews"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Email", "Inquiry type", "Event date", "Message"]
+    }
+  }

@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "SwiftSign Notary",
+      "industry": "Notary",
+      "businessDescription": "We provide fast, professional notary services for documents, signings, and mobile appointments.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book notary appointments",
+      "secondaryGoal": "Promote mobile notary convenience",
+      "primaryAction": "Schedule notary",
+      "ctaText": "Book Notary Service"
+    },
+    "targetAudience": {
+      "idealCustomer": "Individuals, businesses, real estate clients, and professionals needing documents notarized.",
+      "ageRange": "18–75",
+      "gender": "All",
+      "customerType": "Personal and business clients",
+      "problem": "They need documents notarized quickly, correctly, and conveniently.",
+      "whyChooseYou": "Fast scheduling, mobile availability, professional document handling, and reliable service."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Blue", "White", "Gold"],
+      "websiteFeel": ["Professional", "Simple", "Trustworthy", "Convenient"]
+    },
+    "services": [
+      { "name": "Mobile Notary", "description": "Notary service at your preferred location.", "price": null },
+      { "name": "Loan Signing", "description": "Support for real estate and loan documents.", "price": null },
+      { "name": "Power of Attorney", "description": "Notarization for legal authorization documents.", "price": null },
+      { "name": "Business Documents", "description": "Notary services for company and professional documents.", "price": null }
+    ],
+    "highlightedService": "Mobile Notary",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Services", "Service Area", "Pricing", "Contact"]
+    },
+    "features": ["Appointment booking", "Click-to-call", "Pricing section", "Service area", "FAQ"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form", "Text"],
+      "formFields": ["Name", "Phone", "Document type", "Preferred location", "Preferred time"]
+    }
+  }

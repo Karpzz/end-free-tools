@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Elevate Events Co.",
+      "industry": "Event Planner",
+      "businessDescription": "We plan, design, and manage events from concept to execution, including weddings, corporate events, and private celebrations.",
+      "location": "Local Area",
+      "serviceArea": "Local / Regional"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate event planning inquiries",
+      "secondaryGoal": "Show past events and build trust",
+      "primaryAction": "Start planning",
+      "ctaText": "Plan Your Event"
+    },
+    "targetAudience": {
+      "idealCustomer": "Couples, businesses, families, and individuals planning events or special occasions.",
+      "ageRange": "25–65",
+      "gender": "All",
+      "customerType": "Event clients and planners",
+      "problem": "They need help organizing, designing, and executing events without stress.",
+      "whyChooseYou": "Creative vision, strong organization, vendor coordination, and smooth event execution."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["White", "Gold", "Blush"],
+      "websiteFeel": ["Elegant", "Luxury", "Warm", "Premium"]
+    },
+    "services": [
+      { "name": "Wedding Planning", "description": "Full-service planning for weddings and celebrations.", "price": null },
+      { "name": "Corporate Events", "description": "Professional planning for business events and functions.", "price": null },
+      { "name": "Private Parties", "description": "Birthdays, anniversaries, and personal celebrations.", "price": null },
+      { "name": "Event Design", "description": "Visual styling and theme creation for events.", "price": null }
+    ],
+    "highlightedService": "Wedding Planning",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "Gallery", "Process", "Testimonials", "Contact"]
+    },
+    "features": ["Inquiry form", "Event gallery", "Package breakdown", "Testimonials", "Instagram feed"],
+    "contactSetup": {
+      "methods": ["Email", "Phone", "Form"],
+      "formFields": ["Name", "Email", "Event type", "Event date", "Guest count", "Message"]
+    }
+  }

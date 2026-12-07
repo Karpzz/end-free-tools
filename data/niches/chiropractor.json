@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "AlignWell Chiropractic",
+      "industry": "Chiropractor",
+      "businessDescription": "We provide chiropractic care to support pain relief, mobility, posture, and overall wellness.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book new patient appointments",
+      "secondaryGoal": "Educate visitors and build medical trust",
+      "primaryAction": "Book appointment",
+      "ctaText": "Schedule New Patient Visit"
+    },
+    "targetAudience": {
+      "idealCustomer": "People dealing with back pain, neck pain, posture issues, headaches, or mobility problems.",
+      "ageRange": "18–70",
+      "gender": "All",
+      "customerType": "Local healthcare clients",
+      "problem": "They want relief from pain and better movement without feeling rushed or confused.",
+      "whyChooseYou": "Personalized care plans, clear explanations, professional treatment, and a wellness-focused approach."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Blue", "White", "Soft Gray"],
+      "websiteFeel": ["Clinical", "Trustworthy", "Clean", "Calming"]
+    },
+    "services": [
+      { "name": "Chiropractic Adjustments", "description": "Care focused on alignment, mobility, and pain relief.", "price": null },
+      { "name": "Back Pain Treatment", "description": "Support for lower back pain and movement discomfort.", "price": null },
+      { "name": "Neck Pain Treatment", "description": "Care for stiffness, tension, and neck discomfort.", "price": null },
+      { "name": "Wellness Care", "description": "Ongoing care for posture, mobility, and prevention.", "price": null }
+    ],
+    "highlightedService": "New Patient Visit",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "New Patients", "About", "Reviews", "Contact"]
+    },
+    "features": ["Appointment booking", "New patient form", "Reviews", "FAQ", "Google Maps"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Pain area", "Preferred appointment date", "Message"]
+    }
+  }

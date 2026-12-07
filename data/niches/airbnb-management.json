@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "StayEase Airbnb Management",
+      "industry": "Airbnb Management",
+      "businessDescription": "We manage short-term rental properties, guest communication, cleaning, pricing, and listing optimization.",
+      "location": "Local Area",
+      "serviceArea": "Local / Regional"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate short-term rental owner leads",
+      "secondaryGoal": "Showcase revenue potential and management services",
+      "primaryAction": "Request rental analysis",
+      "ctaText": "Maximize Your Airbnb"
+    },
+    "targetAudience": {
+      "idealCustomer": "Airbnb hosts, vacation rental owners, investors, and property owners wanting passive income support.",
+      "ageRange": "25–70",
+      "gender": "All",
+      "customerType": "Short-term rental owners and investors",
+      "problem": "They want rental income without managing guests, cleaning, pricing, and operations themselves.",
+      "whyChooseYou": "Hands-off management, optimized listings, guest support, cleaning coordination, and revenue-focused strategy."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["White", "Black", "Teal"],
+      "websiteFeel": ["Modern", "Hospitality-focused", "Clean", "Trustworthy"]
+    },
+    "services": [
+      { "name": "Listing Optimization", "description": "Improve listings with better copy, photos, and positioning.", "price": null },
+      { "name": "Guest Communication", "description": "Handle guest messages, check-ins, and support.", "price": null },
+      { "name": "Cleaning Coordination", "description": "Schedule and manage turnovers between stays.", "price": null },
+      { "name": "Revenue Management", "description": "Adjust pricing to improve occupancy and revenue.", "price": null }
+    ],
+    "highlightedService": "Full-Service Airbnb Management",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "Owner Benefits", "Case Studies", "FAQ", "Contact"]
+    },
+    "features": ["Rental analysis form", "Revenue calculator", "Case studies", "Testimonials", "FAQ"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Property location", "Current Airbnb status", "Message"]
+    }
+  }

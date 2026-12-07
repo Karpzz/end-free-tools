@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Balanced Life Nutrition",
+      "industry": "Nutritionist",
+      "businessDescription": "We provide personalized nutrition guidance to help clients improve health, energy, and lifestyle habits.",
+      "location": "Local Area",
+      "serviceArea": "Local / Online"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book consultations",
+      "secondaryGoal": "Explain programs and build trust",
+      "primaryAction": "Book consultation",
+      "ctaText": "Start Nutrition Coaching"
+    },
+    "targetAudience": {
+      "idealCustomer": "People who want healthier eating habits, weight management, better energy, or lifestyle support.",
+      "ageRange": "20–65",
+      "gender": "All",
+      "customerType": "Health-conscious clients",
+      "problem": "They feel confused about what to eat and need a realistic plan that fits their life.",
+      "whyChooseYou": "Personalized guidance, practical meal strategies, supportive coaching, and sustainable habits."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Green", "White", "Beige"],
+      "websiteFeel": ["Clean", "Trustworthy", "Natural", "Warm"]
+    },
+    "services": [
+      { "name": "Nutrition Consultation", "description": "Personalized guidance based on your lifestyle and goals.", "price": null },
+      { "name": "Meal Planning", "description": "Simple meal ideas and structure for better consistency.", "price": null },
+      { "name": "Weight Management", "description": "Support for sustainable weight loss or maintenance.", "price": null },
+      { "name": "Wellness Coaching", "description": "Healthy habit support for long-term results.", "price": null }
+    ],
+    "highlightedService": "Nutrition Consultation",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Programs", "About", "Testimonials", "Contact"]
+    },
+    "features": ["Consultation form", "Program cards", "Testimonials", "FAQ"],
+    "contactSetup": {
+      "methods": ["Email", "Form"],
+      "formFields": ["Name", "Email", "Health goal", "Current challenge", "Message"]
+    }
+  }

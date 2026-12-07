@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "EquityPath Investments",
+      "industry": "Real Estate Investor",
+      "businessDescription": "We acquire, improve, and invest in real estate opportunities with a focus on long-term value.",
+      "location": "Local Area",
+      "serviceArea": "Local / Regional"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate seller and investor inquiries",
+      "secondaryGoal": "Build credibility and explain investment approach",
+      "primaryAction": "Submit property",
+      "ctaText": "Sell Your Property"
+    },
+    "targetAudience": {
+      "idealCustomer": "Property owners, distressed sellers, landlords, and potential investment partners.",
+      "ageRange": "25–75",
+      "gender": "All",
+      "customerType": "Property sellers and investor partners",
+      "problem": "They want to sell a property quickly, explore partnership opportunities, or invest in real estate deals.",
+      "whyChooseYou": "Transparent process, fast property review, flexible deal options, and experienced investment strategy."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "Gold", "White"],
+      "websiteFeel": ["Professional", "Investor-focused", "Premium", "Trustworthy"]
+    },
+    "services": [
+      { "name": "Property Acquisition", "description": "Review and purchase real estate opportunities.", "price": null },
+      { "name": "Cash Offers", "description": "Provide flexible purchase options for property sellers.", "price": null },
+      { "name": "Investment Partnerships", "description": "Collaborate with investors on real estate opportunities.", "price": null },
+      { "name": "Redevelopment Projects", "description": "Improve and reposition properties for long-term value.", "price": null }
+    ],
+    "highlightedService": "Property Acquisition",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Sell Your Property", "Investors", "Projects", "About", "Contact"]
+    },
+    "features": ["Property submission form", "Investor inquiry form", "Project showcase", "FAQ", "Testimonials"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Property address", "Property condition", "Message"]
+    }
+  }

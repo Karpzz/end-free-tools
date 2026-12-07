@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Stealth Wrap & Tint",
+      "industry": "Wrap / Tint Shop",
+      "businessDescription": "We provide professional vehicle wraps, window tinting, paint protection film, and customization services.",
+      "location": "Local Area",
+      "serviceArea": "Local / Regional"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book customization consultations",
+      "secondaryGoal": "Showcase transformation gallery",
+      "primaryAction": "Request quote",
+      "ctaText": "Customize Your Vehicle"
+    },
+    "targetAudience": {
+      "idealCustomer": "Car owners, enthusiasts, businesses, and luxury vehicle owners wanting custom wraps or tint.",
+      "ageRange": "18–60",
+      "gender": "All",
+      "customerType": "Vehicle enthusiasts, luxury clients, business fleets",
+      "problem": "They want their vehicle to look better, stay protected, or represent their brand.",
+      "whyChooseYou": "Premium materials, clean installation, custom design support, and standout results."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "Neon Blue", "White"],
+      "websiteFeel": ["Sleek", "Luxury", "Modern", "Automotive"]
+    },
+    "services": [
+      { "name": "Vehicle Wraps", "description": "Full and partial wraps for color changes or branding.", "price": null },
+      { "name": "Window Tint", "description": "Professional tint installation for privacy and comfort.", "price": null },
+      { "name": "Paint Protection Film", "description": "Protect paint from chips, scratches, and road damage.", "price": null },
+      { "name": "Commercial Fleet Graphics", "description": "Branded wraps and graphics for business vehicles.", "price": null }
+    ],
+    "highlightedService": "Vehicle Wraps",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "Wraps", "Tint", "Gallery", "Contact"]
+    },
+    "features": ["Quote form", "Gallery", "Before/after section", "Package pricing", "Instagram feed"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Vehicle make/model", "Service interest", "Message"]
+    }
+  }

@@ -1,0 +1,111 @@
+{
+  "businessInfo": {
+    "businessName": "Mobile IV Therapy Pros",
+    "industry": "Mobile IV Therapy",
+    "businessDescription": "Mobile IV Therapy Pros delivers professional mobile iv therapy services with responsive communication and clear pricing.",
+    "location": "Local Area",
+    "serviceArea": "Local",
+    "website": null,
+    "socialMedia": []
+  },
+  "websiteGoal": {
+    "mainGoal": "Book on-site visits",
+    "secondaryGoal": "Build trust and convert visitors into booked conversations.",
+    "primaryAction": "Book visit",
+    "ctaText": "Book Mobile Service"
+  },
+  "targetAudience": {
+    "idealCustomer": "Buyers comparing mobile iv therapy providers who want clarity, proof, and easy next steps.",
+    "ageRange": "25–65",
+    "gender": "All",
+    "customerType": "Local and regional clients prioritizing quality",
+    "problem": "They struggle to compare options quickly and want a partner who communicates clearly.",
+    "whyChooseYou": "Transparent process, responsive team, and outcomes-focused delivery backed by strong reviews."
+  },
+  "brandStyle": {
+    "hasLogo": false,
+    "brandColors": [
+      "Black",
+      "White",
+      "Accent"
+    ],
+    "websiteFeel": [
+      "Modern",
+      "Premium",
+      "Friendly"
+    ]
+  },
+  "services": [
+    {
+      "name": "On-site visit",
+      "description": "We come to you at scheduled times.",
+      "price": null
+    },
+    {
+      "name": "Express service",
+      "description": "Quick turnaround option.",
+      "price": null
+    },
+    {
+      "name": "Premium detail",
+      "description": "Extended appointment with extras.",
+      "price": null
+    },
+    {
+      "name": "Membership / bundle",
+      "description": "Recurring visits at better value.",
+      "price": null
+    }
+  ],
+  "highlightedService": "On-site visit",
+  "content": {
+    "photos": false,
+    "videos": false,
+    "testimonials": false,
+    "reviews": false,
+    "contentSupport": "On-location hero imagery."
+  },
+  "pages": {
+    "type": "Multi-page",
+    "recommendedPages": [
+      "Home",
+      "Service areas",
+      "Pricing hints",
+      "About",
+      "Contact"
+    ]
+  },
+  "features": [
+    "Booking",
+    "Map radius",
+    "SMS CTA"
+  ],
+  "contactSetup": {
+    "methods": [
+      "Phone",
+      "Email",
+      "Form"
+    ],
+    "formFields": [
+      "Name",
+      "Email",
+      "Phone",
+      "Service interest",
+      "Timeline",
+      "Message"
+    ]
+  },
+  "preview": {
+    "mockupType": "Both desktop and mobile",
+    "previewBeforeBuild": true
+  },
+  "finalNotes": {
+    "mustInclude": [
+      "Coverage map",
+      "Response-time promise"
+    ],
+    "mustAvoid": [
+      "Ambiguous service area"
+    ]
+  }
+}

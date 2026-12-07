@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "RoadReady Mobile Mechanic",
+      "industry": "Mobile Mechanic",
+      "businessDescription": "We bring professional auto repair and maintenance directly to your home, workplace, or roadside location.",
+      "location": "Local Area",
+      "serviceArea": "Local / Regional"
+    },
+    "websiteGoal": {
+      "mainGoal": "Get mobile service bookings",
+      "secondaryGoal": "Promote convenience and fast response",
+      "primaryAction": "Book mobile service",
+      "ctaText": "Request Mobile Mechanic"
+    },
+    "targetAudience": {
+      "idealCustomer": "Busy vehicle owners, stranded drivers, and customers who prefer convenient on-site repairs.",
+      "ageRange": "18–70",
+      "gender": "All",
+      "customerType": "Local vehicle owners and roadside customers",
+      "problem": "They need vehicle service without towing or visiting a repair shop.",
+      "whyChooseYou": "On-site convenience, fast scheduling, professional repairs, and transparent pricing."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "Yellow", "White"],
+      "websiteFeel": ["Convenient", "Reliable", "Bold", "Modern"]
+    },
+    "services": [
+      { "name": "Mobile Diagnostics", "description": "On-site diagnostics for vehicle issues.", "price": null },
+      { "name": "Battery Replacement", "description": "Test and replace batteries at your location.", "price": null },
+      { "name": "Brake Service", "description": "Brake repair and maintenance without visiting a shop.", "price": null },
+      { "name": "Oil Changes", "description": "Routine oil service at your home or workplace.", "price": null }
+    ],
+    "highlightedService": "Mobile Diagnostics",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Services", "How It Works", "Reviews", "Contact"]
+    },
+    "features": ["Mobile booking form", "Click-to-call", "Service area map", "Reviews", "Emergency CTA"],
+    "contactSetup": {
+      "methods": ["Phone", "Text", "Form"],
+      "formFields": ["Name", "Phone", "Vehicle issue", "Location", "Preferred time"]
+    }
+  }

@@ -1,0 +1,110 @@
+{
+  "businessInfo": {
+    "businessName": "Gift Shop Pros",
+    "industry": "Gift Shop",
+    "businessDescription": "Gift Shop Pros delivers professional gift shop services with responsive communication and clear pricing.",
+    "location": "Local Area",
+    "serviceArea": "Local",
+    "website": null,
+    "socialMedia": []
+  },
+  "websiteGoal": {
+    "mainGoal": "Drive visits and purchases",
+    "secondaryGoal": "Build trust and convert visitors into booked conversations.",
+    "primaryAction": "Shop / visit",
+    "ctaText": "Shop New Arrivals"
+  },
+  "targetAudience": {
+    "idealCustomer": "Buyers comparing gift shop providers who want clarity, proof, and easy next steps.",
+    "ageRange": "25–65",
+    "gender": "All",
+    "customerType": "Local and regional clients prioritizing quality",
+    "problem": "They struggle to compare options quickly and want a partner who communicates clearly.",
+    "whyChooseYou": "Transparent process, responsive team, and outcomes-focused delivery backed by strong reviews."
+  },
+  "brandStyle": {
+    "hasLogo": false,
+    "brandColors": [
+      "Neutral",
+      "White",
+      "Brand accent"
+    ],
+    "websiteFeel": [
+      "Modern",
+      "Clean",
+      "Premium"
+    ]
+  },
+  "services": [
+    {
+      "name": "In-store shopping",
+      "description": "Try-on friendly experience.",
+      "price": null
+    },
+    {
+      "name": "Online pickup",
+      "description": "Fast fulfillment for local buyers.",
+      "price": null
+    },
+    {
+      "name": "Gift / bundle",
+      "description": "Curated sets for seasonal moments.",
+      "price": null
+    },
+    {
+      "name": "Membership / loyalty",
+      "description": "Rewards for repeat customers.",
+      "price": null
+    }
+  ],
+  "highlightedService": "In-store shopping",
+  "content": {
+    "photos": false,
+    "videos": false,
+    "testimonials": false,
+    "reviews": false,
+    "contentSupport": "Editorial product grids."
+  },
+  "pages": {
+    "type": "Multi-page",
+    "recommendedPages": [
+      "Home",
+      "Collections",
+      "About",
+      "Contact"
+    ]
+  },
+  "features": [
+    "Product highlights",
+    "Map",
+    "Newsletter"
+  ],
+  "contactSetup": {
+    "methods": [
+      "Phone",
+      "Email",
+      "Form"
+    ],
+    "formFields": [
+      "Name",
+      "Email",
+      "Phone",
+      "Service interest",
+      "Timeline",
+      "Message"
+    ]
+  },
+  "preview": {
+    "mockupType": "Both desktop and mobile",
+    "previewBeforeBuild": true
+  },
+  "finalNotes": {
+    "mustInclude": [
+      "Featured collection",
+      "Store hours"
+    ],
+    "mustAvoid": [
+      "Cluttered mega menus"
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Golden Crumb Bakery",
+      "industry": "Bakery",
+      "businessDescription": "We bake fresh pastries, cakes, breads, and custom desserts for everyday treats and special occasions.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Get custom cake and order inquiries",
+      "secondaryGoal": "Showcase baked goods and drive store visits",
+      "primaryAction": "Place order",
+      "ctaText": "Order Fresh Bakes"
+    },
+    "targetAudience": {
+      "idealCustomer": "Local families, dessert lovers, event planners, and customers needing custom cakes.",
+      "ageRange": "18–65",
+      "gender": "All",
+      "customerType": "Local customers and event clients",
+      "problem": "They need fresh baked goods, custom desserts, or cakes for special events.",
+      "whyChooseYou": "Fresh ingredients, beautiful presentation, custom options, and delicious handmade products."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Cream", "Gold", "Soft Brown"],
+      "websiteFeel": ["Warm", "Artisan", "Inviting", "Premium"]
+    },
+    "services": [
+      { "name": "Custom Cakes", "description": "Beautiful cakes made for birthdays, weddings, and events.", "price": null },
+      { "name": "Pastries", "description": "Fresh pastries baked daily.", "price": null },
+      { "name": "Breads", "description": "Fresh artisan breads and baked staples.", "price": null },
+      { "name": "Dessert Boxes", "description": "Curated sweets for gifts and events.", "price": null }
+    ],
+    "highlightedService": "Custom Cakes",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Menu", "Custom Orders", "Gallery", "About", "Contact"]
+    },
+    "features": ["Custom order form", "Gallery", "Menu page", "Reviews", "Google Maps"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Order type", "Event date", "Message"]
+    }
+  }

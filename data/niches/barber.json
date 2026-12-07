@@ -1,0 +1,51 @@
+{
+    "businessInfo": {
+      "businessName": "Sharp Cuts Barber",
+      "industry": "Barber Shop",
+      "businessDescription": "We deliver clean fades, precision cuts, and modern grooming for men.",
+      "location": "Local Area",
+      "serviceArea": "Local",
+      "website": null,
+      "socialMedia": []
+    },
+    "websiteGoal": {
+      "mainGoal": "Book appointments",
+      "secondaryGoal": "Showcase barber work",
+      "primaryAction": "Book appointment",
+      "ctaText": "Book Now"
+    },
+    "targetAudience": {
+      "idealCustomer": "Men who want clean, stylish haircuts and grooming.",
+      "ageRange": "18–45",
+      "gender": "Male",
+      "customerType": "Local clients",
+      "problem": "They want reliable, consistent, high-quality cuts.",
+      "whyChooseYou": "Skilled barbers, modern styles, consistent quality."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "White"],
+      "websiteFeel": ["Bold", "Modern", "Masculine"]
+    },
+    "services": [
+      { "name": "Haircut", "description": "Precision fades and trims.", "price": null },
+      { "name": "Beard Trim", "description": "Clean shaping and grooming.", "price": null }
+    ],
+    "highlightedService": "Haircut",
+    "content": {
+      "photos": false,
+      "videos": false,
+      "testimonials": false,
+      "reviews": false,
+      "contentSupport": "Generate all content"
+    },
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Gallery", "Contact"]
+    },
+    "features": ["Booking", "Gallery"],
+    "contactSetup": {
+      "methods": ["Phone", "Form"],
+      "formFields": ["Name", "Phone", "Service"]
+    }
+  }

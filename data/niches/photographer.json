@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "FrameHouse Photography",
+      "industry": "Photographer",
+      "businessDescription": "We provide professional photography for portraits, events, brands, weddings, and special moments.",
+      "location": "Local Area",
+      "serviceArea": "Local / Regional"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book photo sessions",
+      "secondaryGoal": "Showcase portfolio and packages",
+      "primaryAction": "Book session",
+      "ctaText": "Book a Photoshoot"
+    },
+    "targetAudience": {
+      "idealCustomer": "Individuals, couples, families, brands, and businesses needing high-quality photography.",
+      "ageRange": "18–70",
+      "gender": "All",
+      "customerType": "Personal, event, and business clients",
+      "problem": "They need professional photos that capture their personality, event, brand, or milestone.",
+      "whyChooseYou": "Creative direction, polished editing, professional experience, and memorable imagery."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "White", "Warm Beige"],
+      "websiteFeel": ["Editorial", "Premium", "Minimal", "Artistic"]
+    },
+    "services": [
+      { "name": "Portrait Photography", "description": "Professional portraits for individuals, families, and personal branding.", "price": null },
+      { "name": "Event Photography", "description": "Capture important moments from private and professional events.", "price": null },
+      { "name": "Brand Photography", "description": "Visual content for businesses, creators, and personal brands.", "price": null },
+      { "name": "Wedding Photography", "description": "Elegant coverage for wedding days and celebrations.", "price": null }
+    ],
+    "highlightedService": "Portrait Photography",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Portfolio", "Packages", "About", "Testimonials", "Contact"]
+    },
+    "features": ["Portfolio gallery", "Booking form", "Package pricing", "Testimonials", "Instagram feed"],
+    "contactSetup": {
+      "methods": ["Email", "Phone", "Form"],
+      "formFields": ["Name", "Email", "Shoot type", "Preferred date", "Budget range", "Message"]
+    }
+  }

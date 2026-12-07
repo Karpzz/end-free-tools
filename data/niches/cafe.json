@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Morning House Cafe",
+      "industry": "Cafe",
+      "businessDescription": "We serve coffee, breakfast, pastries, and light bites in a cozy local cafe setting.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Drive visits and showcase menu",
+      "secondaryGoal": "Promote atmosphere, specials, and catering",
+      "primaryAction": "View menu",
+      "ctaText": "View Our Menu"
+    },
+    "targetAudience": {
+      "idealCustomer": "Local customers, students, professionals, families, and coffee lovers.",
+      "ageRange": "16–65",
+      "gender": "All",
+      "customerType": "Local daily customers",
+      "problem": "They want a welcoming place for coffee, food, work, meetings, or casual visits.",
+      "whyChooseYou": "Quality coffee, fresh food, cozy atmosphere, and friendly local service."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Cream", "Brown", "White"],
+      "websiteFeel": ["Cozy", "Warm", "Minimal", "Friendly"]
+    },
+    "services": [
+      { "name": "Coffee", "description": "Freshly brewed coffee and espresso drinks.", "price": null },
+      { "name": "Breakfast", "description": "Simple, fresh breakfast options.", "price": null },
+      { "name": "Pastries", "description": "Fresh pastries and sweet treats.", "price": null },
+      { "name": "Catering", "description": "Coffee and light food options for events.", "price": null }
+    ],
+    "highlightedService": "Coffee",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Menu", "Gallery", "About", "Contact"]
+    },
+    "features": ["Menu section", "Gallery", "Google Maps", "Opening hours", "Reviews"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Email", "Inquiry type", "Message"]
+    }
+  }

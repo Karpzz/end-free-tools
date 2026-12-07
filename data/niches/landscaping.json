@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "GreenScape Landscaping",
+      "industry": "Landscaping",
+      "businessDescription": "We design, maintain, and transform outdoor spaces for homes and businesses.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Get quote requests",
+      "secondaryGoal": "Showcase outdoor transformations",
+      "primaryAction": "Request quote",
+      "ctaText": "Get Landscaping Quote"
+    },
+    "targetAudience": {
+      "idealCustomer": "Homeowners and businesses wanting beautiful, well-maintained outdoor spaces.",
+      "ageRange": "25–65",
+      "gender": "All",
+      "customerType": "Residential and commercial clients",
+      "problem": "They want a better-looking yard, low-maintenance landscaping, or regular lawn care.",
+      "whyChooseYou": "Creative design, reliable maintenance, quality materials, and professional results."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Green", "White", "Earth Brown"],
+      "websiteFeel": ["Natural", "Clean", "Professional"]
+    },
+    "services": [
+      { "name": "Landscape Design", "description": "Custom outdoor designs for beautiful spaces.", "price": null },
+      { "name": "Lawn Maintenance", "description": "Routine mowing, trimming, and care.", "price": null },
+      { "name": "Hardscaping", "description": "Patios, walkways, and outdoor structures.", "price": null },
+      { "name": "Irrigation", "description": "Efficient watering systems and repairs.", "price": null }
+    ],
+    "highlightedService": "Landscape Design",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "Gallery", "About", "Reviews", "Contact"]
+    },
+    "features": ["Gallery", "Quote form", "Before/after section", "Google Maps", "SEO setup"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Service needed", "Property type", "Message"]
+    }
+  }

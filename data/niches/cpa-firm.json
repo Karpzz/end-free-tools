@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Sterling CPA Group",
+      "industry": "CPA Firm",
+      "businessDescription": "We provide certified tax, accounting, advisory, and compliance services for businesses and individuals.",
+      "location": "Local Area",
+      "serviceArea": "Local / National"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate CPA consultation requests",
+      "secondaryGoal": "Build credibility and explain services",
+      "primaryAction": "Book CPA consultation",
+      "ctaText": "Speak With a CPA"
+    },
+    "targetAudience": {
+      "idealCustomer": "Business owners, professionals, high-income individuals, and families needing certified accounting and tax guidance.",
+      "ageRange": "25–75",
+      "gender": "All",
+      "customerType": "Businesses and individuals",
+      "problem": "They need tax planning, compliance, accounting, or financial advisory from a qualified CPA.",
+      "whyChooseYou": "Certified expertise, proactive planning, accurate filings, and strategic financial support."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Dark Blue", "White", "Gold"],
+      "websiteFeel": ["Premium", "Corporate", "Trustworthy", "Professional"]
+    },
+    "services": [
+      { "name": "Tax Planning", "description": "Proactive strategies to prepare for tax obligations.", "price": null },
+      { "name": "Tax Preparation", "description": "Accurate tax return preparation for individuals and businesses.", "price": null },
+      { "name": "Business Accounting", "description": "Accounting support for business operations and reporting.", "price": null },
+      { "name": "Advisory Services", "description": "Financial guidance for planning, growth, and decision-making.", "price": null }
+    ],
+    "highlightedService": "Tax Planning",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "Industries", "Resources", "About", "Contact"]
+    },
+    "features": ["Consultation booking", "Secure client portal link", "Resource library", "FAQ", "Testimonials"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Email", "Service needed", "Business type", "Message"]
+    }
+  }

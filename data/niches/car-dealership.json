@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Premier Auto Group",
+      "industry": "Car Dealership",
+      "businessDescription": "We sell quality new and used vehicles with flexible financing and a simple buying experience.",
+      "location": "Local Area",
+      "serviceArea": "Local / Regional"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate vehicle inquiries",
+      "secondaryGoal": "Show inventory and finance options",
+      "primaryAction": "View inventory",
+      "ctaText": "Browse Vehicles"
+    },
+    "targetAudience": {
+      "idealCustomer": "Local buyers looking for reliable vehicles, financing options, and a trustworthy dealership.",
+      "ageRange": "18–70",
+      "gender": "All",
+      "customerType": "Car buyers and trade-in customers",
+      "problem": "They want a dependable vehicle and a smooth buying process without pressure.",
+      "whyChooseYou": "Quality inventory, honest service, flexible financing, and transparent buying support."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "White", "Red"],
+      "websiteFeel": ["Professional", "Bold", "Trustworthy", "Modern"]
+    },
+    "services": [
+      { "name": "Used Vehicles", "description": "Quality pre-owned cars, trucks, and SUVs.", "price": null },
+      { "name": "Financing", "description": "Flexible financing options for different budgets.", "price": null },
+      { "name": "Trade-Ins", "description": "Get a value estimate for your current vehicle.", "price": null },
+      { "name": "Vehicle Sourcing", "description": "Help finding the right vehicle for your needs.", "price": null }
+    ],
+    "highlightedService": "Used Vehicles",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Inventory", "Financing", "Trade-In", "About", "Contact"]
+    },
+    "features": ["Inventory listings", "Finance application", "Trade-in form", "Vehicle inquiry form", "Google Maps"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Vehicle interest", "Financing needed", "Message"]
+    }
+  }

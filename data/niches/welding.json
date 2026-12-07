@@ -1,0 +1,60 @@
+{
+    "businessInfo": {
+      "businessName": "IronEdge Welding",
+      "industry": "Welding",
+      "businessDescription": "We provide custom welding, fabrication, repair, and metalwork services.",
+      "location": "Local Area",
+      "serviceArea": "Local / Regional"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate project inquiries",
+      "secondaryGoal": "Showcase custom metalwork and capabilities",
+      "primaryAction": "Request quote",
+      "ctaText": "Request Welding Quote"
+    },
+    "targetAudience": {
+      "idealCustomer": "Homeowners, businesses, contractors, farms, and industrial clients needing metalwork.",
+      "ageRange": "25–70",
+      "gender": "All",
+      "customerType": "Residential, commercial, and industrial clients",
+      "problem": "They need metal repairs, custom fabrication, gates, railings, or structural welding.",
+      "whyChooseYou": "Strong welds, custom fabrication skills, mobile service options, and reliable craftsmanship."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "Steel Gray", "Orange"],
+      "websiteFeel": ["Industrial", "Bold", "Craftsmanship-focused"]
+    },
+    "services": [
+      {
+        "name": "Custom Fabrication",
+        "description": "Build custom metal pieces, frames, gates, and structures.",
+        "price": null
+      },
+      {
+        "name": "Welding Repair",
+        "description": "Repair broken or damaged metal components.",
+        "price": null
+      },
+      {
+        "name": "Mobile Welding",
+        "description": "On-site welding service for convenience and speed.",
+        "price": null
+      },
+      {
+        "name": "Railings & Gates",
+        "description": "Custom metal railings, gates, and decorative metalwork.",
+        "price": null
+      }
+    ],
+    "highlightedService": "Custom Fabrication",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "Gallery", "Capabilities", "Contact"]
+    },
+    "features": ["Gallery", "Quote form", "Capabilities section", "Click-to-call"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Project type", "Material", "Message"]
+    }
+  }

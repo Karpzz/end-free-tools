@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Elite Collision Center",
+      "industry": "Auto Body Shop",
+      "businessDescription": "We provide collision repair, paintwork, dent repair, and auto body restoration services.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate repair estimates",
+      "secondaryGoal": "Build trust after accidents",
+      "primaryAction": "Request estimate",
+      "ctaText": "Get Repair Estimate"
+    },
+    "targetAudience": {
+      "idealCustomer": "Vehicle owners needing collision repair, dent removal, paint repair, or insurance-related body work.",
+      "ageRange": "18–70",
+      "gender": "All",
+      "customerType": "Local vehicle owners and insurance repair customers",
+      "problem": "They need their vehicle restored after damage with quality workmanship and clear communication.",
+      "whyChooseYou": "Skilled repair technicians, quality paintwork, insurance support, and attention to detail."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Charcoal", "White", "Blue"],
+      "websiteFeel": ["Professional", "Trustworthy", "Clean", "Premium"]
+    },
+    "services": [
+      { "name": "Collision Repair", "description": "Repair vehicle damage after accidents.", "price": null },
+      { "name": "Paint Repair", "description": "Restore paint finish and color matching.", "price": null },
+      { "name": "Dent Repair", "description": "Repair dents and minor body damage.", "price": null },
+      { "name": "Insurance Claims Support", "description": "Help simplify the repair process after a claim.", "price": null }
+    ],
+    "highlightedService": "Collision Repair",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "Insurance Claims", "Gallery", "Reviews", "Contact"]
+    },
+    "features": ["Estimate request form", "Photo upload", "Before/after gallery", "Reviews", "Google Maps"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Vehicle make/model", "Damage description", "Upload photos"]
+    }
+  }

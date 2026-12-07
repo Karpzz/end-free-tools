@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "PrimeKey Real Estate",
+      "industry": "Real Estate Agent",
+      "businessDescription": "We help buyers, sellers, and investors navigate the local real estate market with confidence.",
+      "location": "Local Area",
+      "serviceArea": "Local / Regional"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate buyer and seller leads",
+      "secondaryGoal": "Build trust and showcase listings",
+      "primaryAction": "Book consultation",
+      "ctaText": "Find Your Next Property"
+    },
+    "targetAudience": {
+      "idealCustomer": "Home buyers, sellers, investors, and families looking for expert real estate guidance.",
+      "ageRange": "25–70",
+      "gender": "All",
+      "customerType": "Local buyers, sellers, and property investors",
+      "problem": "They need help buying, selling, pricing, negotiating, or understanding the market.",
+      "whyChooseYou": "Local market expertise, strong negotiation, personal guidance, and a smooth real estate experience."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "White", "Gold"],
+      "websiteFeel": ["Luxury", "Professional", "Trustworthy", "Clean"]
+    },
+    "services": [
+      { "name": "Buy a Home", "description": "Guidance through finding and purchasing the right property.", "price": null },
+      { "name": "Sell a Home", "description": "Marketing, pricing, and negotiation support for sellers.", "price": null },
+      { "name": "Property Valuation", "description": "Estimate your home’s market value.", "price": null },
+      { "name": "Investment Properties", "description": "Support for identifying and evaluating real estate investments.", "price": null }
+    ],
+    "highlightedService": "Sell a Home",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Listings", "Buyers", "Sellers", "About", "Contact"]
+    },
+    "features": ["Listings section", "Home valuation form", "Lead capture form", "Testimonials", "Google Maps"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Buying or selling", "Desired area", "Message"]
+    }
+  }

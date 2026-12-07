@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "PulseWave DJ",
+      "industry": "DJ",
+      "businessDescription": "We provide professional DJ services for weddings, clubs, private events, and corporate functions.",
+      "location": "Local Area",
+      "serviceArea": "Local / Regional"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book DJ gigs",
+      "secondaryGoal": "Show mixes, experience, and event types",
+      "primaryAction": "Book DJ",
+      "ctaText": "Book Your DJ"
+    },
+    "targetAudience": {
+      "idealCustomer": "Event planners, couples, venues, and individuals hosting parties or events.",
+      "ageRange": "18–50",
+      "gender": "All",
+      "customerType": "Event clients",
+      "problem": "They need a DJ who can create the right atmosphere and keep the crowd engaged.",
+      "whyChooseYou": "Great music selection, crowd reading, professional setup, and reliable performance."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "Neon Blue", "Purple"],
+      "websiteFeel": ["Energetic", "Modern", "Nightlife", "Bold"]
+    },
+    "services": [
+      { "name": "Wedding DJ", "description": "Music and entertainment for wedding celebrations.", "price": null },
+      { "name": "Club DJ", "description": "High-energy sets for nightlife venues.", "price": null },
+      { "name": "Private Events", "description": "Music for birthdays, parties, and private functions.", "price": null },
+      { "name": "Corporate Events", "description": "Professional DJ service for business events.", "price": null }
+    ],
+    "highlightedService": "Wedding DJ",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Mixes", "Services", "Reviews", "Contact"]
+    },
+    "features": ["Audio player", "Booking form", "Event gallery", "Testimonials", "Social links"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form", "Instagram"],
+      "formFields": ["Name", "Email", "Event type", "Event date", "Location", "Message"]
+    }
+  }

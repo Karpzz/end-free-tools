@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "SafeGuard Pest Control",
+      "industry": "Pest Control",
+      "businessDescription": "We provide safe and effective pest control services for homes and businesses.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Get pest control bookings",
+      "secondaryGoal": "Build trust for urgent pest issues",
+      "primaryAction": "Schedule inspection",
+      "ctaText": "Book Pest Inspection"
+    },
+    "targetAudience": {
+      "idealCustomer": "Homeowners, renters, landlords, restaurants, and businesses dealing with pests.",
+      "ageRange": "25–65",
+      "gender": "All",
+      "customerType": "Residential and commercial clients",
+      "problem": "They need fast, safe removal of pests and prevention from future infestations.",
+      "whyChooseYou": "Safe treatments, experienced technicians, fast response, and long-term prevention plans."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Green", "White", "Black"],
+      "websiteFeel": ["Safe", "Professional", "Trustworthy"]
+    },
+    "services": [
+      { "name": "General Pest Control", "description": "Treatment for common household pests.", "price": null },
+      { "name": "Rodent Control", "description": "Removal and prevention for mice and rats.", "price": null },
+      { "name": "Termite Treatment", "description": "Inspect and treat termite issues.", "price": null },
+      { "name": "Commercial Pest Control", "description": "Pest solutions for businesses.", "price": null }
+    ],
+    "highlightedService": "General Pest Control",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "Pests We Treat", "Reviews", "About", "Contact"]
+    },
+    "features": ["Booking form", "Emergency CTA", "Reviews", "Service areas", "SEO setup"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Pest issue", "Property type", "Message"]
+    }
+  }

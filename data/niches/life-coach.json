@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "NextLevel Life Coaching",
+      "industry": "Life Coach",
+      "businessDescription": "We help clients gain clarity, build confidence, and create action plans for personal growth.",
+      "location": "Local Area",
+      "serviceArea": "Online / Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book discovery calls",
+      "secondaryGoal": "Sell coaching packages",
+      "primaryAction": "Book discovery call",
+      "ctaText": "Book Your Free Call"
+    },
+    "targetAudience": {
+      "idealCustomer": "People who feel stuck, want clarity, or are ready to improve confidence, goals, and lifestyle direction.",
+      "ageRange": "20–55",
+      "gender": "All",
+      "customerType": "Personal development clients",
+      "problem": "They need guidance, accountability, and a clear plan to move forward.",
+      "whyChooseYou": "Supportive coaching, structured goal-setting, accountability, and personalized growth strategies."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["White", "Gold", "Navy"],
+      "websiteFeel": ["Inspirational", "Premium", "Warm", "Modern"]
+    },
+    "services": [
+      { "name": "1:1 Coaching", "description": "Personal coaching sessions focused on clarity and action.", "price": null },
+      { "name": "Goal Setting Program", "description": "Define goals and create a step-by-step path forward.", "price": null },
+      { "name": "Confidence Coaching", "description": "Build self-belief, mindset, and personal momentum.", "price": null },
+      { "name": "Accountability Coaching", "description": "Ongoing support to stay consistent and committed.", "price": null }
+    ],
+    "highlightedService": "1:1 Coaching",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Programs", "About", "Testimonials", "Contact"]
+    },
+    "features": ["Discovery call booking", "Program cards", "Testimonials", "Lead magnet signup"],
+    "contactSetup": {
+      "methods": ["Email", "Form", "Calendar booking"],
+      "formFields": ["Name", "Email", "Current challenge", "Goal", "Message"]
+    }
+  }

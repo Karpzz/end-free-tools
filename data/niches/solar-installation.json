@@ -1,0 +1,60 @@
+{
+    "businessInfo": {
+      "businessName": "SunPeak Solar",
+      "industry": "Solar Installation",
+      "businessDescription": "We help homeowners and businesses lower energy costs with professional solar system design and installation.",
+      "location": "Local Area",
+      "serviceArea": "Local / Regional"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate solar consultation leads",
+      "secondaryGoal": "Educate visitors on savings and solar benefits",
+      "primaryAction": "Request solar quote",
+      "ctaText": "Get Solar Savings Estimate"
+    },
+    "targetAudience": {
+      "idealCustomer": "Homeowners and businesses interested in reducing electricity costs and improving energy independence.",
+      "ageRange": "25–70",
+      "gender": "All",
+      "customerType": "Residential and commercial property owners",
+      "problem": "They want lower utility bills, cleaner energy, and guidance through solar options.",
+      "whyChooseYou": "Custom system design, quality installation, transparent estimates, and support from consultation to activation."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Blue", "Yellow", "White"],
+      "websiteFeel": ["Clean", "Modern", "Eco-friendly", "Trustworthy"]
+    },
+    "services": [
+      {
+        "name": "Residential Solar",
+        "description": "Solar panel systems designed for homes.",
+        "price": null
+      },
+      {
+        "name": "Commercial Solar",
+        "description": "Energy solutions for businesses and commercial properties.",
+        "price": null
+      },
+      {
+        "name": "Battery Storage",
+        "description": "Store solar energy for greater control and backup power.",
+        "price": null
+      },
+      {
+        "name": "Solar Consultation",
+        "description": "Analyze your property and estimate solar savings.",
+        "price": null
+      }
+    ],
+    "highlightedService": "Residential Solar",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "How It Works", "Residential", "Commercial", "Savings", "Contact"]
+    },
+    "features": ["Solar quote form", "Savings calculator", "Testimonials", "FAQ", "SEO setup"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Address", "Average electric bill", "Property type", "Message"]
+    }
+  }

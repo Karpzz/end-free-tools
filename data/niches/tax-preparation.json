@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "TaxReady Services",
+      "industry": "Tax Preparation",
+      "businessDescription": "We prepare personal and business tax returns with accuracy, care, and clear guidance.",
+      "location": "Local Area",
+      "serviceArea": "Local / National"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book tax appointments",
+      "secondaryGoal": "Explain tax services and seasonal deadlines",
+      "primaryAction": "Schedule tax appointment",
+      "ctaText": "File Your Taxes"
+    },
+    "targetAudience": {
+      "idealCustomer": "Individuals, families, freelancers, and small businesses needing tax filing support.",
+      "ageRange": "18–75",
+      "gender": "All",
+      "customerType": "Personal and business tax clients",
+      "problem": "They need accurate tax filing and help understanding deductions, documents, and deadlines.",
+      "whyChooseYou": "Accurate preparation, clear communication, secure document handling, and dependable tax support."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Blue", "White", "Green"],
+      "websiteFeel": ["Trustworthy", "Simple", "Professional", "Helpful"]
+    },
+    "services": [
+      { "name": "Personal Tax Returns", "description": "Prepare and file individual and family tax returns.", "price": null },
+      { "name": "Business Tax Returns", "description": "Tax preparation for small businesses and self-employed clients.", "price": null },
+      { "name": "Tax Review", "description": "Review prior or current returns for accuracy and opportunities.", "price": null },
+      { "name": "Document Support", "description": "Help clients understand what documents they need to file.", "price": null }
+    ],
+    "highlightedService": "Personal Tax Returns",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Services", "Documents Needed", "FAQ", "Contact"]
+    },
+    "features": ["Appointment booking", "Secure document upload", "Tax checklist download", "FAQ", "Reviews"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Email", "Tax type", "Filing status", "Message"]
+    }
+  }

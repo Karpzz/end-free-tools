@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "CalmPath Mental Health",
+      "industry": "Mental Health Clinic",
+      "businessDescription": "We provide compassionate mental health support, therapy, and counseling services.",
+      "location": "Local Area",
+      "serviceArea": "Local / Online"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book consultations",
+      "secondaryGoal": "Build trust and explain services safely",
+      "primaryAction": "Request appointment",
+      "ctaText": "Start Your Support Journey"
+    },
+    "targetAudience": {
+      "idealCustomer": "Individuals, couples, and families seeking support for stress, anxiety, relationships, or life challenges.",
+      "ageRange": "16–70",
+      "gender": "All",
+      "customerType": "Private clients and families",
+      "problem": "They need a safe, supportive place to talk, heal, and receive professional guidance.",
+      "whyChooseYou": "Compassionate care, confidential support, qualified professionals, and personalized treatment plans."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Soft Blue", "Cream", "White"],
+      "websiteFeel": ["Calming", "Trustworthy", "Warm", "Professional"]
+    },
+    "services": [
+      { "name": "Individual Therapy", "description": "One-on-one support for personal challenges and mental wellness.", "price": null },
+      { "name": "Couples Counseling", "description": "Support for communication, connection, and relationship growth.", "price": null },
+      { "name": "Family Therapy", "description": "Guidance for family communication and conflict resolution.", "price": null },
+      { "name": "Online Therapy", "description": "Remote sessions for convenient ongoing support.", "price": null }
+    ],
+    "highlightedService": "Individual Therapy",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "Therapists", "Resources", "FAQ", "Contact"]
+    },
+    "features": ["Appointment request form", "Therapist profiles", "FAQ", "Resource section", "SEO setup"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Email", "Service interest", "Preferred contact method", "Message"]
+    }
+  }

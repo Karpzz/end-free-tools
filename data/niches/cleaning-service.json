@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "FreshHome Cleaning",
+      "industry": "Cleaning Service",
+      "businessDescription": "We provide reliable residential and commercial cleaning services with attention to detail.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book cleaning appointments",
+      "secondaryGoal": "Generate recurring cleaning clients",
+      "primaryAction": "Book cleaning",
+      "ctaText": "Schedule Cleaning"
+    },
+    "targetAudience": {
+      "idealCustomer": "Busy homeowners, renters, landlords, offices, and property managers.",
+      "ageRange": "25–65",
+      "gender": "All",
+      "customerType": "Residential and commercial clients",
+      "problem": "They need a cleaner space but do not have the time or staff to handle it.",
+      "whyChooseYou": "Reliable cleaners, flexible scheduling, consistent quality, and professional service."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["White", "Blue", "Light Gray"],
+      "websiteFeel": ["Fresh", "Clean", "Friendly", "Professional"]
+    },
+    "services": [
+      { "name": "Residential Cleaning", "description": "Routine home cleaning for a fresh living space.", "price": null },
+      { "name": "Deep Cleaning", "description": "Detailed cleaning for kitchens, bathrooms, and full homes.", "price": null },
+      { "name": "Move-In/Move-Out Cleaning", "description": "Cleaning for moving transitions.", "price": null },
+      { "name": "Commercial Cleaning", "description": "Cleaning for offices and business spaces.", "price": null }
+    ],
+    "highlightedService": "Deep Cleaning",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "Pricing", "Reviews", "About", "Contact"]
+    },
+    "features": ["Booking form", "Pricing section", "Reviews", "Service areas", "SEO setup"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Cleaning type", "Property size", "Preferred date", "Message"]
+    }
+  }

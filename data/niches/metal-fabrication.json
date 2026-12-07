@@ -1,0 +1,60 @@
+{
+    "businessInfo": {
+      "businessName": "ForgeLine Fabrication",
+      "industry": "Metal Fabrication",
+      "businessDescription": "We design and fabricate custom metal components, structures, and architectural metalwork.",
+      "location": "Local Area",
+      "serviceArea": "Local / Regional"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate custom fabrication inquiries",
+      "secondaryGoal": "Showcase capabilities and completed work",
+      "primaryAction": "Request consultation",
+      "ctaText": "Start Fabrication Project"
+    },
+    "targetAudience": {
+      "idealCustomer": "Contractors, architects, designers, businesses, and property owners needing custom metal fabrication.",
+      "ageRange": "25–70",
+      "gender": "All",
+      "customerType": "Commercial, residential, and industrial clients",
+      "problem": "They need precise, durable, custom metal pieces built for their project.",
+      "whyChooseYou": "Custom design capability, skilled fabrication, durable materials, and precise execution."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "Steel Gray", "Copper"],
+      "websiteFeel": ["Industrial", "Premium", "Modern"]
+    },
+    "services": [
+      {
+        "name": "Custom Metalwork",
+        "description": "Fabricate custom pieces for residential and commercial spaces.",
+        "price": null
+      },
+      {
+        "name": "Architectural Metal",
+        "description": "Railings, staircases, gates, and feature metalwork.",
+        "price": null
+      },
+      {
+        "name": "Structural Fabrication",
+        "description": "Durable metal structures built to specification.",
+        "price": null
+      },
+      {
+        "name": "Design Support",
+        "description": "Help turn sketches and concepts into build-ready plans.",
+        "price": null
+      }
+    ],
+    "highlightedService": "Custom Metalwork",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "Portfolio", "Capabilities", "About", "Contact"]
+    },
+    "features": ["Portfolio gallery", "Quote form", "Capabilities section", "Project inquiry form"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Company", "Phone", "Project type", "Upload plans", "Message"]
+    }
+  }

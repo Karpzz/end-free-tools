@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "PixelForge Studio",
+      "industry": "Web Design Agency",
+      "businessDescription": "We design and build modern websites that help businesses look professional and convert visitors into customers.",
+      "location": "Local Area",
+      "serviceArea": "Local / National"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book website consultations",
+      "secondaryGoal": "Show portfolio and explain packages",
+      "primaryAction": "Get website quote",
+      "ctaText": "Start Your Website"
+    },
+    "targetAudience": {
+      "idealCustomer": "Small businesses, startups, creators, and service providers needing a professional online presence.",
+      "ageRange": "21–65",
+      "gender": "All",
+      "customerType": "Business owners and entrepreneurs",
+      "problem": "They need a website that looks credible, explains their offer, and generates leads.",
+      "whyChooseYou": "Clean design, conversion-focused structure, fast delivery, and full support from strategy to launch."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "White", "Purple"],
+      "websiteFeel": ["Modern", "Creative", "Clean", "Premium"]
+    },
+    "services": [
+      { "name": "Website Design", "description": "Custom website design tailored to your brand.", "price": null },
+      { "name": "Website Development", "description": "Responsive builds optimized for speed and conversion.", "price": null },
+      { "name": "Landing Pages", "description": "High-converting pages for campaigns and offers.", "price": null },
+      { "name": "Website Maintenance", "description": "Ongoing updates, support, and improvements.", "price": null }
+    ],
+    "highlightedService": "Website Design",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Portfolio", "Services", "Packages", "Process", "Contact"]
+    },
+    "features": ["Portfolio gallery", "Quote form", "Package cards", "Discovery call booking", "Case studies"],
+    "contactSetup": {
+      "methods": ["Email", "Phone", "Form", "Calendar booking"],
+      "formFields": ["Name", "Email", "Business type", "Website goal", "Budget range", "Message"]
+    }
+  }

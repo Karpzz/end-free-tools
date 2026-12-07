@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "IdentityHouse Studio",
+      "industry": "Branding Agency",
+      "businessDescription": "We create brand identities, visual systems, and messaging that help businesses stand out and grow.",
+      "location": "Local Area",
+      "serviceArea": "National / International"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book brand discovery calls",
+      "secondaryGoal": "Show portfolio and brand transformation work",
+      "primaryAction": "Start your brand",
+      "ctaText": "Book Brand Discovery"
+    },
+    "targetAudience": {
+      "idealCustomer": "Startups, businesses, creators, and founders who need a stronger brand identity and clearer positioning.",
+      "ageRange": "21–65",
+      "gender": "All",
+      "customerType": "Founders, entrepreneurs, and businesses",
+      "problem": "They look generic, lack visual consistency, or struggle to communicate their value clearly.",
+      "whyChooseYou": "Strategic thinking, premium visuals, strong messaging, and complete brand systems built for growth."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "White", "Beige"],
+      "websiteFeel": ["Creative", "Premium", "Minimal", "Editorial"]
+    },
+    "services": [
+      { "name": "Brand Strategy", "description": "Define positioning, audience, voice, and direction.", "price": null },
+      { "name": "Logo Design", "description": "Create a distinctive and professional brand mark.", "price": null },
+      { "name": "Visual Identity", "description": "Build a full visual system with colors, typography, and assets.", "price": null },
+      { "name": "Brand Guidelines", "description": "Document rules so the brand stays consistent everywhere.", "price": null }
+    ],
+    "highlightedService": "Visual Identity",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Work", "Services", "Process", "About", "Contact"]
+    },
+    "features": ["Portfolio", "Brand package cards", "Discovery call booking", "Case studies", "Testimonials"],
+    "contactSetup": {
+      "methods": ["Email", "Form", "Calendar booking"],
+      "formFields": ["Name", "Email", "Business name", "Brand challenge", "Budget range", "Message"]
+    }
+  }

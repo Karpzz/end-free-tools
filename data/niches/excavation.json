@@ -1,0 +1,60 @@
+{
+    "businessInfo": {
+      "businessName": "GroundWorks Excavation",
+      "industry": "Excavation",
+      "businessDescription": "We provide professional excavation, grading, trenching, and site preparation services.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Get project inquiries",
+      "secondaryGoal": "Show capability and equipment expertise",
+      "primaryAction": "Request estimate",
+      "ctaText": "Request Excavation Estimate"
+    },
+    "targetAudience": {
+      "idealCustomer": "Builders, contractors, developers, homeowners, and property owners needing site work.",
+      "ageRange": "30–70",
+      "gender": "All",
+      "customerType": "Residential, commercial, and contractor clients",
+      "problem": "They need land cleared, graded, trenched, or prepared before construction.",
+      "whyChooseYou": "Experienced operators, reliable equipment, safe work practices, and efficient project completion."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "Yellow", "Gray"],
+      "websiteFeel": ["Industrial", "Strong", "Reliable"]
+    },
+    "services": [
+      {
+        "name": "Site Preparation",
+        "description": "Prepare land for construction and development.",
+        "price": null
+      },
+      {
+        "name": "Grading",
+        "description": "Level and shape land for drainage and building needs.",
+        "price": null
+      },
+      {
+        "name": "Trenching",
+        "description": "Excavation for utilities, drainage, and foundations.",
+        "price": null
+      },
+      {
+        "name": "Land Clearing",
+        "description": "Clear brush, debris, and obstacles from properties.",
+        "price": null
+      }
+    ],
+    "highlightedService": "Site Preparation",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "Equipment", "Projects", "About", "Contact"]
+    },
+    "features": ["Quote form", "Equipment section", "Project gallery", "Service areas"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Project type", "Site location", "Timeline", "Message"]
+    }
+  }

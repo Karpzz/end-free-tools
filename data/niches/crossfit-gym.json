@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "ForgeFit CrossFit",
+      "industry": "CrossFit Gym",
+      "businessDescription": "We provide functional fitness classes, strength training, and community-driven coaching.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Get trial class signups",
+      "secondaryGoal": "Build community and promote memberships",
+      "primaryAction": "Book free trial",
+      "ctaText": "Try a Free Class"
+    },
+    "targetAudience": {
+      "idealCustomer": "People who want strength, endurance, accountability, and a strong fitness community.",
+      "ageRange": "18–50",
+      "gender": "All",
+      "customerType": "Local fitness clients",
+      "problem": "They want structured workouts, coaching, motivation, and better results than training alone.",
+      "whyChooseYou": "Coach-led classes, supportive community, scalable workouts, and measurable progress."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "White", "Orange"],
+      "websiteFeel": ["Bold", "Gritty", "Energetic", "Community-focused"]
+    },
+    "services": [
+      { "name": "CrossFit Classes", "description": "Coach-led functional fitness workouts.", "price": null },
+      { "name": "Strength Training", "description": "Build power, technique, and confidence.", "price": null },
+      { "name": "Beginner Foundations", "description": "Learn movement basics before joining classes.", "price": null },
+      { "name": "Nutrition Coaching", "description": "Support your training with practical nutrition habits.", "price": null }
+    ],
+    "highlightedService": "CrossFit Classes",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Programs", "Schedule", "Coaches", "Community", "Contact"]
+    },
+    "features": ["Trial class form", "Class schedule", "Coach profiles", "Testimonials", "SEO setup"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Fitness level", "Goal", "Message"]
+    }
+  }

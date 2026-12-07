@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "MotionCraft Films",
+      "industry": "Videographer",
+      "businessDescription": "We create cinematic video content for brands, events, weddings, creators, and businesses.",
+      "location": "Local Area",
+      "serviceArea": "Local / Regional"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate video project inquiries",
+      "secondaryGoal": "Show video portfolio and production quality",
+      "primaryAction": "Start project",
+      "ctaText": "Plan Your Video"
+    },
+    "targetAudience": {
+      "idealCustomer": "Businesses, couples, event organizers, creators, and brands needing professional video content.",
+      "ageRange": "18–65",
+      "gender": "All",
+      "customerType": "Business, wedding, event, and creator clients",
+      "problem": "They need high-quality video that tells a story, promotes an offer, or captures an event.",
+      "whyChooseYou": "Cinematic visuals, strong storytelling, professional editing, and reliable production."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "White", "Silver"],
+      "websiteFeel": ["Cinematic", "Modern", "Premium", "Creative"]
+    },
+    "services": [
+      { "name": "Brand Videos", "description": "Promotional videos for businesses and brands.", "price": null },
+      { "name": "Event Videography", "description": "Professional coverage for events and special occasions.", "price": null },
+      { "name": "Wedding Films", "description": "Cinematic wedding films and highlight reels.", "price": null },
+      { "name": "Social Media Content", "description": "Short-form videos built for online platforms.", "price": null }
+    ],
+    "highlightedService": "Brand Videos",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Films", "Services", "Packages", "About", "Contact"]
+    },
+    "features": ["Video portfolio", "Project inquiry form", "Package cards", "Testimonials", "Embedded reels"],
+    "contactSetup": {
+      "methods": ["Email", "Phone", "Form"],
+      "formFields": ["Name", "Email", "Video type", "Project date", "Budget range", "Message"]
+    }
+  }

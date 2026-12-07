@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Strategic Edge Consulting",
+      "industry": "Consultant",
+      "businessDescription": "We help businesses solve problems, improve operations, and create clear strategies for growth.",
+      "location": "Local Area",
+      "serviceArea": "Local / National"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book consulting calls",
+      "secondaryGoal": "Explain expertise and build authority",
+      "primaryAction": "Book consultation",
+      "ctaText": "Book a Consultation"
+    },
+    "targetAudience": {
+      "idealCustomer": "Business owners, executives, teams, and entrepreneurs who need expert guidance and practical strategy.",
+      "ageRange": "25–70",
+      "gender": "All",
+      "customerType": "Businesses, founders, and leadership teams",
+      "problem": "They need clarity, better systems, growth strategy, or outside expertise to solve challenges.",
+      "whyChooseYou": "Clear analysis, practical recommendations, strategic planning, and execution-focused guidance."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Navy", "White", "Gold"],
+      "websiteFeel": ["Professional", "Authoritative", "Premium", "Clean"]
+    },
+    "services": [
+      { "name": "Business Strategy", "description": "Define clear priorities, plans, and growth direction.", "price": null },
+      { "name": "Operations Consulting", "description": "Improve systems, workflows, and business efficiency.", "price": null },
+      { "name": "Growth Planning", "description": "Create plans for scaling revenue, team, or market reach.", "price": null },
+      { "name": "Executive Advisory", "description": "High-level guidance for leaders and decision makers.", "price": null }
+    ],
+    "highlightedService": "Business Strategy",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "Industries", "Insights", "About", "Contact"]
+    },
+    "features": ["Consultation booking", "Insights/blog", "Case studies", "Lead capture form", "Testimonials"],
+    "contactSetup": {
+      "methods": ["Email", "Phone", "Form", "Calendar booking"],
+      "formFields": ["Name", "Email", "Company", "Challenge", "Budget range", "Message"]
+    }
+  }

@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Summit Roofing",
+      "industry": "Roofing",
+      "businessDescription": "We provide roof repairs, inspections, replacements, and storm damage services.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate quote requests",
+      "secondaryGoal": "Build trust with homeowners",
+      "primaryAction": "Request inspection",
+      "ctaText": "Get Free Roof Inspection"
+    },
+    "targetAudience": {
+      "idealCustomer": "Homeowners, landlords, and property managers needing roofing work.",
+      "ageRange": "30–70",
+      "gender": "All",
+      "customerType": "Residential and commercial property owners",
+      "problem": "They need leaks fixed, storm damage assessed, or a roof replacement.",
+      "whyChooseYou": "Quality workmanship, honest inspections, durable materials, and reliable project timelines."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Charcoal", "White", "Orange"],
+      "websiteFeel": ["Strong", "Trustworthy", "Professional"]
+    },
+    "services": [
+      { "name": "Roof Repair", "description": "Fix leaks, missing shingles, and roof damage.", "price": null },
+      { "name": "Roof Replacement", "description": "Complete roof replacement with quality materials.", "price": null },
+      { "name": "Roof Inspection", "description": "Professional roof assessment and recommendations.", "price": null },
+      { "name": "Storm Damage Repair", "description": "Repair damage caused by wind, hail, and storms.", "price": null }
+    ],
+    "highlightedService": "Roof Inspection",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "Projects", "Reviews", "About", "Contact"]
+    },
+    "features": ["Quote form", "Project gallery", "Reviews", "Service area", "SEO setup"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Address", "Roof issue", "Message"]
+    }
+  }

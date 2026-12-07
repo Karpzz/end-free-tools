@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Table & Flame",
+      "industry": "Restaurant",
+      "businessDescription": "We serve fresh, flavorful dishes in a welcoming dining environment.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Get reservations and online orders",
+      "secondaryGoal": "Showcase menu and atmosphere",
+      "primaryAction": "Book table",
+      "ctaText": "Reserve a Table"
+    },
+    "targetAudience": {
+      "idealCustomer": "Local diners, couples, families, and food lovers looking for a quality dining experience.",
+      "ageRange": "18–65",
+      "gender": "All",
+      "customerType": "Local customers and visitors",
+      "problem": "They want great food, a reliable menu, and an enjoyable place to eat.",
+      "whyChooseYou": "Fresh ingredients, great atmosphere, friendly service, and memorable dishes."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "Cream", "Gold"],
+      "websiteFeel": ["Warm", "Premium", "Modern", "Appetizing"]
+    },
+    "services": [
+      { "name": "Dine-In", "description": "Enjoy freshly prepared meals in our restaurant.", "price": null },
+      { "name": "Takeout", "description": "Order your favorite dishes to enjoy at home.", "price": null },
+      { "name": "Private Events", "description": "Host special gatherings with curated food and service.", "price": null },
+      { "name": "Reservations", "description": "Book your table for lunch, dinner, or special occasions.", "price": null }
+    ],
+    "highlightedService": "Dine-In",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Menu", "Reservations", "Gallery", "About", "Contact"]
+    },
+    "features": ["Online reservations", "Menu page", "Gallery", "Google Maps", "Reviews"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Reservation date", "Party size", "Message"]
+    }
+  }

@@ -1,0 +1,60 @@
+{
+    "businessInfo": {
+      "businessName": "Legacy Home Builders",
+      "industry": "Builder",
+      "businessDescription": "We build custom homes and high-quality residential spaces tailored to each client.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate custom home inquiries",
+      "secondaryGoal": "Showcase craftsmanship and completed builds",
+      "primaryAction": "Book consultation",
+      "ctaText": "Plan Your Build"
+    },
+    "targetAudience": {
+      "idealCustomer": "Homeowners, families, and investors planning a custom home or residential build.",
+      "ageRange": "30–70",
+      "gender": "All",
+      "customerType": "Residential clients",
+      "problem": "They need a reliable builder who can turn their vision into a quality finished home.",
+      "whyChooseYou": "Detailed planning, premium craftsmanship, reliable timelines, and personalized service."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Warm Beige", "Charcoal", "White"],
+      "websiteFeel": ["Luxury", "Warm", "Professional", "Trustworthy"]
+    },
+    "services": [
+      {
+        "name": "Custom Homes",
+        "description": "Design and build custom homes from concept to completion.",
+        "price": null
+      },
+      {
+        "name": "Luxury Homes",
+        "description": "Premium residential builds with high-end finishes.",
+        "price": null
+      },
+      {
+        "name": "Home Extensions",
+        "description": "Expand existing homes with seamless additions.",
+        "price": null
+      },
+      {
+        "name": "Build Consultation",
+        "description": "Professional guidance before starting your project.",
+        "price": null
+      }
+    ],
+    "highlightedService": "Custom Homes",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Custom Homes", "Projects", "Process", "About", "Contact"]
+    },
+    "features": ["Project gallery", "Consultation form", "Process section", "Testimonials", "SEO setup"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Build type", "Location", "Budget range", "Message"]
+    }
+  }

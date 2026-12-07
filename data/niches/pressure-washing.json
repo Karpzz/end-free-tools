@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "ClearView Pressure Washing",
+      "industry": "Pressure Washing",
+      "businessDescription": "We provide professional exterior cleaning for driveways, homes, patios, and commercial properties.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Generate quote requests",
+      "secondaryGoal": "Show before-and-after results",
+      "primaryAction": "Request quote",
+      "ctaText": "Get Free Quote"
+    },
+    "targetAudience": {
+      "idealCustomer": "Homeowners and businesses wanting cleaner, better-looking exterior surfaces.",
+      "ageRange": "25–65",
+      "gender": "All",
+      "customerType": "Residential and commercial clients",
+      "problem": "They need dirt, stains, mold, mildew, or grime removed from outdoor surfaces.",
+      "whyChooseYou": "Professional equipment, strong results, safe cleaning methods, and reliable service."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Blue", "White", "Dark Gray"],
+      "websiteFeel": ["Clean", "Bold", "Trustworthy"]
+    },
+    "services": [
+      { "name": "Driveway Cleaning", "description": "Remove stains, grime, and buildup from driveways.", "price": null },
+      { "name": "House Washing", "description": "Safely clean home exteriors.", "price": null },
+      { "name": "Patio Cleaning", "description": "Refresh patios, decks, and outdoor spaces.", "price": null },
+      { "name": "Commercial Cleaning", "description": "Exterior cleaning for business properties.", "price": null }
+    ],
+    "highlightedService": "House Washing",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Services", "Before & After", "Reviews", "Contact"]
+    },
+    "features": ["Before/after gallery", "Quote form", "Reviews", "Click-to-call"],
+    "contactSetup": {
+      "methods": ["Phone", "Form"],
+      "formFields": ["Name", "Phone", "Service needed", "Property address", "Message"]
+    }
+  }

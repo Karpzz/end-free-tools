@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "Comfort Air HVAC",
+      "industry": "HVAC",
+      "businessDescription": "We provide heating, cooling, maintenance, and installation services for homes and businesses.",
+      "location": "Local Area",
+      "serviceArea": "Local"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book service calls",
+      "secondaryGoal": "Promote repairs, maintenance, and installs",
+      "primaryAction": "Schedule service",
+      "ctaText": "Book HVAC Service"
+    },
+    "targetAudience": {
+      "idealCustomer": "Homeowners and businesses needing heating or cooling service.",
+      "ageRange": "25–65",
+      "gender": "All",
+      "customerType": "Residential and commercial clients",
+      "problem": "They need reliable heating/cooling repairs, maintenance, or system replacement.",
+      "whyChooseYou": "Fast response, experienced technicians, honest recommendations, and reliable comfort solutions."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Blue", "Red", "White"],
+      "websiteFeel": ["Clean", "Reliable", "Professional"]
+    },
+    "services": [
+      { "name": "AC Repair", "description": "Fast cooling system diagnostics and repairs.", "price": null },
+      { "name": "Heating Repair", "description": "Reliable furnace and heating system repairs.", "price": null },
+      { "name": "HVAC Installation", "description": "Install efficient heating and cooling systems.", "price": null },
+      { "name": "Maintenance Plans", "description": "Prevent breakdowns with routine service.", "price": null }
+    ],
+    "highlightedService": "AC Repair",
+    "pages": {
+      "type": "Multi-page",
+      "recommendedPages": ["Home", "Services", "Maintenance Plans", "About", "Reviews", "Contact"]
+    },
+    "features": ["Booking form", "Emergency CTA", "Reviews", "Service areas", "SEO setup"],
+    "contactSetup": {
+      "methods": ["Phone", "Email", "Form"],
+      "formFields": ["Name", "Phone", "Service needed", "System type", "Message"]
+    }
+  }

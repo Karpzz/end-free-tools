@@ -1,0 +1,44 @@
+{
+    "businessInfo": {
+      "businessName": "ScalePoint Coaching",
+      "industry": "Business Coach",
+      "businessDescription": "We help entrepreneurs and business owners gain clarity, improve systems, and scale with confidence.",
+      "location": "Local Area",
+      "serviceArea": "Online / National"
+    },
+    "websiteGoal": {
+      "mainGoal": "Book discovery calls",
+      "secondaryGoal": "Sell coaching programs and build authority",
+      "primaryAction": "Apply for coaching",
+      "ctaText": "Apply for Coaching"
+    },
+    "targetAudience": {
+      "idealCustomer": "Entrepreneurs, founders, and small business owners who want more structure, revenue, and accountability.",
+      "ageRange": "21–60",
+      "gender": "All",
+      "customerType": "Entrepreneurs and business owners",
+      "problem": "They feel stuck, disorganized, underpriced, or unsure how to scale their business.",
+      "whyChooseYou": "Practical coaching, accountability, strategic planning, and support built around real business growth."
+    },
+    "brandStyle": {
+      "hasLogo": false,
+      "brandColors": ["Black", "White", "Gold"],
+      "websiteFeel": ["Motivational", "Premium", "Modern", "Authoritative"]
+    },
+    "services": [
+      { "name": "1:1 Business Coaching", "description": "Personalized coaching for strategy, growth, and execution.", "price": null },
+      { "name": "Group Coaching", "description": "Structured support and accountability with other business owners.", "price": null },
+      { "name": "Growth Roadmap", "description": "Create a clear plan for scaling revenue and operations.", "price": null },
+      { "name": "Accountability Support", "description": "Ongoing support to stay consistent and focused.", "price": null }
+    ],
+    "highlightedService": "1:1 Business Coaching",
+    "pages": {
+      "type": "One-page",
+      "recommendedPages": ["Home", "Programs", "Results", "About", "Contact"]
+    },
+    "features": ["Application form", "Program cards", "Testimonials", "Lead magnet", "Calendar booking"],
+    "contactSetup": {
+      "methods": ["Email", "Form", "Calendar booking"],
+      "formFields": ["Name", "Email", "Business type", "Monthly revenue", "Main challenge"]
+    }
+  }
