@@ -1,13 +1,12 @@
 "use client";
 
 import { Loader2, Sparkles } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DEFAULT_ADJUST, DEFAULT_OUTPUT } from "@/lib/edit-grade";
 import { DEFAULT_HOOK_LOOK } from "@/lib/edit-hooks";
 import {
   EMPTY_FRAME,
   applyCaptionCasing,
-  cleanWord,
   defaultLayers,
   defaultLook,
   svgForState,
@@ -25,41 +24,45 @@ import { type ApplyFn } from "@/components/editing-panels";
 import { SectionTitle } from "@/components/editing-ui";
 import { cn } from "@/lib/utils";
 
-const FALLBACK_WORDS = ["this", "changes", "everything", "for", "you", "now"];
-const LETTERBOX_HOOK_LINES = ["THINKING OF YOUR WEEKEND PLANS?", "WATCH THIS"];
-const LETTERBOX_CAPTION_WORDS = ["work", "gives", "me", "money"];
+/** Short dummy lines for pack cards — never real transcript (avoids overflow). */
+const DUMMY_CAPTION_1 = ["focus"];
+const DUMMY_CAPTION_2 = ["be", "rich"];
+const DUMMY_CAPTION_3 = ["this", "is", "it"];
+const DUMMY_CAPTION_4 = ["you", "got", "this", "now"];
+const DUMMY_HOOK = "WATCH THIS";
+const DUMMY_HOOK_LINES = ["WATCH THIS"];
+const DUMMY_DUAL_HOOK = ["START HERE", "WATCH THIS"];
+const DUMMY_LETTERBOX_HOOK = ["WEEKEND PLANS?", "WATCH THIS"];
+const DUMMY_LETTERBOX_CAPTION = ["work", "gives", "me", "money"];
 
-/** Word count that matches each template’s ref pacing (so type scale reads right). */
+/** Word count that matches each template’s pacing (short dummy only). */
 function sampleCount(template: StyleTemplate): number {
   if (template.captionLook.wordsPerChunk === 1) return 1;
   if (template.id === "soft-lower") return 4;
   if (template.id === "letterbox-serif") return 4;
   if (template.id === "glow-lower") return 2;
   if (template.id === "bare-karaoke") return 3;
-  if (template.captionLook.wrapLines) return 5;
+  if (template.captionLook.wrapLines) return 4;
   if (template.captionLook.wordsPerChunk && template.captionLook.wordsPerChunk > 0) {
-    return Math.min(6, template.captionLook.wordsPerChunk);
+    return Math.min(4, template.captionLook.wordsPerChunk);
   }
   return 3;
 }
 
-function sampleWordsForTemplate(
-  template: StyleTemplate,
-  words: EditWord[] | undefined,
-): string[] {
-  const fromDoc = (words ?? [])
-    .map((w) => cleanWord(w.word))
-    .filter(Boolean)
-    .slice(0, 12);
+function dummyWordsForTemplate(template: StyleTemplate): string[] {
+  const n = Math.max(1, sampleCount(template));
   const pool =
-    fromDoc.length >= 2
-      ? fromDoc
-      : template.id === "letterbox-serif"
-        ? LETTERBOX_CAPTION_WORDS
-        : FALLBACK_WORDS;
-  const raw = pool.slice(0, Math.max(1, sampleCount(template)));
+    template.id === "letterbox-serif"
+      ? DUMMY_LETTERBOX_CAPTION
+      : n <= 1
+        ? DUMMY_CAPTION_1
+        : n === 2
+          ? DUMMY_CAPTION_2
+          : n === 3
+            ? DUMMY_CAPTION_3
+            : DUMMY_CAPTION_4;
   const casing = template.captionLook.casing ?? "default";
-  return raw.map((w) => applyCaptionCasing(w, casing));
+  return pool.slice(0, n).map((w) => applyCaptionCasing(w, casing));
 }
 
 /**
@@ -68,7 +71,7 @@ function sampleWordsForTemplate(
  */
 export function templatePreviewSvg(
   template: StyleTemplate,
-  words?: EditWord[],
+  _words?: EditWord[],
   captionLayout?: EditDoc["captionLayout"],
 ): string {
   const stub = applyStyleTemplate(
@@ -102,36 +105,53 @@ export function templatePreviewSvg(
     template.id,
   );
 
-  const sample = sampleWordsForTemplate(template, words);
+  // Pack cards always use short dummy copy (ignore live transcript).
+  const sample = dummyWordsForTemplate(template);
   const active = Math.min(1, Math.max(0, sample.length - 1));
   const isLetterbox = stub.hookTemplate === "letterbox" || template.id === "letterbox-serif";
-  // Letterbox cards always show the cinema two-liner — never fall back to caption sample words.
-  const letterboxLines =
-    stub.hookLines?.length && stub.hookLines.some((l) => l.trim())
-      ? stub.hookLines.map((l) => l.trim()).filter(Boolean)
-      : LETTERBOX_HOOK_LINES;
-  const headline = isLetterbox
-    ? letterboxLines.join(" ")
-    : stub.hookKicker?.trim() ||
-      stub.hookTitle?.trim() ||
-      (sample.length ? sample.slice(0, Math.min(2, sample.length)).join(" ") : "YOUR HOOK");
+  const isDual =
+    stub.hookTemplate === "dual-pill" || stub.hookTemplate === "white-pill";
   const hookLines = isLetterbox
-    ? letterboxLines
-    : stub.hookTemplate === "dual-pill" || stub.hookTemplate === "white-pill"
-      ? (stub.hookLines?.length
-          ? stub.hookLines
-          : headline.split(/\s+/).filter(Boolean).slice(0, 2))
-      : stub.hookLines?.length
-        ? stub.hookLines
-        : [headline];
-  const secondary =
-    stub.hookTemplate === "dual-pill"
-      ? (stub.hookKicker
-          ? stub.hookKicker.split("\n").map((l) => l.trim()).filter(Boolean)
-          : ["watch this"])
-      : [];
+    ? DUMMY_LETTERBOX_HOOK
+    : isDual
+      ? DUMMY_DUAL_HOOK
+      : DUMMY_HOOK_LINES;
+  const headline = hookLines.join(" ");
+  const secondary = stub.hookTemplate === "dual-pill" ? ["keep watching"] : [];
 
-  // Same OUT_W×OUT_H type as live/export — card only scales the 9:16 frame down.
+  // Keep type inside the card: clamp scale/y so big packs (glass/impact) don't spill.
+  const rawScale = Number(stub.look.scale);
+  const previewScale = Math.max(
+    0.7,
+    Math.min(
+      template.id === "glass-block" ? 1.15 : template.id === "italic-impact" ? 1.05 : 1.1,
+      Number.isFinite(rawScale) ? rawScale : 1,
+    ),
+  );
+  const captionLook = {
+    ...stub.look,
+    x: 0.5,
+    scale: previewScale,
+    rotate: 0,
+    wrapLines: stub.look.wrapLines === true,
+    y:
+      typeof stub.look.y === "number"
+        ? Math.max(0.5, Math.min(0.6, stub.look.y))
+        : 0.55,
+  };
+  const hookLook = {
+    ...stub.hookLook,
+    x: 0.5,
+    scale: Math.min(
+      1,
+      typeof stub.hookLook?.scale === "number" ? stub.hookLook.scale : 1,
+    ),
+    y:
+      typeof stub.hookLook?.y === "number"
+        ? Math.min(0.18, Math.max(0.1, stub.hookLook.y))
+        : 0.12,
+  };
+
   return svgForState(
     {
       ...EMPTY_FRAME,
@@ -140,20 +160,23 @@ export function templatePreviewSvg(
         active,
         emphasis: sample.map(() => false),
       },
-      hook: headline,
+      hook: headline || DUMMY_HOOK,
       hookLines,
       hookSecondaryLines: secondary,
       hookTemplate: isLetterbox ? "letterbox" : stub.hookTemplate,
-      hookLook: stub.hookLook,
+      hookLook,
       hookEnter: 1,
       hookExit: 0,
       letterbox: isLetterbox || stub.layers.letterbox === true,
     },
     "captions",
-    stub.look,
+    captionLook,
     { responsive: true },
   );
 }
+
+/** Neutral dark bed for lock-a-pack cards (not @mr.iliquid refs). */
+const PACK_STOCK_VIDEO = "/editing/stock-preview.mp4";
 
 export function StyleTemplateCard({
   template,
@@ -167,63 +190,31 @@ export function StyleTemplateCard({
   template: StyleTemplate;
   active: boolean;
   onPick: () => void;
-  /** User’s uploaded take — card previews this instead of the reference reel. */
+  /** User uploaded take. Falls back to a dark stock bed, not pack refs. */
   videoSrc?: string | null;
   posterSrc?: string | null;
   words?: EditWord[];
   captionLayout?: EditDoc["captionLayout"];
 }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [hover, setHover] = useState(false);
+  // SVG overlays can float-diff SSR vs client (glow/glass filters) — paint after mount.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
   const overlay = useMemo(
-    () => templatePreviewSvg(template, words, captionLayout),
-    [template, words, captionLayout],
+    () =>
+      mounted ? templatePreviewSvg(template, undefined, captionLayout) : "",
+    [mounted, template, captionLayout],
   );
   const hasUserVideo = Boolean(videoSrc);
-  const stillSrc = posterSrc || (!hasUserVideo ? template.previewImage : null);
-  // Local object-URL uploads have no frame poster — keep a light video underlay.
-  const keepVideoMounted = hasUserVideo && !posterSrc;
-
-  const play = () => {
-    setHover(true);
-    const v = videoRef.current;
-    if (!v) return;
-    if (hasUserVideo && videoSrc) {
-      if (!v.getAttribute("src")) v.src = videoSrc;
-    }
-    try {
-      v.currentTime = 0;
-    } catch {
-      /* ignore */
-    }
-    void v.play().catch(() => {});
-  };
-
-  const stop = () => {
-    setHover(false);
-    const v = videoRef.current;
-    if (!v) return;
-    v.pause();
-    try {
-      v.currentTime = 0;
-    } catch {
-      /* ignore */
-    }
-    if (hasUserVideo && !keepVideoMounted) {
-      v.removeAttribute("src");
-      v.load();
-    }
-  };
+  const bedSrc = hasUserVideo ? videoSrc! : PACK_STOCK_VIDEO;
 
   return (
     <button
       type="button"
       title={template.summary}
       onClick={onPick}
-      onMouseEnter={play}
-      onMouseLeave={stop}
-      onFocus={play}
-      onBlur={stop}
       className={cn(
         "group flex flex-col overflow-hidden rounded-2xl border text-left transition",
         active
@@ -231,41 +222,43 @@ export function StyleTemplateCard({
           : "border-border hover:border-foreground/40",
       )}
     >
-      <div className="relative aspect-[9/16] w-full overflow-hidden bg-neutral-950">
-        {stillSrc ? (
+      <div className="relative aspect-[9/16] w-full overflow-hidden bg-black">
+        {posterSrc && hasUserVideo ? (
           <img
-            src={stillSrc}
+            src={posterSrc}
             alt=""
-            className={cn(
-              "absolute inset-0 size-full object-cover object-center transition-opacity duration-200",
-              hover ? "opacity-0" : "opacity-100",
-            )}
+            className="absolute inset-0 size-full object-cover object-center"
             draggable={false}
           />
         ) : null}
         <video
           ref={videoRef}
+          key={bedSrc}
           muted
           playsInline
           loop
-          preload={keepVideoMounted ? "metadata" : "none"}
-          poster={posterSrc || undefined}
-          className={cn(
-            "absolute inset-0 size-full object-cover object-center transition-opacity duration-200",
-            hover || keepVideoMounted ? "opacity-100" : "opacity-0",
-          )}
-          src={
-            keepVideoMounted
-              ? videoSrc!
-              : !hasUserVideo
-                ? template.previewVideo
-                : undefined
-          }
+          autoPlay
+          preload="metadata"
+          poster={hasUserVideo ? posterSrc || undefined : undefined}
+          className="absolute inset-0 size-full object-cover object-center opacity-90"
+          src={bedSrc}
         />
+        {/* Black wash so hook (top) + caption (mid) stay readable */}
         <div
-          className="pointer-events-none absolute inset-0 [&>svg]:absolute [&>svg]:inset-0 [&>svg]:size-full"
-          dangerouslySetInnerHTML={{ __html: overlay }}
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-black/25 to-black/50"
+          aria-hidden
         />
+        {mounted ? (
+          <div
+            className="pointer-events-none absolute inset-0 [&>svg]:absolute [&>svg]:inset-0 [&>svg]:size-full"
+            dangerouslySetInnerHTML={{ __html: overlay }}
+          />
+        ) : (
+          <div
+            className="pointer-events-none absolute inset-0"
+            aria-hidden
+          />
+        )}
       </div>
       <div className="border-t border-border px-2.5 py-2 sm:px-3 sm:py-2.5">
         <p className="text-[13px] font-medium leading-tight sm:text-sm">{template.label}</p>
@@ -323,7 +316,7 @@ export function StylesPanel({
       apply(() => json.edit!, `style-auto-${json.pick.styleTemplate}`);
       seek(json.pick.styleTemplate === "letterbox-serif" ? 0.5 : 0.15);
       setAutoNote(
-        `${json.pick.styleTemplate} · y ${json.pick.captionY.toFixed(2)} · ${json.pick.hookFont} — ${json.pick.reason}`,
+        `${json.pick.styleTemplate} · y ${json.pick.captionY.toFixed(2)} · ${json.pick.hookFont} · ${json.pick.reason}`,
       );
     } catch (e) {
       setAutoNote(e instanceof Error ? e.message : "Style pick failed.");
@@ -335,10 +328,10 @@ export function StylesPanel({
   return (
     <div className="space-y-4">
       <div>
-        <SectionTitle hint="Hover cards to preview on your take">Templates</SectionTitle>
+        <SectionTitle hint="Black bed · hook up top · captions mid">Templates</SectionTitle>
         <p className="mt-1 text-xs text-muted-foreground">
           Active pack drives hook + captions. Tweaks live in Text / Hooks.
-          {!activeId ? " Custom mix — pick a pack below or let Claude choose." : null}
+          {!activeId ? " Custom mix. Pick a pack below or let Claude choose." : null}
         </p>
       </div>
 

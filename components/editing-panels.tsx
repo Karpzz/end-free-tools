@@ -97,7 +97,7 @@ import {
   type ViralMood,
 } from "@/lib/edit-music-catalog";
 import { EDIT_THEMES, type EditThemeId } from "@/lib/editing";
-import { ensurePublicStockThumb } from "@/lib/editing-stock-public";
+import { ensurePublicStockThumb, localPacksEnabled } from "@/lib/editing-stock-public";
 import type { StockMoment, StockOption } from "@/lib/editing-stock";
 import { cn } from "@/lib/utils";
 
@@ -2475,9 +2475,13 @@ export function BrollPanel({
   /** When set, picking a result swaps this insert in place (same timing). */
   const [replaceId, setReplaceId] = useState<string | null>(null);
   /** When replacing / searching: pack+web, or web stock only (no @mr.iliquid). */
-  const [stockSource, setStockSource] = useState<"all" | "web">("all");
+  const packsOn = localPacksEnabled();
+  const [stockSource, setStockSource] = useState<"all" | "web">(
+    packsOn ? "all" : "web",
+  );
 
   const replaceTarget = replaceId ? doc.inserts.find((x) => x.id === replaceId) ?? null : null;
+  const effectiveSource = packsOn ? stockSource : "web";
 
   const looksLikeIgRef = (value: string) =>
     /instagram\.com\/(?:p|reel|tv)\//i.test(value) ||
@@ -2542,7 +2546,10 @@ export function BrollPanel({
     return json;
   };
 
-  const loadPack = async (seedFilter?: string) => {
+  const loadPack = async (
+    seedFilter?: string,
+    pack: "mriliquid" | "luxury" = "mriliquid",
+  ) => {
     const seed = (seedFilter ?? query).trim();
     // Pasted IG links should search the pack by shortcode, not dump 200+ thumbs.
     if (seed && looksLikeIgRef(seed)) {
@@ -2553,9 +2560,15 @@ export function BrollPanel({
     setSearching(true);
     onError(null);
     try {
-      const json = await post<{ options: StockOption[]; provider: string }>({ action: "pack" });
+      const json = await post<{ options: StockOption[]; provider: string }>({
+        action: "pack",
+        pack,
+      });
       setResults((json.options ?? []).map(ensurePublicStockThumb));
-      setProvider(json.provider ?? "@mr.iliquid pack");
+      setProvider(
+        json.provider ??
+          (pack === "luxury" ? "@Luxury pack" : "@mr.iliquid pack"),
+      );
       if (seed) setPackFilter(seed);
     } catch (err) {
       onError(err instanceof Error ? err.message : "Could not open pack.");
@@ -2564,21 +2577,25 @@ export function BrollPanel({
     }
   };
 
-  const runSearch = async (q = query, source: "all" | "web" = stockSource) => {
+  const runSearch = async (
+    q = query,
+    source: "all" | "web" = packsOn ? stockSource : "web",
+  ) => {
     const term = q.trim();
     if (!term) return;
+    const resolved: "all" | "web" = packsOn ? source : "web";
     setSearching(true);
     onError(null);
-    setStockSource(source);
+    setStockSource(resolved);
     try {
       const json = await post<{ options: StockOption[]; provider: string }>({
         action: "search",
         query: term,
-        source,
+        source: resolved,
       });
       setResults((json.options ?? []).map(ensurePublicStockThumb));
       setProvider(json.provider);
-      if (source === "all" && looksLikeIgRef(term)) setPackFilter(term);
+      if (resolved === "all" && looksLikeIgRef(term)) setPackFilter(term);
       else setPackFilter("");
     } catch (err) {
       onError(err instanceof Error ? err.message : "Search failed.");
@@ -2654,15 +2671,19 @@ export function BrollPanel({
     );
   };
 
-  const startReplace = async (ins: EditInsert, source: "all" | "web" = "all") => {
+  const startReplace = async (
+    ins: EditInsert,
+    source: "all" | "web" = packsOn ? "all" : "web",
+  ) => {
+    const resolved: "all" | "web" = packsOn ? source : "web";
     setReplaceId(ins.id);
-    setStockSource(source);
+    setStockSource(resolved);
     seek(ins.start);
     setQuery(ins.label || "");
     setSearching(true);
     onError(null);
     try {
-      if (source === "web") {
+      if (resolved === "web") {
         const term = (ins.label || query || "lifestyle b-roll").trim();
         const searchJson = await post<{ options: StockOption[]; provider: string }>({
           action: "search",
@@ -2674,8 +2695,15 @@ export function BrollPanel({
         setPackFilter("");
         return;
       }
-      const [packJson, searchJson] = await Promise.all([
-        post<{ options: StockOption[]; provider: string }>({ action: "pack" }),
+      const [packMr, packLux, searchJson] = await Promise.all([
+        post<{ options: StockOption[]; provider: string }>({
+          action: "pack",
+          pack: "mriliquid",
+        }),
+        post<{ options: StockOption[]; provider: string }>({
+          action: "pack",
+          pack: "luxury",
+        }),
         ins.label.trim()
           ? post<{ options: StockOption[]; provider: string }>({
               action: "search",
@@ -2684,7 +2712,10 @@ export function BrollPanel({
             })
           : Promise.resolve(null),
       ]);
-      const pack = (packJson.options ?? []).map(ensurePublicStockThumb);
+      const pack = [
+        ...(packMr.options ?? []),
+        ...(packLux.options ?? []),
+      ].map(ensurePublicStockThumb);
       const searched = (searchJson?.options ?? []).map(ensurePublicStockThumb);
       const seen = new Set<string>();
       const merged: StockOption[] = [];
@@ -2695,7 +2726,12 @@ export function BrollPanel({
         merged.push(o);
       }
       setResults(merged);
-      setProvider(searchJson?.provider ?? packJson.provider ?? "@mr.iliquid pack");
+      setProvider(
+        searchJson?.provider ??
+          packMr.provider ??
+          packLux.provider ??
+          "@mr.iliquid · @Luxury packs",
+      );
     } catch (err) {
       onError(err instanceof Error ? err.message : "Could not load replacements.");
     } finally {
@@ -2721,9 +2757,22 @@ export function BrollPanel({
             {finding ? <Loader2 className="size-3 animate-spin" /> : <Sparkles className="size-3" />}
             {finding ? "Finding And Checking Clips…" : "Find B-roll For Me"}
           </SmallBtn>
-          <SmallBtn disabled={finding || uploading || searching} onClick={() => void loadPack(query)}>
-            {searching && !replaceId ? "Loading Pack…" : "Browse @mr.iliquid Pack"}
-          </SmallBtn>
+          {packsOn ? (
+            <>
+              <SmallBtn
+                disabled={finding || uploading || searching}
+                onClick={() => void loadPack(query, "mriliquid")}
+              >
+                {searching && !replaceId ? "Loading Pack…" : "Browse @mr.iliquid"}
+              </SmallBtn>
+              <SmallBtn
+                disabled={finding || uploading || searching}
+                onClick={() => void loadPack(query, "luxury")}
+              >
+                {searching && !replaceId ? "Loading Pack…" : "Browse @Luxury"}
+              </SmallBtn>
+            </>
+          ) : null}
           <SmallBtn disabled={uploading || finding} onClick={() => fileRef.current?.click()}>
             {uploading ? <Loader2 className="size-3 animate-spin" /> : <Upload className="size-3" />}
             Upload Clip Or Photo
@@ -2741,8 +2790,9 @@ export function BrollPanel({
           />
         </div>
         <p className="text-xs text-muted-foreground">
-          Upload your own video or photo. Photos get a one-shot ease zoom. Replace uses
-          @mr.iliquid first; Replace web is Pexels / Unsplash / Pixabay / Openverse only.
+          {packsOn
+            ? "Upload your own video or photo. Photos get a one-shot ease zoom. Replace uses @mr.iliquid / @Luxury first (dev only); Replace web is Pexels / Unsplash / Pixabay / Openverse only."
+            : "Upload your own video or photo. Photos get a one-shot ease zoom. Replace uses Pexels / Unsplash / Pixabay / Openverse."}
         </p>
       </div>
 
@@ -2752,19 +2802,21 @@ export function BrollPanel({
             Replacing <span className="font-medium">{replaceTarget.label || "clip"}</span>
             <span className="text-muted-foreground">
               {" "}
-              — {stockSource === "web" ? "web stock only" : "pack + web"} · pick below
+              — {effectiveSource === "web" ? "web stock only" : "pack + web"} · pick below
             </span>
           </p>
           <div className="flex flex-wrap gap-1">
+            {packsOn ? (
+              <SmallBtn
+                active={stockSource === "all"}
+                disabled={searching}
+                onClick={() => void startReplace(replaceTarget, "all")}
+              >
+                Pack
+              </SmallBtn>
+            ) : null}
             <SmallBtn
-              active={stockSource === "all"}
-              disabled={searching}
-              onClick={() => void startReplace(replaceTarget, "all")}
-            >
-              Pack
-            </SmallBtn>
-            <SmallBtn
-              active={stockSource === "web"}
+              active={effectiveSource === "web"}
               disabled={searching}
               onClick={() => void startReplace(replaceTarget, "web")}
             >
@@ -2850,35 +2902,43 @@ export function BrollPanel({
                     />
                   </div>
                   <div className="flex flex-wrap gap-1.5">
+                    {packsOn ? (
+                      <SmallBtn
+                        active={active && stockSource === "all"}
+                        disabled={searching && active}
+                        onClick={() => {
+                          if (active && stockSource === "all") setReplaceId(null);
+                          else void startReplace(ins, "all");
+                        }}
+                      >
+                        {searching && active && stockSource === "all" ? (
+                          <Loader2 className="size-3 animate-spin" />
+                        ) : (
+                          <RefreshCw className="size-3" />
+                        )}
+                        {active && stockSource === "all" ? "Replacing…" : "Replace"}
+                      </SmallBtn>
+                    ) : null}
                     <SmallBtn
-                      active={active && stockSource === "all"}
+                      active={active && effectiveSource === "web"}
                       disabled={searching && active}
                       onClick={() => {
-                        if (active && stockSource === "all") setReplaceId(null);
-                        else void startReplace(ins, "all");
-                      }}
-                    >
-                      {searching && active && stockSource === "all" ? (
-                        <Loader2 className="size-3 animate-spin" />
-                      ) : (
-                        <RefreshCw className="size-3" />
-                      )}
-                      {active && stockSource === "all" ? "Replacing…" : "Replace"}
-                    </SmallBtn>
-                    <SmallBtn
-                      active={active && stockSource === "web"}
-                      disabled={searching && active}
-                      onClick={() => {
-                        if (active && stockSource === "web") setReplaceId(null);
+                        if (active && effectiveSource === "web") setReplaceId(null);
                         else void startReplace(ins, "web");
                       }}
                     >
-                      {searching && active && stockSource === "web" ? (
+                      {searching && active && effectiveSource === "web" ? (
                         <Loader2 className="size-3 animate-spin" />
                       ) : (
                         <Search className="size-3" />
                       )}
-                      {active && stockSource === "web" ? "Web…" : "Replace web"}
+                      {active && effectiveSource === "web"
+                        ? packsOn
+                          ? "Web…"
+                          : "Replacing…"
+                        : packsOn
+                          ? "Replace web"
+                          : "Replace"}
                     </SmallBtn>
                     <SmallBtn active={ins.mode === "cutaway"} onClick={() => patch(ins.id, { mode: "cutaway" })}>
                       Full Screen
@@ -2943,13 +3003,14 @@ export function BrollPanel({
           className="flex flex-wrap gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            void runSearch(query, "all");
+            void runSearch(query, packsOn ? "all" : "web");
           }}
         >
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onPaste={(e) => {
+              if (!packsOn) return;
               const pasted = e.clipboardData.getData("text").trim();
               if (!looksLikeIgRef(pasted)) return;
               e.preventDefault();
@@ -2958,9 +3019,11 @@ export function BrollPanel({
               void runSearch(pasted);
             }}
             placeholder={
-              replaceTarget
-                ? "Search or paste an Instagram link…"
-                : "Shot description or Instagram link…"
+              packsOn
+                ? replaceTarget
+                  ? "Search or paste an Instagram link…"
+                  : "Shot description or Instagram link…"
+                : "Describe the shot…"
             }
             className="min-w-0 flex-1 rounded-full border border-border bg-background px-3.5 py-2 text-sm"
           />
@@ -2972,17 +3035,19 @@ export function BrollPanel({
             {searching ? <Loader2 className="size-3.5 animate-spin" /> : <Search className="size-3.5" />}
             Search
           </button>
-          <button
-            type="button"
-            disabled={searching || !query.trim()}
-            onClick={() => void runSearch(query, "web")}
-            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-2 text-sm font-medium disabled:opacity-40"
-            title="Search web stock only — skip @mr.iliquid pack"
-          >
-            Web
-          </button>
+          {packsOn ? (
+            <button
+              type="button"
+              disabled={searching || !query.trim()}
+              onClick={() => void runSearch(query, "web")}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-2 text-sm font-medium disabled:opacity-40"
+              title="Search web stock only — skip local packs"
+            >
+              Web
+            </button>
+          ) : null}
         </form>
-        {results && results.length > 12 ? (
+        {packsOn && results && results.length > 12 ? (
           <input
             value={packFilter}
             onChange={(e) => setPackFilter(e.target.value)}
@@ -3042,12 +3107,12 @@ export function BrollPanel({
         ) : null}
         <p className="text-xs text-muted-foreground">
           {replaceTarget
-            ? stockSource === "web"
+            ? effectiveSource === "web"
               ? "Web stock only — same start/end and motion, footage swaps."
               : "Keeps the same start/end and motion — only the footage changes."
-            : stockSource === "web"
+            : !packsOn || effectiveSource === "web"
               ? `Web only · ${provider ?? "Pexels · Unsplash · Pixabay · Openverse"}.`
-              : `Prefers @mr.iliquid pack, then ${provider ?? "stock"}. Paste an Instagram URL for pack slides.`}
+              : `Prefers @mr.iliquid / @Luxury packs (dev), then ${provider ?? "stock"}. Paste an Instagram URL for pack slides.`}
         </p>
       </div>
     </div>

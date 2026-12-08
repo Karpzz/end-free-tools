@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { EditingEditor } from "@/components/editing-editor";
 
 export const metadata = {
-  title: "Editor - END Free Tools",
+  title: "Editor",
   description:
     "Edit captions, highlights, zooms, callouts, and cuts on your take with a live preview, then export the MP4.",
 };

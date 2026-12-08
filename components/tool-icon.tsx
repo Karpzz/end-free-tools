@@ -3,6 +3,7 @@
 import {
   Binoculars,
   Clapperboard,
+  GalleryVerticalEnd,
   LayoutTemplate,
   type LucideIcon,
   Sparkles,
@@ -16,6 +17,7 @@ const TOOL_ICONS: Record<string, LucideIcon> = {
   "lander-mockups": LayoutTemplate,
   "viral-scripts": Sparkles,
   editing: Clapperboard,
+  "clip-generator": GalleryVerticalEnd,
   "niche-scripts": TextQuote,
 };
 

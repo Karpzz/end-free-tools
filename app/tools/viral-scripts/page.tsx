@@ -1,9 +1,9 @@
 import { ViralScriptsTool } from "@/components/viral-scripts-tool";
 
 export const metadata = {
-  title: "Viral script & ideation - END Free Tools",
+  title: "Viral script & ideation",
   description:
-    "Free viral script and ideation tool from END Software - hooks, formats, scripts, and weekly content plans.",
+    "Free viral script and ideation tool from END Software. Hooks, formats, scripts, and weekly content plans.",
 };
 
 export default function ViralScriptsPage() {

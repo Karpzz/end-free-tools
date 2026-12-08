@@ -1,7 +1,7 @@
 import { ViralScriptsResultsView } from "@/components/viral-scripts-results-view";
 
 export const metadata = {
-  title: "Content strategy - END Free Tools",
+  title: "Content strategy",
   description: "Content strategy, scripts, and weekly planner from END Free Tools.",
 };
 

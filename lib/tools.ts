@@ -57,6 +57,16 @@ export const FREE_TOOLS: FreeTool[] = [
     highlights: ["Auto Visuals", "Live Editor", "MP4 Export"],
   },
   {
+    slug: "clip-generator",
+    title: "Clip Generator",
+    description:
+      "Goal-driven clip machine: import Viral Scripts, Claude builds a visual queue with per-clip length, then batch-render sticky 9:16 clips.",
+    status: "live",
+    href: "/tools/clip-generator",
+    tag: "Clips",
+    highlights: ["Scripts over B-roll", "Sticky mid text", "Batch MP4s"],
+  },
+  {
     slug: "niche-scripts",
     title: "Niche script generator",
     description:

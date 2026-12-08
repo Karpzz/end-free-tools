@@ -51,6 +51,8 @@ next-env.d.ts
 # large local B-roll / style packs (keep index + thumbs)
 /public/style-refs/**/*.mp4
 /public/style-refs/engage-captions.mp4
+# @Luxury dump — local/dev only (re-ingest via scripts/ingest-luxury-pack.mjs)
+/public/style-refs/luxury/
 
 # Local Netlify folder
 .netlify

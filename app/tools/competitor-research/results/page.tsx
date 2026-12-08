@@ -1,7 +1,7 @@
 import { CompetitorResearchResultsView } from "@/components/competitor-research-results-view";
 
 export const metadata = {
-  title: "Research report — END Free Tools",
+  title: "Research report",
   description: "Competitor research report from END Free Tools.",
 };
 

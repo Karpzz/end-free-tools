@@ -7,6 +7,9 @@ import {
   ChevronRight,
   Clapperboard,
   Copy,
+  Download,
+  GalleryVerticalEnd,
+  Images,
   LoaderCircle,
   Lock,
   Minus,
@@ -17,6 +20,13 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ViralScriptsReportActions } from "@/components/viral-scripts-report-actions";
 import { buttonVariants } from "@/components/ui/button";
 import { Dropdown } from "@/components/ui/dropdown";
+import {
+  blastPackToClipGenImport,
+  buildClipBlastPack,
+  downloadClipBlastPack,
+  loadSessionCompetitorForBlast,
+} from "@/lib/clip-blast-pack";
+import { saveClipGenImport } from "@/lib/clip-gen-shared";
 import {
   saveEditingImport,
   type EditingPlatform,
@@ -1740,6 +1750,94 @@ export function ViralScriptsResults({
           <ViralScriptsReportActions businessName={form.businessName} />
         </div>
       </div>
+
+      {result.platformPosts.length ? (
+        <div className="report-chrome relative mb-6 overflow-hidden rounded-2xl border border-border print:hidden">
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(ellipse 70% 120% at 0% 0%, rgba(255,255,255,0.55), transparent 60%), linear-gradient(90deg, color-mix(in oklab, var(--muted) 35%, transparent), transparent)",
+            }}
+          />
+          <div className="relative flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <div className="min-w-0 flex-1 space-y-2">
+              <p className="inline-flex items-center gap-1.5 text-[11px] font-medium tracking-[0.16em] text-muted-foreground uppercase">
+                <Images className="size-3.5 opacity-70" aria-hidden />
+                Clip content machine
+              </p>
+              <p className="text-base font-medium tracking-tight md:text-lg">
+                Blast up to{" "}
+                {Math.min(30, Math.max(6, result.platformPosts.length))} posts
+                as sticky mid captions
+              </p>
+              <p className="max-w-xl text-sm text-muted-foreground">
+                {form.contentGoal?.trim()
+                  ? `Goal: ${form.contentGoal.trim()}`
+                  : `Push ${form.businessName} toward the audience in ${form.niche}.`}{" "}
+                Export a JSON blast pack (Viral + Competitor when available) for
+                Clip Machine or external AI — multi-line centered captions over
+                B-roll, not talking-head scripts.
+              </p>
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {result.platformPosts.slice(0, 6).map((p, i) => (
+                  <span
+                    key={`${p.title}-${i}`}
+                    className="max-w-[9.5rem] truncate rounded-full border border-black/8 bg-white/80 px-2.5 py-1 text-[11px] shadow-sm dark:border-white/10 dark:bg-white/10"
+                    title={p.hook || p.title}
+                  >
+                    {(p.coverText || p.hook || p.title || `Post ${i + 1}`).slice(
+                      0,
+                      42,
+                    )}
+                  </span>
+                ))}
+                {result.platformPosts.length > 6 ? (
+                  <span className="rounded-full border border-border px-2.5 py-1 text-[11px] text-muted-foreground">
+                    +{result.platformPosts.length - 6} more
+                  </span>
+                ) : null}
+              </div>
+            </div>
+            <div className="flex shrink-0 flex-col gap-2 self-start sm:self-center">
+              <button
+                type="button"
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "lg" }),
+                  "gap-2",
+                )}
+                onClick={() => {
+                  const pack = buildClipBlastPack({
+                    form,
+                    result,
+                    competitor: loadSessionCompetitorForBlast(),
+                  });
+                  downloadClipBlastPack(pack);
+                }}
+              >
+                <Download className="size-4" aria-hidden />
+                Export blast pack
+              </button>
+              <button
+                type="button"
+                className={cn(buttonVariants({ size: "lg" }), "gap-2")}
+                onClick={() => {
+                  const pack = buildClipBlastPack({
+                    form,
+                    result,
+                    competitor: loadSessionCompetitorForBlast(),
+                  });
+                  saveClipGenImport(blastPackToClipGenImport(pack));
+                  window.location.href = "/tools/clip-generator?import=1";
+                }}
+              >
+                <GalleryVerticalEnd className="size-4" aria-hidden />
+                Open clip machine
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       <div className="mb-8 hidden border-b border-border pb-8 print:block">
         <p className="text-[11px] tracking-[0.28em] text-muted-foreground uppercase">

@@ -671,7 +671,7 @@ export function EditingTool() {
             {sourceMode === "script"
               ? "Voiceover, canvas, and captions build from your script. Usually under a minute."
               : files.length > 1
-                ? `Batching ${files.length} takes — Claude styles each, then you open them from Saves.`
+                ? `Batching ${files.length} takes. Claude styles each, then you open them from Saves.`
                 : "Claude picks a pack, then captions + hook render. Usually under a minute."}
           </p>
         </div>
@@ -1050,7 +1050,7 @@ export function EditingTool() {
                     }))
                   }
                   rows={8}
-                  placeholder="Hook first. Keep it short-form — this becomes the voiceover and captions."
+                  placeholder="Hook first. Keep it short-form. This becomes the voiceover and captions."
                   className={cn(
                     "w-full resize-y rounded-2xl border border-border bg-background px-3.5 py-3 text-sm outline-none",
                     "placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40",
@@ -1175,7 +1175,7 @@ export function EditingTool() {
                     </span>
                   </span>
                   <span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground">
-                    Template, caption position, and hook font from your library — per take in a batch.
+                    Template, caption position, and hook font from your library, per take in a batch.
                   </span>
                 </span>
               </button>
@@ -1219,7 +1219,7 @@ export function EditingTool() {
                 {String(form.styleTemplate ?? "auto") === "auto"
                   ? files.length > 1
                     ? `Batch of ${files.length}: each take gets its own Claude pick.`
-                    : "Claude chooses after analyse — best default for new takes."
+                    : "Claude chooses after analyse. Best default for new takes."
                   : STYLE_TEMPLATES.find((t) => t.id === form.styleTemplate)?.summary}
               </p>
             </div>

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { EditingSaves } from "@/components/editing-saves";
 
 export const metadata = {
-  title: "My Saves - Editing - END Free Tools",
+  title: "My Saves",
   description: "Open any saved editing project on this machine.",
 };
 

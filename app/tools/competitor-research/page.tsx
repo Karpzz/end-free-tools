@@ -1,9 +1,9 @@
 import { CompetitorResearchTool } from "@/components/competitor-research-tool";
 
 export const metadata = {
-  title: "Competitor research — END Free Tools",
+  title: "Competitor research",
   description:
-    "Free competitor research tool from END Software — map rivals, content angles, and gaps in your niche.",
+    "Free competitor research tool from END Software. Map rivals, content angles, and gaps in your niche.",
 };
 
 export default function CompetitorResearchPage() {

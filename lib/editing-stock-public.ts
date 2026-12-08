@@ -3,6 +3,14 @@
  * Openverse/Flickr block browser hotlinks — always use the same-origin proxy.
  */
 
+/**
+ * Local @mr.iliquid / @Luxury / @viashaan packs — development only.
+ * Safe for client + server (Next inlines NODE_ENV at build).
+ */
+export function localPacksEnabled(): boolean {
+  return process.env.NODE_ENV === "development";
+}
+
 export type StockProviderPublic =
   | "pexels-video"
   | "pexels-photo"
@@ -11,6 +19,7 @@ export type StockProviderPublic =
   | "pixabay-video"
   | "openverse"
   | "pack-mriliquid"
+  | "pack-luxury"
   | "pack-viashaan";
 
 export function publicStockThumb(option: {
@@ -19,6 +28,9 @@ export function publicStockThumb(option: {
 }): string {
   if (option.provider === "pack-mriliquid") {
     return `/style-refs/mriliquid/${encodeURIComponent(option.id)}.jpg`;
+  }
+  if (option.provider === "pack-luxury") {
+    return `/style-refs/luxury/${encodeURIComponent(option.id)}.jpg`;
   }
   if (option.provider === "pack-viashaan") {
     return `/style-refs/viashaan/${encodeURIComponent(option.id)}.jpg`;
@@ -31,7 +43,9 @@ export function ensurePublicStockThumb<T extends { provider: string; id: string;
 ): T {
   if (option.thumb.startsWith("/api/editing/stock/thumb")) return option;
   if (
-    (option.provider === "pack-mriliquid" || option.provider === "pack-viashaan") &&
+    (option.provider === "pack-mriliquid" ||
+      option.provider === "pack-luxury" ||
+      option.provider === "pack-viashaan") &&
     option.thumb.startsWith("/style-refs/")
   )
     return option;

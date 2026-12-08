@@ -7,9 +7,9 @@ import { getLiveTools, getSoonTools, getVisibleTools } from "@/lib/tools";
 import { cn } from "@/lib/utils";
 
 export const metadata = {
-  title: "Free tools — END",
+  title: "Free tools",
   description:
-    "END Free Tools - competitor research, viral scripts, and more free tools from END Software.",
+    "END Free Tools: competitor research, viral scripts, editing workflow, and more from END Software.",
 };
 
 export default function ToolsPage() {

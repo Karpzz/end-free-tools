@@ -7,7 +7,14 @@ import {
   type EditingInput,
 } from "@/lib/editing";
 import { isValidJobId, jobExists, loadJobAnalysis, touchJob } from "@/lib/editing-jobs";
-import { listPackClips } from "@/lib/editing-pack";
+import {
+  isLocalPackId,
+  listPackClips,
+  LOCAL_PACK_LABELS,
+  localPacksEnabled,
+  packProviderId,
+  type LocalPackId,
+} from "@/lib/editing-pack";
 import {
   isStockProvider,
   planStockInserts,
@@ -68,18 +75,33 @@ export async function POST(req: Request) {
     }
 
     if (action === "pack") {
-      const clips = await listPackClips("mriliquid");
+      if (!localPacksEnabled()) {
+        return NextResponse.json(
+          { error: "Local packs are only available in development." },
+          { status: 403 },
+        );
+      }
+      const packRaw = String(body.pack ?? "mriliquid").toLowerCase();
+      const pack: LocalPackId = isLocalPackId(packRaw) ? packRaw : "mriliquid";
+      const clips = await listPackClips(pack);
+      const provider = packProviderId(pack);
+      const label = LOCAL_PACK_LABELS[pack];
       const options: StockOption[] = withPublicThumbs(
         clips.map((c) => ({
-          provider: "pack-mriliquid" as const,
+          provider,
           id: c.code,
           kind: (c.kind === "photo" ? "photo" : "video") as "photo" | "video",
           title: (c.caption.split("\n")[0] || c.code).slice(0, 60),
-          thumb: c.publicThumb || `/style-refs/mriliquid/${c.code}.jpg`,
-          credit: "@mr.iliquid / local pack",
+          thumb: c.publicThumb || `/style-refs/${pack}/${c.code}.jpg`,
+          credit: `${label} / local pack`,
         })),
       );
-      return NextResponse.json({ options, provider: "@mr.iliquid pack", total: clips.length });
+      return NextResponse.json({
+        options,
+        provider: `${label} pack`,
+        total: clips.length,
+        pack,
+      });
     }
 
     if (action === "use") {

@@ -1,15 +1,20 @@
 /**
- * Local B-roll packs — footage pulled from creator IG pages
- * living under public/style-refs/<pack>/.
+ * Local B-roll packs — footage under public/style-refs/<pack>/.
+ * Dev-only (see localPacksEnabled).
  *
- * Primary: @mr.iliquid (lifestyle / cars / jets — videos + photo posts).
- * Secondary: @viashaan (kinetic edit style refs).
+ * - @mr.iliquid — lifestyle / cars / jets
+ * - @Luxury — luxury lifestyle dump (Clip Machine)
+ * - @viashaan — kinetic edit style refs
  */
 
 import fs from "fs/promises";
 import path from "path";
 
-export type LocalPackId = "mriliquid" | "viashaan";
+import { localPacksEnabled } from "@/lib/editing-stock-public";
+
+export { localPacksEnabled };
+
+export type LocalPackId = "mriliquid" | "luxury" | "viashaan";
 
 export type LocalPackClip = {
   code: string;
@@ -26,8 +31,18 @@ export type LocalPackClip = {
 
 const PACK_DIRS: Record<LocalPackId, string> = {
   mriliquid: path.join(process.cwd(), "public", "style-refs", "mriliquid"),
+  luxury: path.join(process.cwd(), "public", "style-refs", "luxury"),
   viashaan: path.join(process.cwd(), "public", "style-refs", "viashaan"),
 };
+
+export const LOCAL_PACK_LABELS: Record<LocalPackId, string> = {
+  mriliquid: "@mr.iliquid",
+  luxury: "@Luxury",
+  viashaan: "@viashaan",
+};
+
+/** Packs offered in Clip Content Machine (dev). */
+export const CLIP_GEN_LOCAL_PACKS: LocalPackId[] = ["mriliquid", "luxury"];
 
 export const DEFAULT_LOCAL_PACK: LocalPackId = "mriliquid";
 
@@ -65,10 +80,21 @@ export function parseInstagramPackRef(raw: string): {
 }
 
 export function isLocalPackId(v: unknown): v is LocalPackId {
-  return v === "mriliquid" || v === "viashaan";
+  return v === "mriliquid" || v === "luxury" || v === "viashaan";
+}
+
+/** True when index marks the clip as usable B-roll with no on-screen captions. */
+export function isCaptionFreePackMeta(meta: Record<string, unknown>): boolean {
+  if (meta.cleanBroll !== true) return false;
+  if (meta.hasCaptionPill === true) return false;
+  const onScreen = String(meta.onScreenText ?? "").trim();
+  if (onScreen.length > 0) return false;
+  return true;
 }
 
 export async function listPackClips(pack: LocalPackId = DEFAULT_LOCAL_PACK): Promise<LocalPackClip[]> {
+  if (!localPacksEnabled()) return [];
+
   const dir = PACK_DIRS[pack];
   let index: Record<string, unknown>[] = [];
   try {
@@ -116,8 +142,16 @@ export async function listPackClips(pack: LocalPackId = DEFAULT_LOCAL_PACK): Pro
     if (kind === "photo" && !isJpg) continue;
     if (kind === "video" && !isMp4) continue;
 
-    // Videos: only caption-free. Photos/carousels: include every slide (user picks).
-    if (pack === "mriliquid" && kind === "video" && meta.cleanBroll !== true) continue;
+    // Videos: caption-free B-roll only — no burned-in text / pills / OCR hits.
+    // Photos/carousels: include every slide (user picks in Editing).
+    // Luxury dump is pre-filtered B-roll (cleanBroll stamped at ingest).
+    if (
+      (pack === "mriliquid" || pack === "luxury") &&
+      kind === "video" &&
+      !isCaptionFreePackMeta(meta)
+    ) {
+      continue;
+    }
 
     seen.add(code);
     const absolute = path.join(dir, kind === "video" ? `${code}.mp4` : `${code}.jpg`);
@@ -268,12 +302,20 @@ export async function packMediaPath(
   }
 }
 
-export function packProviderId(pack: LocalPackId): "pack-mriliquid" | "pack-viashaan" {
-  return pack === "mriliquid" ? "pack-mriliquid" : "pack-viashaan";
+export type PackProviderId =
+  | "pack-mriliquid"
+  | "pack-luxury"
+  | "pack-viashaan";
+
+export function packProviderId(pack: LocalPackId): PackProviderId {
+  if (pack === "mriliquid") return "pack-mriliquid";
+  if (pack === "luxury") return "pack-luxury";
+  return "pack-viashaan";
 }
 
 export function packFromProvider(provider: string): LocalPackId | null {
   if (provider === "pack-mriliquid") return "mriliquid";
+  if (provider === "pack-luxury") return "luxury";
   if (provider === "pack-viashaan") return "viashaan";
   return null;
 }

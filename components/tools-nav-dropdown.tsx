@@ -18,8 +18,10 @@ import { getVisibleTools } from "@/lib/tools";
 import { cn } from "@/lib/utils";
 
 const CLOSE_DELAY_MS = 240;
+const MENU_W = 280; // matches w-[17.5rem]
+const VIEW_PAD = 12;
 
-type MenuPos = { top: number; right: number };
+type MenuPos = { top: number; left: number; width: number };
 
 export function ToolsNavDropdown() {
   const pathname = usePathname();
@@ -57,9 +59,15 @@ export function ToolsNavDropdown() {
     const el = rootRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
+    const vw = window.innerWidth;
+    // Prefer aligning under the trigger; clamp so the panel never leaves the viewport.
+    const width = Math.min(MENU_W, vw - VIEW_PAD * 2);
+    let left = rect.right - width;
+    left = Math.max(VIEW_PAD, Math.min(left, vw - width - VIEW_PAD));
     setPos({
       top: rect.bottom,
-      right: window.innerWidth - rect.right,
+      left,
+      width,
     });
   }, []);
 
@@ -119,8 +127,8 @@ export function ToolsNavDropdown() {
             ref={menuRef}
             id={menuId}
             role="menu"
-            className="fixed z-[80] w-[17.5rem]"
-            style={{ top: pos.top, right: pos.right }}
+            className="fixed z-[80] max-w-[calc(100vw-1.5rem)]"
+            style={{ top: pos.top, left: pos.left, width: pos.width }}
             onMouseEnter={openMenu}
             onMouseLeave={scheduleClose}
           >

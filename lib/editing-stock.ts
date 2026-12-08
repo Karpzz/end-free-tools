@@ -31,6 +31,7 @@ import {
   searchPackClips,
   type LocalPackId,
 } from "@/lib/editing-pack";
+import { localPacksEnabled } from "@/lib/editing-stock-public";
 
 const execFileAsync = promisify(execFile);
 
@@ -42,6 +43,7 @@ export type StockProvider =
   | "pixabay-video"
   | "openverse"
   | "pack-mriliquid"
+  | "pack-luxury"
   | "pack-viashaan";
 
 export type StockOption = {
@@ -85,14 +87,17 @@ function pixabayKey(): string | null {
 export type StockSearchSource = "all" | "web" | "pack";
 
 export function stockProviderLabel(source: StockSearchSource = "all"): string {
-  if (source === "pack") return "@mr.iliquid pack";
+  const packsOn = localPacksEnabled();
   const web: string[] = [];
   if (pexelsKey()) web.push("Pexels");
   if (unsplashKey()) web.push("Unsplash");
   if (pixabayKey()) web.push("Pixabay");
   web.push("Openverse");
-  if (source === "web") return web.join(" · ");
-  return ["@mr.iliquid pack", ...web].join(" · ");
+  if (source === "pack") {
+    return packsOn ? "@mr.iliquid · @Luxury packs" : web.join(" · ") || "Web stock";
+  }
+  if (source === "web" || !packsOn) return web.join(" · ") || "Web stock";
+  return ["@mr.iliquid · @Luxury packs", ...web].join(" · ");
 }
 
 async function getJson<T>(url: string, headers: Record<string, string> = {}): Promise<T | null> {
@@ -354,7 +359,12 @@ function interleave(groups: StockOption[][], limit: number): StockOption[] {
 async function packSearch(query: string, limit: number, pack: LocalPackId = DEFAULT_LOCAL_PACK): Promise<StockOption[]> {
   const clips = await searchPackClips(query, limit, pack);
   const provider = packProviderId(pack);
-  const credit = pack === "mriliquid" ? "@mr.iliquid / local pack" : "@viashaan / local pack";
+  const credit =
+    pack === "mriliquid"
+      ? "@mr.iliquid / local pack"
+      : pack === "luxury"
+        ? "@Luxury / local pack"
+        : "@viashaan / local pack";
   return clips.map((c) => ({
     provider,
     id: c.code,
@@ -379,28 +389,38 @@ export async function searchStock(
   const packLimit = ig.shortcode
     ? Math.max(limit, 12)
     : Math.max(4, Math.min(limit, Math.ceil(limit * 0.65)));
-  const totalLimit = ig.shortcode && source !== "web" ? Math.max(limit, packLimit) : limit;
-  const wantPack = source !== "web";
-  const wantWeb = source !== "pack" && !(ig.shortcode && source === "all");
+  const packsOn = localPacksEnabled();
+  const effectiveSource: StockSearchSource =
+    !packsOn && source === "pack" ? "web" : !packsOn ? "web" : source;
+  const totalLimit =
+    ig.shortcode && effectiveSource !== "web"
+      ? Math.max(limit, packLimit)
+      : limit;
+  const wantPack = packsOn && effectiveSource !== "web";
+  const wantWeb =
+    effectiveSource !== "pack" && !(ig.shortcode && effectiveSource === "all");
   // IG shortcode in "all" still prefers pack-only; web mode always hits the web.
-  const webOn = source === "web" ? true : wantWeb && !ig.shortcode;
+  const webOn =
+    effectiveSource === "web" ? true : wantWeb && !ig.shortcode;
 
-  const [pack, pexels, unsplash, pixabay, open] = await Promise.all([
+  const [packMr, packLux, pexels, unsplash, pixabay, open] = await Promise.all([
     wantPack ? packSearch(q, packLimit, "mriliquid") : Promise.resolve([] as StockOption[]),
+    wantPack ? packSearch(q, Math.max(3, Math.floor(packLimit / 2)), "luxury") : Promise.resolve([] as StockOption[]),
     webOn ? pexelsSearch(q, per) : Promise.resolve([] as StockOption[]),
     webOn ? unsplashSearch(q, per) : Promise.resolve([] as StockOption[]),
     webOn ? pixabaySearch(q, per) : Promise.resolve([] as StockOption[]),
-    webOn ? openverseSearch(q, Math.max(per, source === "web" ? limit : per)) : Promise.resolve([] as StockOption[]),
+    webOn ? openverseSearch(q, Math.max(per, effectiveSource === "web" ? limit : per)) : Promise.resolve([] as StockOption[]),
   ]);
+  const pack = [...packMr, ...packLux];
 
-  if (source === "web") {
+  if (effectiveSource === "web") {
     return interleave([pexels, unsplash, pixabay, open], totalLimit);
   }
-  if (source === "pack") {
+  if (effectiveSource === "pack") {
     return pack.slice(0, totalLimit);
   }
 
-  // Prefer @mr.iliquid pack posts first, then interleave generic stock.
+  // Prefer local packs first, then interleave generic stock.
   const packFirst = pack.slice(0, packLimit);
   if (ig.shortcode && packFirst.length) return packFirst.slice(0, totalLimit);
   const rest = interleave(
@@ -418,6 +438,7 @@ const PROVIDERS: StockProvider[] = [
   "pixabay-video",
   "openverse",
   "pack-mriliquid",
+  "pack-luxury",
   "pack-viashaan",
 ];
 
@@ -694,6 +715,43 @@ async function videoToClip(videoPath: string, outPath: string, durationSec: numb
   await fs.rename(tmp, outPath);
 }
 
+/**
+ * Materialize a stock option as a full MP4 at destPath (pack copy, web download,
+ * or Ken Burns still). Used by Clip Machine auto-find and editing inserts.
+ */
+export async function downloadStockAsMp4(
+  provider: StockProvider,
+  id: string,
+  destPath: string,
+  stillDurationSec = 4,
+): Promise<{ kind: "video" | "still"; title: string }> {
+  if (
+    (provider === "pack-mriliquid" ||
+      provider === "pack-luxury" ||
+      provider === "pack-viashaan") &&
+    !localPacksEnabled()
+  ) {
+    throw new Error("Local packs are only available in development.");
+  }
+  const dl = await resolveDownload(provider, id);
+  if (!dl) throw new Error("That stock item is no longer available.");
+  if (dl.kind === "video") {
+    if (dl.localPath) await fs.copyFile(dl.localPath, destPath);
+    else await downloadFile(dl.url, destPath, 120 * 1024 * 1024);
+    return { kind: "video", title: dl.title };
+  }
+  const raw = `${destPath}.img`;
+  try {
+    if (dl.localPath) await fs.copyFile(dl.localPath, raw);
+    else await downloadFile(dl.url, raw, 30 * 1024 * 1024);
+    const seed = Number.parseInt(id.replace(/\D/g, "").slice(0, 4) || "12", 10);
+    await stillToMp4(raw, destPath, stillDurationSec, seed);
+  } finally {
+    await fs.rm(raw, { force: true });
+  }
+  return { kind: "still", title: dl.title };
+}
+
 /** Download one option and turn it into an insert clip in the job folder. */
 export async function placeStockOption(args: {
   jobId: string;
@@ -704,6 +762,14 @@ export async function placeStockOption(args: {
   mode?: "cutaway" | "pip";
   label?: string;
 }): Promise<EditInsert> {
+  if (
+    (args.provider === "pack-mriliquid" ||
+      args.provider === "pack-luxury" ||
+      args.provider === "pack-viashaan") &&
+    !localPacksEnabled()
+  ) {
+    throw new Error("Local packs are only available in development.");
+  }
   const dl = await resolveDownload(args.provider, args.id);
   if (!dl) throw new Error("That stock item is no longer available.");
   const dir = jobDir(args.jobId);
@@ -790,7 +856,11 @@ async function thumbImage(
   option: StockOption,
 ): Promise<{ mediaType: ClaudeImage["mediaType"]; data: string } | null> {
   // Local pack thumbs are relative (/style-refs/...) — read from disk, not fetch.
-  if (option.provider === "pack-mriliquid" || option.provider === "pack-viashaan") {
+  if (
+    option.provider === "pack-mriliquid" ||
+    option.provider === "pack-luxury" ||
+    option.provider === "pack-viashaan"
+  ) {
     try {
       const bytes = await fetchStockThumbBytes(option.provider, option.id);
       if (!bytes) return null;

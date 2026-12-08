@@ -2,6 +2,18 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Dynamic fs reads (job videos, local packs) otherwise trace the whole
+  // project into the Netlify function — tmp + style-refs made a 5GB zip.
+  outputFileTracingExcludes: {
+    "/*": [
+      "./tmp/**/*",
+      "./public/style-refs/**/*",
+      "./.env",
+      "./.env.*",
+      "./.git/**/*",
+      "./.netlify/**/*",
+    ],
+  },
   // A lockfile in the home directory was making Turbopack treat ~ as the
   // workspace root, so the first page compile never finished.
   turbopack: {

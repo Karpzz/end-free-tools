@@ -3,9 +3,9 @@ import { Suspense } from "react";
 import { EditingTool } from "@/components/editing-tool";
 
 export const metadata = {
-  title: "Editing Workflow - END Free Tools",
+  title: "Editing Workflow",
   description:
-    "Upload Short-Form Footage, Get A Captioned 9:16 Render, Then Edit It Live And Export The MP4.",
+    "Upload short-form footage, get a captioned 9:16 render, then edit live and export the MP4.",
 };
 
 export default function EditingPage() {

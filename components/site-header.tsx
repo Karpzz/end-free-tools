@@ -70,7 +70,7 @@ export function SiteHeader() {
               href="/tools"
               className={cn(
                 buttonVariants({ size: "sm" }),
-                "rounded-full font-normal shadow-sm no-underline",
+                "hidden rounded-full font-normal shadow-sm no-underline min-[400px]:inline-flex",
               )}
             >
               Free tools
