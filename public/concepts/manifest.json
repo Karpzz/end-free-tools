@@ -1,0 +1,80 @@
+[
+  {
+    "file": "01-home.jpg",
+    "title": "Home",
+    "route": "/",
+    "src": "/concepts/01-home.jpg"
+  },
+  {
+    "file": "02-tools-hub.jpg",
+    "title": "Tools hub",
+    "route": "/tools",
+    "src": "/concepts/02-tools-hub.jpg"
+  },
+  {
+    "file": "03-competitor-research.jpg",
+    "title": "Competitor research",
+    "route": "/tools/competitor-research",
+    "src": "/concepts/03-competitor-research.jpg"
+  },
+  {
+    "file": "04-competitor-results.jpg",
+    "title": "Competitor results",
+    "route": "/tools/competitor-research/results",
+    "src": "/concepts/04-competitor-results.jpg"
+  },
+  {
+    "file": "05-viral-scripts.jpg",
+    "title": "Viral scripts",
+    "route": "/tools/viral-scripts",
+    "src": "/concepts/05-viral-scripts.jpg"
+  },
+  {
+    "file": "06-viral-scripts-results.jpg",
+    "title": "Viral scripts results",
+    "route": "/tools/viral-scripts/results",
+    "src": "/concepts/06-viral-scripts-results.jpg"
+  },
+  {
+    "file": "07-editing.jpg",
+    "title": "Editing workflow",
+    "route": "/tools/editing",
+    "src": "/concepts/07-editing.jpg"
+  },
+  {
+    "file": "08-editing-results.jpg",
+    "title": "Editing results",
+    "route": "/tools/editing/results",
+    "src": "/concepts/08-editing-results.jpg"
+  },
+  {
+    "file": "09-editing-saves.jpg",
+    "title": "Editing saves",
+    "route": "/tools/editing/saves",
+    "src": "/concepts/09-editing-saves.jpg"
+  },
+  {
+    "file": "10-clip-generator.jpg",
+    "title": "Clip generator",
+    "route": "/tools/clip-generator",
+    "src": "/concepts/10-clip-generator.jpg"
+  },
+  {
+    "file": "11-clip-results.jpg",
+    "title": "Clip results",
+    "route": "/tools/clip-generator/results",
+    "src": "/concepts/11-clip-results.jpg"
+  },
+  {
+    "file": "12-brief.jpg",
+    "title": "Lander brief",
+    "route": "/brief",
+    "src": "/concepts/12-brief.jpg"
+  },
+  {
+    "file": "13-brief-mockups.jpg",
+    "title": "Lander mockups",
+    "route": "/brief/mockups",
+    "src": "/concepts/13-brief-mockups.jpg"
+  }
+]

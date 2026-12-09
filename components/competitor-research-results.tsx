@@ -881,7 +881,7 @@ export function CompetitorResearchResults({
                 <a
                   key={`pillar-jump-${pillar.name}`}
                   href={`#pillar-${i + 1}`}
-                  className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
+                  className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground"
                 >
                   <span className="font-mono text-[10px] tabular-nums">
                     {String(i + 1).padStart(2, "0")}

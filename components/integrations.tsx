@@ -18,7 +18,7 @@ const tiles: TileData[] = [
     row: 0,
     col: 1,
     logo: {
-      src: "https://storage.efferd.com/logo/vercel.svg",
+      src: "/vendor-logos/vercel.svg",
       alt: "Vercel Logo",
     },
   },
@@ -26,7 +26,7 @@ const tiles: TileData[] = [
     row: 0,
     col: 3,
     logo: {
-      src: "https://storage.efferd.com/logo/openai.svg",
+      src: "/vendor-logos/openai.svg",
       alt: "OpenAI Logo",
     },
   },
@@ -35,7 +35,7 @@ const tiles: TileData[] = [
     row: 1,
     col: 2,
     logo: {
-      src: "https://storage.efferd.com/logo/cursor.svg",
+      src: "/vendor-logos/cursor.svg",
       alt: "Cursor Logo",
     },
   },
@@ -43,7 +43,7 @@ const tiles: TileData[] = [
     row: 1,
     col: 4,
     logo: {
-      src: "https://storage.efferd.com/logo/v0.svg",
+      src: "/vendor-logos/v0.svg",
       alt: "V0 Logo",
     },
   },
@@ -51,7 +51,7 @@ const tiles: TileData[] = [
     row: 2,
     col: 1,
     logo: {
-      src: "https://storage.efferd.com/logo/planetscale.svg",
+      src: "/vendor-logos/planetscale.svg",
       alt: "Planetscale Logo",
     },
   },
@@ -61,7 +61,7 @@ const tiles: TileData[] = [
     row: 3,
     col: 2,
     logo: {
-      src: "https://storage.efferd.com/logo/base-ui.svg",
+      src: "/vendor-logos/base-ui.svg",
       alt: "Base UI Logo",
     },
   },
@@ -69,7 +69,7 @@ const tiles: TileData[] = [
     row: 3,
     col: 4,
     logo: {
-      src: "https://storage.efferd.com/logo/copilot.svg",
+      src: "/vendor-logos/copilot.svg",
       alt: "Copilot Logo",
     },
   },
@@ -77,7 +77,7 @@ const tiles: TileData[] = [
     row: 4,
     col: 1,
     logo: {
-      src: "https://storage.efferd.com/logo/github.svg",
+      src: "/vendor-logos/github.svg",
       alt: "GitHub Logo",
     },
   },
@@ -85,7 +85,7 @@ const tiles: TileData[] = [
     row: 4,
     col: 3,
     logo: {
-      src: "https://storage.efferd.com/logo/dub.svg",
+      src: "/vendor-logos/dub.svg",
       alt: "Dub Logo",
     },
   },

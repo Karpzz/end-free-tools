@@ -219,7 +219,7 @@ export function StyleTemplateCard({
         "group flex flex-col overflow-hidden rounded-2xl border text-left transition",
         active
           ? "border-emerald-500 ring-2 ring-emerald-500"
-          : "border-border hover:border-foreground/40",
+          : "border-border hover:border-primary/40",
       )}
     >
       <div className="relative aspect-[9/16] w-full overflow-hidden bg-black">
@@ -341,7 +341,7 @@ export function StylesPanel({
           disabled={autoBusy}
           onClick={() => void autoPick()}
           className={cn(
-            "flex w-full items-start gap-3 rounded-2xl border border-border px-3.5 py-3 text-left transition hover:border-foreground/40",
+            "flex w-full items-start gap-3 rounded-2xl border border-border px-3.5 py-3 text-left transition hover:border-primary/40",
             autoBusy && "opacity-70",
           )}
         >

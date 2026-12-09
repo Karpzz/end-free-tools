@@ -480,9 +480,9 @@ function CheckBox({
         state === true &&
           (onDark
             ? "border-background bg-background text-foreground"
-            : "border-foreground bg-foreground text-background"),
+            : "border-primary bg-primary text-primary-foreground"),
         state === "mixed" &&
-          (onDark ? "border-background/60 bg-background/20" : "border-foreground/50 bg-muted"),
+          (onDark ? "border-background/60 bg-background/20" : "border-primary/50 bg-muted"),
       )}
       onClick={(e) => {
         e.stopPropagation();
@@ -508,7 +508,7 @@ function StratTable({
     <div className="overflow-x-auto rounded-xl border border-border">
       <table className="w-full min-w-[520px] border-collapse text-left text-sm">
         <thead>
-          <tr className="bg-foreground text-background">
+          <tr className="bg-primary text-primary-foreground">
             {headers.map((h) => (
               <th
                 key={h}
@@ -760,7 +760,7 @@ function ScriptsWorkspace({
             className={cn(
               "inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors",
               activeTabId === t.id
-                ? "border-foreground bg-foreground text-background"
+                ? "border-primary bg-primary text-primary-foreground"
                 : "border-border text-muted-foreground hover:text-foreground",
             )}
           >
@@ -783,7 +783,7 @@ function ScriptsWorkspace({
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] border-collapse text-left text-sm">
               <thead>
-                <tr className="bg-foreground text-background">
+                <tr className="bg-primary text-primary-foreground">
                   <th className="w-10 px-3 py-2.5">
                     <CheckBox
                       onDark
@@ -972,7 +972,7 @@ function ScriptsWorkspace({
                   <div className="mb-2 text-[11px] font-semibold tracking-[0.16em] text-foreground uppercase">
                     Hook
                   </div>
-                  <div className="rounded-xl border-l-4 border-l-foreground bg-foreground px-4 py-3.5 text-[15px] font-medium leading-snug tracking-tight text-background">
+                  <div className="rounded-xl border-l-4 border-l-primary bg-primary px-4 py-3.5 text-[15px] font-medium leading-snug tracking-tight text-primary-foreground">
                     {active.hook}
                   </div>
                 </div>
@@ -1148,7 +1148,7 @@ function StrategyDoc({
             <p className="text-[11px] font-semibold tracking-[0.18em] text-muted-foreground uppercase">
               The one-line position
             </p>
-            <div className="relative mt-5 border-l-2 border-foreground pl-5 md:pl-7">
+            <div className="relative mt-5 border-l-2 border-primary pl-5 md:pl-7">
               <p
                 aria-hidden
                 className="pointer-events-none absolute -top-6 -left-1 select-none font-serif text-6xl leading-none text-foreground/10 md:text-7xl"
@@ -1357,7 +1357,7 @@ function StrategyDoc({
         <div className="overflow-x-auto rounded-xl border border-border">
           <table className="w-full min-w-[640px] border-collapse text-left text-sm">
             <thead>
-              <tr className="bg-foreground text-background">
+              <tr className="bg-primary text-primary-foreground">
                 {["Day", "Platform", "Surface", "Format", "Job", "Hook"].map(
                   (h) => (
                     <th
@@ -1606,7 +1606,7 @@ function StrategyDoc({
                   key={a}
                   className="flex gap-3 rounded-xl border border-border bg-background px-4 py-3.5"
                 >
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-foreground font-mono text-[10px] text-background">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary font-mono text-[10px] text-primary-foreground">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <p className="pt-1 text-sm leading-relaxed">{a}</p>
@@ -1885,7 +1885,7 @@ export function ViralScriptsResults({
                   className={cn(
                     "flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-colors",
                     active
-                      ? "bg-foreground text-background"
+                      ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                   )}
                 >
@@ -1897,7 +1897,7 @@ export function ViralScriptsResults({
                       <LoaderCircle
                         className={cn(
                           "size-3.5 animate-spin",
-                          active ? "text-background/80" : "text-muted-foreground",
+                          active ? "text-primary-foreground/80" : "text-muted-foreground",
                         )}
                         aria-label="Creating"
                       />
@@ -1916,7 +1916,7 @@ export function ViralScriptsResults({
                       <Check
                         className={cn(
                           "size-3.5",
-                          active ? "text-background/80" : "text-muted-foreground",
+                          active ? "text-primary-foreground/80" : "text-muted-foreground",
                         )}
                         aria-hidden
                       />

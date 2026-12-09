@@ -209,14 +209,14 @@ export function AdminLeadBreakdown({
                   className={cn(
                     "rounded-lg border p-3 text-sm",
                     highlighted
-                      ? "border-foreground/40 bg-muted/40"
+                      ? "border-primary/40 bg-muted/40"
                       : "border-border bg-background/80",
                   )}
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-medium text-foreground">{dash(s.name)}</span>
                     {highlighted ? (
-                      <span className="rounded-full bg-foreground px-2 py-0.5 text-[10px] text-background uppercase tracking-wide">
+                      <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] text-primary-foreground uppercase tracking-wide">
                         Highlighted
                       </span>
                     ) : null}

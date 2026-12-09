@@ -742,7 +742,7 @@ export function ThumbnailPanel({
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition",
                 source === id
-                  ? "bg-foreground text-background"
+                  ? "bg-primary text-primary-foreground"
                   : "bg-background text-muted-foreground hover:text-foreground disabled:opacity-40",
               )}
             >
@@ -759,7 +759,7 @@ export function ThumbnailPanel({
                 className={cn(
                   "rounded-lg px-2 py-1.5 text-[10px] font-semibold transition",
                   aspect === a.id
-                    ? "bg-foreground text-background"
+                    ? "bg-primary text-primary-foreground"
                     : "bg-background text-muted-foreground hover:text-foreground",
                 )}
               >

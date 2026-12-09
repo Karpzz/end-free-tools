@@ -248,7 +248,7 @@ function PlanProgressScreen({
                 className={cn(
                   "flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-sm transition",
                   active
-                    ? "border-foreground/25 bg-foreground text-background"
+                    ? "border-primary/25 bg-primary text-primary-foreground"
                     : done
                       ? "border-border bg-muted/30 text-foreground"
                       : "border-transparent text-muted-foreground",
@@ -260,7 +260,7 @@ function PlanProgressScreen({
                     active
                       ? "border-background/30"
                       : done
-                        ? "border-foreground/20 bg-foreground text-background"
+                        ? "border-primary/20 bg-primary text-primary-foreground"
                         : "border-border",
                   )}
                 >
@@ -422,14 +422,14 @@ function QueueCard({
         <input
           value={clip.title}
           onChange={(e) => onChange({ ...clip, title: e.target.value })}
-          className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm outline-none focus:border-foreground/30"
+          className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm outline-none focus:border-primary/30"
           placeholder="Title"
         />
         <textarea
           value={clip.stickyText}
           onChange={(e) => onChange({ ...clip, stickyText: e.target.value })}
           rows={2}
-          className="w-full resize-none rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm outline-none focus:border-foreground/30"
+          className="w-full resize-none rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm outline-none focus:border-primary/30"
           placeholder="Sticky on-screen text"
         />
         <label className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
@@ -1086,7 +1086,7 @@ export function ClipGenTool() {
           <div className="relative flex flex-col gap-6 px-5 py-6 md:flex-row md:items-center md:justify-between md:px-6">
             <div className="min-w-0 flex-1 space-y-3">
               <p className="inline-flex items-center gap-1.5 rounded-full border border-black/8 bg-white/70 px-2.5 py-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-white/10">
-                <span className="size-1.5 rounded-full bg-foreground/70" />
+                <span className="size-1.5 rounded-full bg-primary/70" />
                 Free tool · content machine
               </p>
               <h1 className="flex items-center gap-2 text-2xl font-light tracking-tight md:text-3xl">
@@ -1104,7 +1104,7 @@ export function ClipGenTool() {
                   <Button
                     type="button"
                     size="sm"
-                    className="gap-1.5 bg-foreground font-normal text-background hover:bg-foreground/90"
+                    className="gap-1.5 bg-primary font-normal text-primary-foreground hover:bg-primary/90"
                     disabled={busy || packBusy || planBusy}
                     onClick={() => void autofillDevBrief()}
                   >
@@ -1139,7 +1139,7 @@ export function ClipGenTool() {
                           className={cn(
                             "rounded-md border px-2 py-1",
                             active
-                              ? "border-foreground/30 bg-foreground text-background"
+                              ? "border-primary/30 bg-primary text-primary-foreground"
                               : "border-black/8 bg-white/80 shadow-sm dark:border-white/10 dark:bg-white/10",
                           )}
                         >
@@ -1199,7 +1199,7 @@ export function ClipGenTool() {
                   onChange={(e) => setGoal(e.target.value)}
                   rows={3}
                   placeholder="e.g. Book discovery calls from operators who want a content system"
-                  className="w-full resize-y rounded-xl border border-border bg-gradient-to-b from-white to-muted/20 px-3.5 py-3 text-sm leading-relaxed outline-none focus:border-foreground/25 dark:from-white/5"
+                  className="w-full resize-y rounded-xl border border-border bg-gradient-to-b from-white to-muted/20 px-3.5 py-3 text-sm leading-relaxed outline-none focus:border-primary/25 dark:from-white/5"
                 />
 
                 <div className="overflow-hidden rounded-xl border border-black/8 bg-gradient-to-br from-white via-white to-muted/35 dark:border-white/10 dark:from-white/[0.07] dark:via-transparent dark:to-white/[0.03]">
@@ -1238,7 +1238,7 @@ export function ClipGenTool() {
                             className={cn(
                               "relative flex flex-col items-center gap-0.5 bg-background px-2 py-2.5 transition",
                               active
-                                ? "bg-foreground text-background"
+                                ? "bg-primary text-primary-foreground"
                                 : "hover:bg-muted/50",
                             )}
                           >
@@ -1249,7 +1249,7 @@ export function ClipGenTool() {
                               className={cn(
                                 "text-[9px] tracking-[0.14em] uppercase",
                                 active
-                                  ? "text-background/65"
+                                  ? "text-primary-foreground/65"
                                   : "text-muted-foreground",
                               )}
                             >
@@ -1266,7 +1266,7 @@ export function ClipGenTool() {
                         onClick={() =>
                           setClipCount((n) => clampClipCount(n - 1, 1))
                         }
-                        className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background text-foreground transition hover:border-foreground/30"
+                        className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background text-foreground transition hover:border-primary/30"
                         aria-label="Fewer videos"
                       >
                         <Minus className="size-3.5" />
@@ -1296,7 +1296,7 @@ export function ClipGenTool() {
                             clampClipCount(n + 1, CLIP_GEN_BATCH_MAX),
                           )
                         }
-                        className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background text-foreground transition hover:border-foreground/30"
+                        className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background text-foreground transition hover:border-primary/30"
                         aria-label="More videos"
                       >
                         <Plus className="size-3.5" />
@@ -1338,8 +1338,8 @@ export function ClipGenTool() {
                           className={cn(
                             "rounded-lg border px-2.5 py-2 text-left transition",
                             brollMode === "cuts"
-                              ? "border-foreground bg-foreground text-background"
-                              : "border-border hover:border-foreground/35",
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-border hover:border-primary/35",
                           )}
                         >
                           <p className="text-[12px] font-medium">Multi cuts</p>
@@ -1347,7 +1347,7 @@ export function ClipGenTool() {
                             className={cn(
                               "mt-0.5 text-[10px] leading-snug",
                               brollMode === "cuts"
-                                ? "text-background/70"
+                                ? "text-primary-foreground/70"
                                 : "text-muted-foreground",
                             )}
                           >
@@ -1360,8 +1360,8 @@ export function ClipGenTool() {
                           className={cn(
                             "rounded-lg border px-2.5 py-2 text-left transition",
                             brollMode === "single"
-                              ? "border-foreground bg-foreground text-background"
-                              : "border-border hover:border-foreground/35",
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-border hover:border-primary/35",
                           )}
                         >
                           <p className="text-[12px] font-medium">One clip</p>
@@ -1369,7 +1369,7 @@ export function ClipGenTool() {
                             className={cn(
                               "mt-0.5 text-[10px] leading-snug",
                               brollMode === "single"
-                                ? "text-background/70"
+                                ? "text-primary-foreground/70"
                                 : "text-muted-foreground",
                             )}
                           >
@@ -1455,8 +1455,8 @@ export function ClipGenTool() {
                             className={cn(
                               "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition",
                               active
-                                ? "border-foreground bg-foreground text-background"
-                                : "border-border hover:border-foreground/40",
+                                ? "border-primary bg-primary text-primary-foreground"
+                                : "border-border hover:border-primary/40",
                             )}
                           >
                             {packBusy && active ? (
@@ -1496,7 +1496,7 @@ export function ClipGenTool() {
                     }}
                     rows={10}
                     placeholder={`Paste scripts, or drop a blast pack JSON from Viral Ideation.\n\nStop waiting for motivation\nWork when you don't feel like it\n\n---\n\nNobody is coming\nBuild the system yourself`}
-                    className="min-h-[220px] w-full resize-y rounded-xl border border-border bg-gradient-to-b from-white to-muted/20 px-3.5 py-3 font-mono text-[13px] leading-relaxed outline-none focus:border-foreground/25 dark:from-white/5"
+                    className="min-h-[220px] w-full resize-y rounded-xl border border-border bg-gradient-to-b from-white to-muted/20 px-3.5 py-3 font-mono text-[13px] leading-relaxed outline-none focus:border-primary/25 dark:from-white/5"
                   />
                   <p className="text-[11px] text-muted-foreground">
                     Claude will dissect this into soft multi-line sticky captions.
@@ -1634,8 +1634,8 @@ export function ClipGenTool() {
                     className={cn(
                       "relative flex cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border border-dashed px-4 py-10 text-center transition",
                       dragging
-                        ? "border-foreground/40 bg-white"
-                        : "border-border bg-gradient-to-b from-white to-muted/20 hover:border-foreground/30 dark:from-white/5",
+                        ? "border-primary/40 bg-white"
+                        : "border-border bg-gradient-to-b from-white to-muted/20 hover:border-primary/30 dark:from-white/5",
                     )}
                   >
                     <span className="inline-flex size-11 items-center justify-center rounded-full bg-gradient-to-br from-white to-zinc-200 text-zinc-900 shadow-md ring-1 ring-black/5">
@@ -1733,8 +1733,8 @@ export function ClipGenTool() {
                       className={cn(
                         "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition",
                         styleMode === "random-all"
-                          ? "border-foreground bg-foreground text-background"
-                          : "border-border hover:border-foreground/40",
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border hover:border-primary/40",
                       )}
                     >
                       <Dices className="size-3.5" aria-hidden />
@@ -1747,8 +1747,8 @@ export function ClipGenTool() {
                       className={cn(
                         "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition",
                         styleMode === "random-each"
-                          ? "border-foreground bg-foreground text-background"
-                          : "border-border hover:border-foreground/40",
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border hover:border-primary/40",
                       )}
                     >
                       <Dices className="size-3.5" aria-hidden />
@@ -1761,8 +1761,8 @@ export function ClipGenTool() {
                       className={cn(
                         "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition",
                         styleMode === "end-decide"
-                          ? "border-foreground bg-foreground text-background"
-                          : "border-border hover:border-foreground/40",
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border hover:border-primary/40",
                       )}
                       title="Claude invents freeform caption designs per clip"
                     >
@@ -1813,8 +1813,8 @@ export function ClipGenTool() {
                           className={cn(
                             "group flex flex-col overflow-hidden rounded-xl border text-left transition",
                             active
-                              ? "border-foreground ring-2 ring-foreground/20"
-                              : "border-border hover:border-foreground/35",
+                              ? "border-primary ring-2 ring-primary/20"
+                              : "border-border hover:border-primary/35",
                           )}
                         >
                           {/* Square crop — mid sticky only; phone/queue stay 9:16 */}

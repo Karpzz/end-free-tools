@@ -453,7 +453,7 @@ export function ViralScriptsTool() {
                     className={cn(
                       "flex min-w-0 flex-1 items-center gap-2 rounded-lg border px-3 py-2 text-left transition-colors",
                       active
-                        ? "border-foreground bg-foreground text-background"
+                        ? "border-primary bg-primary text-primary-foreground"
                         : done
                           ? "border-border bg-muted/40 text-foreground hover:bg-muted/60"
                           : "border-border text-muted-foreground hover:text-foreground",
@@ -465,7 +465,7 @@ export function ViralScriptsTool() {
                         active
                           ? "bg-background/20"
                           : done
-                            ? "bg-foreground text-background"
+                            ? "bg-primary text-primary-foreground"
                             : "bg-muted",
                       )}
                     >

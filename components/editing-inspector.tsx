@@ -108,14 +108,14 @@ export function PlayheadInspector({
               onClick={() => onSelect(r.sel)}
               className={cn(
                 "flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-sm transition-colors",
-                r.active ? "bg-foreground text-background" : "hover:bg-muted/50",
+                r.active ? "bg-primary text-primary-foreground" : "hover:bg-muted/50",
               )}
             >
               <span className="font-medium">{r.label}</span>
               <span
                 className={cn(
                   "truncate text-xs",
-                  r.active ? "text-background/70" : "text-muted-foreground",
+                  r.active ? "text-primary-foreground/70" : "text-muted-foreground",
                 )}
               >
                 {r.hint}
@@ -240,7 +240,7 @@ export function SelectionControls({
               className={cn(
                 "rounded-full border px-3 py-1.5 text-xs font-medium",
                 ins.mode === mode
-                  ? "border-foreground bg-foreground text-background"
+                  ? "border-primary bg-primary text-primary-foreground"
                   : "border-border",
               )}
             >

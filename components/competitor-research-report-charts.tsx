@@ -81,7 +81,7 @@ export function RankedMetricBars({
                   "h-full rounded-full transition-[width] duration-700",
                   r.tone === "good" && "bg-emerald-500/80",
                   r.tone === "bad" && "bg-rose-500/70",
-                  (!r.tone || r.tone === "neutral") && "bg-foreground/70",
+                  (!r.tone || r.tone === "neutral") && "bg-primary/70",
                 )}
                 style={{ width: `${(r.value / max) * 100}%` }}
               />

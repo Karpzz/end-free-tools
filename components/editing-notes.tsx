@@ -69,7 +69,7 @@ export function NotesPanel({
           type="button"
           onClick={add}
           disabled={!draft.trim()}
-          className="rounded-xl bg-foreground px-3 py-2 text-sm font-medium text-background disabled:opacity-40"
+          className="rounded-xl bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-40"
         >
           Add
         </button>

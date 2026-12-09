@@ -160,7 +160,7 @@ export function EditingSaves() {
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
       {batchIds.length > 1 ? (
-        <div className="rounded-2xl border border-foreground/20 bg-foreground/[0.03] px-4 py-3.5 text-sm">
+        <div className="rounded-2xl border border-primary/20 bg-primary/[0.06] px-4 py-3.5 text-sm">
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-medium">Batch ready · {batchIds.length} takes</p>
             <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-emerald-700 uppercase dark:text-emerald-400">
@@ -203,7 +203,7 @@ export function EditingSaves() {
                 className={cn(
                   "flex gap-3 rounded-2xl border bg-card p-2.5 shadow-sm",
                   batchSet.has(j.jobId)
-                    ? "border-foreground ring-1 ring-foreground"
+                    ? "border-primary ring-1 ring-foreground"
                     : "border-border",
                 )}
               >
@@ -234,7 +234,7 @@ export function EditingSaves() {
                   >
                     <span className="truncate">{j.label}</span>
                     {batchSet.has(j.jobId) ? (
-                      <span className="shrink-0 rounded-full bg-foreground/10 px-1.5 py-0.5 text-[9px] font-medium tracking-wide uppercase">
+                      <span className="shrink-0 rounded-full bg-primary/10 px-1.5 py-0.5 text-[9px] font-medium tracking-wide uppercase">
                         Batch
                       </span>
                     ) : null}
@@ -248,7 +248,7 @@ export function EditingSaves() {
                       type="button"
                       disabled={busy}
                       onClick={() => void openJob(j.jobId)}
-                      className="inline-flex items-center gap-1 rounded-full bg-foreground px-2.5 py-1 text-[11px] font-medium text-background disabled:opacity-50"
+                      className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-medium text-primary-foreground disabled:opacity-50"
                     >
                       {busy ? (
                         <Loader2 className="size-3 animate-spin" />

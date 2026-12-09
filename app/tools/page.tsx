@@ -23,7 +23,7 @@ export default function ToolsPage() {
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 h-[420px] opacity-50 dark:opacity-70"
       >
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(120,120,130,0.18),transparent_58%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.08),transparent_55%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(249,115,22,0.16),transparent_58%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.08),transparent_55%)]" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-background" />
       </div>
 
@@ -88,12 +88,12 @@ export default function ToolsPage() {
                   href={tool.href}
                   className={cn(
                     "group flex h-full flex-col gap-5 border border-border bg-card/40 px-5 py-6 transition-colors",
-                    "hover:border-foreground/25 hover:bg-card",
+                    "hover:border-primary/25 hover:bg-card",
                     "dark:bg-white/[0.02] dark:hover:bg-white/[0.04]",
                   )}
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-background/80 transition-colors group-hover:border-foreground/20 dark:bg-background/40">
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-background/80 transition-colors group-hover:border-primary/20 dark:bg-background/40">
                       <ToolIcon
                         slug={tool.slug}
                         className="size-5"

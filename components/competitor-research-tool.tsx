@@ -409,7 +409,7 @@ function ToggleChip({
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors md:text-[13px]",
         active
-          ? "border-foreground bg-foreground text-background"
+          ? "border-primary bg-primary text-primary-foreground"
           : "border-border bg-card text-foreground hover:bg-muted/60",
         disabled && "pointer-events-none opacity-50",
         className,
@@ -867,7 +867,7 @@ export function CompetitorResearchTool() {
                         className={cn(
                           "absolute inset-x-0 bottom-0 h-px transition-all duration-300",
                           active
-                            ? "bg-foreground"
+                            ? "bg-primary"
                             : done
                               ? "bg-border"
                               : "bg-transparent",
@@ -1134,7 +1134,7 @@ export function CompetitorResearchTool() {
                               done &&
                                 "border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
                               active &&
-                                "border-foreground/30 bg-foreground/5 motion-safe:animate-pulse",
+                                "border-primary/30 bg-primary/5 motion-safe:animate-pulse",
                               !done &&
                                 !active &&
                                 "border-border text-muted-foreground",

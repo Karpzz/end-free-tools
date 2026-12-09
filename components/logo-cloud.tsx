@@ -2,35 +2,35 @@ import { cn } from "@/lib/utils";
 
 export const brandLogos = [
   {
-    src: "https://storage.efferd.com/logo/nvidia-wordmark.svg",
+    src: "/vendor-logos/nvidia-wordmark.svg",
     alt: "Nvidia",
   },
   {
-    src: "https://storage.efferd.com/logo/supabase-wordmark.svg",
+    src: "/vendor-logos/supabase-wordmark.svg",
     alt: "Supabase",
   },
   {
-    src: "https://storage.efferd.com/logo/openai-wordmark.svg",
+    src: "/vendor-logos/openai-wordmark.svg",
     alt: "OpenAI",
   },
   {
-    src: "https://storage.efferd.com/logo/turso-wordmark.svg",
+    src: "/vendor-logos/turso-wordmark.svg",
     alt: "Turso",
   },
   {
-    src: "https://storage.efferd.com/logo/vercel-wordmark.svg",
+    src: "/vendor-logos/vercel-wordmark.svg",
     alt: "Vercel",
   },
   {
-    src: "https://storage.efferd.com/logo/github-wordmark.svg",
+    src: "/vendor-logos/github-wordmark.svg",
     alt: "GitHub",
   },
   {
-    src: "https://storage.efferd.com/logo/claude-wordmark.svg",
+    src: "/vendor-logos/claude-wordmark.svg",
     alt: "Claude",
   },
   {
-    src: "https://storage.efferd.com/logo/clerk-wordmark.svg",
+    src: "/vendor-logos/clerk-wordmark.svg",
     alt: "Clerk",
   },
 ] as const;

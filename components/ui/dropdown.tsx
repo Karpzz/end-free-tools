@@ -48,8 +48,8 @@ export function Dropdown<T extends string>({
         aria-label={ariaLabel}
         className={cn(
           "group inline-flex w-full items-center justify-between gap-2 border border-border bg-background text-left outline-none transition-colors",
-          "hover:border-foreground/40 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40",
-          "data-popup-open:border-foreground/50 data-popup-open:ring-2 data-popup-open:ring-ring/30",
+          "hover:border-primary/40 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40",
+          "data-popup-open:border-primary/50 data-popup-open:ring-2 data-popup-open:ring-ring/30",
           "disabled:cursor-not-allowed disabled:opacity-40",
           size === "sm"
             ? "rounded-full px-3 py-1.5 text-xs font-medium"

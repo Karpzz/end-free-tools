@@ -66,7 +66,7 @@ function ToggleChip({
       className={cn(
         "rounded-full border px-3 py-1.5 text-xs transition-colors md:text-[13px]",
         active
-          ? "border-foreground bg-foreground text-background"
+          ? "border-primary bg-primary text-primary-foreground"
           : "border-border bg-card text-foreground hover:bg-muted/60",
       )}
     >
@@ -931,7 +931,7 @@ export function ClarifyingBriefWizard() {
           aria-valuemax={TOTAL_STEPS}
         >
           <div
-            className="h-full bg-foreground transition-[width] duration-300 ease-out"
+            className="h-full bg-primary transition-[width] duration-300 ease-out"
             style={{
               width: `${((step + 1) / TOTAL_STEPS) * 100}%`,
             }}

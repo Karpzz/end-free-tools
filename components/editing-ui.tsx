@@ -58,8 +58,8 @@ export function SmallBtn({
         active
           ? tone === "danger"
             ? "border-red-500 bg-red-500 text-white"
-            : "border-foreground bg-foreground text-background"
-          : "border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground",
+            : "border-primary bg-primary text-primary-foreground"
+          : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground",
       )}
     >
       {children}
@@ -87,7 +87,7 @@ export function Toggle({
       <span
         className={cn(
           "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors",
-          on ? "border-foreground bg-foreground" : "border-border bg-muted",
+          on ? "border-primary bg-primary" : "border-border bg-muted",
         )}
       >
         <span
@@ -192,7 +192,7 @@ export function ColorRow({
               className={cn(
                 "size-5 shrink-0 rounded-full border transition-[transform,box-shadow]",
                 on
-                  ? "scale-110 border-foreground ring-1 ring-foreground/30"
+                  ? "scale-110 border-primary ring-1 ring-foreground/30"
                   : "border-black/10 hover:scale-105 dark:border-white/15",
               )}
               style={{ background: c }}
@@ -228,7 +228,7 @@ export function ColorRow({
         aria-label={`${label} hex`}
         onChange={(e) => commitHex(e.target.value)}
         onBlur={() => commitHex(hexDraft)}
-        className="w-[58px] rounded-md border border-border bg-background px-1.5 py-0.5 text-right font-mono text-[10px] tabular-nums uppercase tracking-wide text-muted-foreground outline-none focus:border-foreground/40 focus:text-foreground"
+        className="w-[58px] rounded-md border border-border bg-background px-1.5 py-0.5 text-right font-mono text-[10px] tabular-nums uppercase tracking-wide text-muted-foreground outline-none focus:border-primary/40 focus:text-foreground"
       />
     </div>
   );
@@ -309,8 +309,8 @@ export function RangeRow({
             className={cn(
               "size-5 shrink-0 rounded-full border text-[9px] font-bold leading-none",
               atCenter
-                ? "border-foreground bg-foreground text-background"
-                : "border-border text-muted-foreground hover:border-foreground/50 hover:text-foreground",
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground",
             )}
           >
             ·

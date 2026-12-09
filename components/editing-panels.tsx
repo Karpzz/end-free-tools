@@ -382,7 +382,7 @@ export function IdeasPanel({
                 key={tpl.id}
                 className={cn(
                   "overflow-hidden rounded-2xl border transition-colors",
-                  live ? "border-foreground ring-1 ring-foreground/20" : "border-border hover:border-foreground/40",
+                  live ? "border-primary ring-1 ring-primary/20" : "border-border hover:border-primary/40",
                 )}
               >
                 <button
@@ -421,7 +421,7 @@ export function IdeasPanel({
                   <button
                     type="button"
                     onClick={() => addClone(tpl)}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border px-2.5 py-1.5 text-xs font-medium hover:border-foreground/40"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border px-2.5 py-1.5 text-xs font-medium hover:border-primary/40"
                   >
                     <Plus className="size-3" /> Add
                   </button>
@@ -488,7 +488,7 @@ export function IdeasPanel({
           <button
             type="button"
             onClick={() => onGenerate(false)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background"
+            className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
           >
             <Sparkles className="size-3.5" /> Get Ideas
           </button>
@@ -525,7 +525,7 @@ export function IdeasPanel({
                   type="button"
                   disabled={findingClip != null}
                   onClick={() => onFindClip(beat)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-[11px] text-muted-foreground hover:border-foreground/40 hover:text-foreground disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-[11px] text-muted-foreground hover:border-primary/40 hover:text-foreground disabled:opacity-50"
                 >
                   {findingClip === beat.id ? (
                     <Loader2 className="size-3 animate-spin" />
@@ -546,7 +546,7 @@ export function IdeasPanel({
                   key={idea.id}
                   className={cn(
                     "overflow-hidden rounded-2xl border transition-colors",
-                    added ? "border-foreground ring-1 ring-foreground/20" : "border-border",
+                    added ? "border-primary ring-1 ring-primary/20" : "border-border",
                   )}
                 >
                   <button
@@ -581,8 +581,8 @@ export function IdeasPanel({
                       className={cn(
                         "inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1.5 text-xs font-medium",
                         added
-                          ? "border-foreground bg-foreground text-background"
-                          : "border-border hover:border-foreground/40",
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border hover:border-primary/40",
                       )}
                     >
                       {added ? <Check className="size-3" /> : <Plus className="size-3" />}
@@ -759,7 +759,7 @@ function GraphicThumb({
     <button
       type="button"
       onClick={onPick}
-      className="group overflow-hidden rounded-lg border border-border text-left transition hover:border-foreground/40"
+      className="group overflow-hidden rounded-lg border border-border text-left transition hover:border-primary/40"
     >
       <GraphicPreview doc={doc} popup={popup} className="rounded-none" />
       <div className="space-y-0.5 border-t border-border px-2 py-1.5">
@@ -844,7 +844,7 @@ function HookThumb({
       onClick={onPick}
       className={cn(
         "group overflow-hidden rounded-lg border text-left transition",
-        active ? "border-foreground ring-1 ring-foreground" : "border-border hover:border-foreground/40",
+        active ? "border-primary ring-1 ring-foreground" : "border-border hover:border-primary/40",
       )}
     >
       <div
@@ -927,8 +927,8 @@ export function TextPanel({
     cn(
       "rounded-xl border transition",
       active
-        ? "border-foreground bg-foreground/5 ring-1 ring-foreground/20"
-        : "border-border hover:border-foreground/40",
+        ? "border-primary bg-primary/5 ring-1 ring-primary/20"
+        : "border-border hover:border-primary/40",
     );
 
   return (
@@ -981,8 +981,8 @@ export function TextPanel({
                 className={cn(
                   "flex flex-col items-center gap-1.5 rounded-xl border px-1.5 pt-2 pb-2 transition",
                   active
-                    ? "border-foreground bg-foreground/5 ring-1 ring-foreground/20"
-                    : "border-border hover:border-foreground/40",
+                    ? "border-primary bg-primary/5 ring-1 ring-primary/20"
+                    : "border-border hover:border-primary/40",
                 )}
               >
                 <span className="w-full truncate px-0.5 text-center text-[10px] font-medium leading-none text-muted-foreground">
@@ -1449,8 +1449,8 @@ export function HooksPanel({
                     className={cn(
                       "rounded-xl border px-2.5 py-2 text-left transition",
                       active
-                        ? "border-foreground bg-foreground/5 ring-1 ring-foreground/20"
-                        : "border-border hover:border-foreground/40",
+                        ? "border-primary bg-primary/5 ring-1 ring-primary/20"
+                        : "border-border hover:border-primary/40",
                     )}
                   >
                     <span className="mb-1.5 flex items-center gap-1">
@@ -1845,7 +1845,7 @@ export function GraphicsPanel({
             const open = selected === i;
             const hidden = overlayHiddenByCut(doc.cuts, p.start, p.end);
             return (
-              <li key={i} className={cn("rounded-2xl border", open ? "border-foreground/50" : hidden ? "border-amber-500/50" : "border-border")}>
+              <li key={i} className={cn("rounded-2xl border", open ? "border-primary/50" : hidden ? "border-amber-500/50" : "border-border")}>
                 <div className="flex items-center gap-2 px-3 py-2.5">
                   <button
                     type="button"
@@ -2976,7 +2976,7 @@ export function BrollPanel({
                           disabled={placing != null}
                           title={`${o.title} · ${o.credit}`}
                           onClick={() => void place(o, ins.start, ins.end, o.title || ins.label, ins)}
-                          className="relative h-20 w-[45px] shrink-0 overflow-hidden rounded-md border border-border bg-muted hover:border-foreground/50 disabled:opacity-50"
+                          className="relative h-20 w-[45px] shrink-0 overflow-hidden rounded-md border border-border bg-muted hover:border-primary/50 disabled:opacity-50"
                         >
                           <img src={o.thumb} alt={o.title} loading="lazy" className="size-full object-cover" />
                           {placing === key ? (
@@ -3030,7 +3030,7 @@ export function BrollPanel({
           <button
             type="submit"
             disabled={searching || !query.trim()}
-            className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3.5 py-2 text-sm font-medium text-background disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground disabled:opacity-40"
           >
             {searching ? <Loader2 className="size-3.5 animate-spin" /> : <Search className="size-3.5" />}
             Search
@@ -3074,7 +3074,7 @@ export function BrollPanel({
                       }
                       onClick={() => pickOption(o)}
                       className={cn(
-                        "relative aspect-[9/16] overflow-hidden rounded-lg border bg-muted hover:border-foreground/50 disabled:opacity-50",
+                        "relative aspect-[9/16] overflow-hidden rounded-lg border bg-muted hover:border-primary/50 disabled:opacity-50",
                         replaceTarget ? "border-sky-500/40" : "border-border",
                       )}
                     >
@@ -3200,7 +3200,7 @@ export function ColorPanel({
                 onClick={() => apply((d) => ({ ...d, grade: g.id }))}
                 className={cn(
                   "overflow-hidden rounded-xl border text-left transition-colors",
-                  active ? "border-foreground ring-1 ring-foreground/30" : "border-border hover:border-foreground/40",
+                  active ? "border-primary ring-1 ring-foreground/30" : "border-border hover:border-primary/40",
                 )}
               >
                 <img
@@ -3209,7 +3209,7 @@ export function ColorPanel({
                   loading="lazy"
                   className="aspect-[3/4] w-full bg-muted object-cover"
                 />
-                <span className={cn("block truncate px-1.5 py-1 text-center text-[11px] font-medium", active && "bg-foreground text-background")}>
+                <span className={cn("block truncate px-1.5 py-1 text-center text-[11px] font-medium", active && "bg-primary text-primary-foreground")}>
                   {g.label}
                 </span>
               </button>
@@ -3248,11 +3248,11 @@ export function ColorPanel({
                   onClick={() => apply((d) => ({ ...d, output: { height: s.height } }))}
                   className={cn(
                     "rounded-xl border px-3 py-2 text-left",
-                    active ? "border-foreground bg-foreground text-background" : "border-border hover:bg-muted/40",
+                    active ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-muted/40",
                   )}
                 >
                   <span className="block text-sm font-medium">{s.label}</span>
-                  <span className={cn("block text-[11px]", active ? "text-background/70" : "text-muted-foreground")}>
+                  <span className={cn("block text-[11px]", active ? "text-primary-foreground/70" : "text-muted-foreground")}>
                     {s.width}×{s.height} · {s.hint}
                   </span>
                 </button>
@@ -3316,8 +3316,8 @@ export function MusicPanel({
     cn(
       "rounded-xl border px-3 py-2 text-left transition",
       active
-        ? "border-foreground bg-foreground/5 ring-1 ring-foreground/20"
-        : "border-border hover:border-foreground/40",
+        ? "border-primary bg-primary/5 ring-1 ring-primary/20"
+        : "border-border hover:border-primary/40",
     );
 
   return (
@@ -3336,7 +3336,7 @@ export function MusicPanel({
       <div
         className={cn(
           "rounded-2xl border p-3.5 transition",
-          on ? "border-foreground/30 bg-foreground/[0.03]" : "border-border bg-muted/15",
+          on ? "border-primary/30 bg-primary/[0.06]" : "border-border bg-muted/15",
         )}
       >
         <div className="flex items-start justify-between gap-3">
@@ -3351,7 +3351,7 @@ export function MusicPanel({
           <span
             className={cn(
               "shrink-0 rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
-              on ? "bg-foreground text-background" : "bg-muted text-muted-foreground",
+              on ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
             )}
           >
             {aiMode ? "AI" : "Manual"}
@@ -3435,8 +3435,8 @@ export function MusicPanel({
               className={cn(
                 "rounded-lg border px-2.5 py-1 text-[11px] font-medium transition",
                 mood === m.id
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground",
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground",
               )}
             >
               {m.label}
@@ -3455,10 +3455,10 @@ export function MusicPanel({
                 className={cn(
                   "flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition",
                   selected
-                    ? "border-foreground bg-foreground/5 ring-1 ring-foreground/20"
+                    ? "border-primary bg-primary/5 ring-1 ring-primary/20"
                     : aiSuggest
-                      ? "border-foreground/40 bg-foreground/[0.03]"
-                      : "border-border bg-background hover:border-foreground/40",
+                      ? "border-primary/40 bg-primary/[0.06]"
+                      : "border-border bg-background hover:border-primary/40",
                 )}
               >
                 <div className="min-w-0">

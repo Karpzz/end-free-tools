@@ -48,7 +48,7 @@ export function WorkShowcase() {
               key={p.title}
               href={p.href}
               className={cn(
-                "group flex flex-col overflow-hidden rounded-[2px] border border-border bg-card transition-colors hover:border-foreground/20",
+                "group flex flex-col overflow-hidden rounded-[2px] border border-border bg-card transition-colors hover:border-primary/20",
               )}
             >
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">

@@ -227,8 +227,8 @@ function Segmented<T extends string>({
                   ? "flex flex-col items-center gap-1.5 px-2.5 py-3"
                   : "px-2.5 py-2",
               active
-                ? "border-foreground bg-foreground text-background shadow-sm"
-                : "border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground",
+                ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                : "border-border bg-background text-muted-foreground hover:border-primary/30 hover:text-foreground",
             )}
           >
             {opt.image ? (
@@ -273,7 +273,7 @@ function Segmented<T extends string>({
                   <span
                     className={cn(
                       "text-[10px] leading-tight",
-                      active ? "text-background/65" : "text-muted-foreground",
+                      active ? "text-primary-foreground/65" : "text-muted-foreground",
                     )}
                   >
                     {opt.hint}
@@ -719,7 +719,7 @@ export function EditingTool() {
             </Link>
             <Link
               href={`/tools/editing/results?jobId=${encodeURIComponent(resume.jobId)}`}
-              className="rounded-full bg-foreground px-3.5 py-1.5 text-xs font-medium text-background"
+              className="rounded-full bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground"
             >
               Open Editor
             </Link>
@@ -896,10 +896,10 @@ export function EditingTool() {
                   className={cn(
                     "relative overflow-hidden rounded-2xl border border-dashed transition-all",
                     dragOver
-                      ? "border-foreground bg-foreground/[0.04] ring-2 ring-foreground/15"
+                      ? "border-primary bg-primary/[0.04] ring-2 ring-foreground/15"
                       : file
                         ? "border-border bg-background"
-                        : "border-border bg-muted/20 hover:border-foreground/35 hover:bg-muted/35",
+                        : "border-border bg-muted/20 hover:border-primary/35 hover:bg-muted/35",
                   )}
                 >
                   {!files.length ? (
@@ -910,7 +910,7 @@ export function EditingTool() {
                     >
                       <span className="relative inline-flex size-12 items-center justify-center rounded-2xl border border-border bg-background shadow-sm">
                         <Film className="size-4 text-foreground" aria-hidden />
-                        <span className="absolute -right-1 -bottom-1 inline-flex size-5 items-center justify-center rounded-full bg-foreground text-background">
+                        <span className="absolute -right-1 -bottom-1 inline-flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
                           <Upload className="size-2.5" strokeWidth={2.5} />
                         </span>
                       </span>
@@ -1072,8 +1072,8 @@ export function EditingTool() {
                           className={cn(
                             "rounded-xl border px-2 py-2 text-left transition-colors",
                             active
-                              ? "border-foreground bg-foreground text-background"
-                              : "border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground",
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-border bg-background text-muted-foreground hover:border-primary/30 hover:text-foreground",
                           )}
                         >
                           <span className="block text-xs font-medium">
@@ -1083,7 +1083,7 @@ export function EditingTool() {
                             className={cn(
                               "block text-[10px]",
                               active
-                                ? "text-background/70"
+                                ? "text-primary-foreground/70"
                                 : "text-muted-foreground",
                             )}
                           >
@@ -1153,15 +1153,15 @@ export function EditingTool() {
                 className={cn(
                   "flex w-full items-start gap-3 rounded-2xl border px-3.5 py-3.5 text-left transition",
                   String(form.styleTemplate ?? "auto") === "auto"
-                    ? "border-foreground bg-foreground/[0.03] ring-1 ring-foreground"
-                    : "border-border hover:border-foreground/40",
+                    ? "border-primary bg-primary/[0.06] ring-1 ring-foreground"
+                    : "border-border hover:border-primary/40",
                 )}
               >
                 <span
                   className={cn(
                     "mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-xl border",
                     String(form.styleTemplate ?? "auto") === "auto"
-                      ? "border-foreground/20 bg-foreground text-background"
+                      ? "border-primary/20 bg-primary text-primary-foreground"
                       : "border-border bg-muted/40 text-foreground",
                   )}
                 >

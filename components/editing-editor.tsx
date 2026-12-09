@@ -289,7 +289,7 @@ function MiniScrubber({
       >
         <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 overflow-hidden rounded-full bg-muted">
           <div
-            className="h-full rounded-full bg-foreground/80 transition-[width] duration-75"
+            className="h-full rounded-full bg-primary/80 transition-[width] duration-75"
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -314,7 +314,7 @@ function MiniScrubber({
           />
         ) : null}
         <span
-          className="pointer-events-none absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background bg-foreground shadow group-hover:scale-110"
+          className="pointer-events-none absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background bg-primary shadow group-hover:scale-110"
           style={{ left: `${pct}%` }}
         />
       </div>
@@ -1312,7 +1312,7 @@ function Player({
               className={cn(
                 "shrink-0 px-2.5 py-1.5 disabled:opacity-40",
                 view === id
-                  ? "bg-foreground text-background"
+                  ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -1344,7 +1344,7 @@ function Player({
             <button
               type="button"
               onClick={toggle}
-              className="inline-flex size-9 items-center justify-center rounded-full bg-foreground text-background sm:size-8"
+              className="inline-flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground sm:size-8"
               aria-label={playing ? "Pause" : "Play"}
             >
               {playing ? (
@@ -2155,7 +2155,7 @@ function Editor({
             className={cn(
               "inline-flex size-9 shrink-0 items-center justify-center rounded-full border",
               magnet
-                ? "border-foreground bg-foreground text-background"
+                ? "border-primary bg-primary text-primary-foreground"
                 : "border-border text-muted-foreground hover:text-foreground",
             )}
             aria-label="Magnet snap"
@@ -2169,7 +2169,7 @@ function Editor({
             className={cn(
               "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-2 text-xs font-medium sm:px-3",
               showTimeline
-                ? "border-foreground bg-foreground text-background"
+                ? "border-primary bg-primary text-primary-foreground"
                 : "border-border text-muted-foreground hover:text-foreground",
             )}
             aria-pressed={showTimeline}
@@ -2199,7 +2199,7 @@ function Editor({
             className={cn(
               "hidden shrink-0 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-medium disabled:opacity-50 md:inline-flex",
               unsaved || savedKey === null
-                ? "border-foreground bg-foreground text-background"
+                ? "border-primary bg-primary text-primary-foreground"
                 : "border-border text-muted-foreground hover:bg-muted/40",
             )}
             title="Save edit locally to disk (⌘S). Keeps cuts, graphics, and B-roll so reloads don’t wipe your pass."
@@ -2240,7 +2240,7 @@ function Editor({
             className={cn(
               "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-2 text-xs font-medium disabled:opacity-40 sm:px-3",
               aiOptimal
-                ? "border-foreground bg-foreground text-background"
+                ? "border-primary bg-primary text-primary-foreground"
                 : "border-border hover:bg-muted/40",
             )}
             title="Claude rebuilds the cut + graphics for the strongest take, then renders. Current edit is saved as a version first."
@@ -2486,7 +2486,7 @@ function Editor({
                 className={cn(
                   "inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-2 text-sm transition-colors sm:px-3",
                   panel === p.id
-                    ? "bg-foreground text-background shadow-sm"
+                    ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                 )}
               >
@@ -2589,10 +2589,10 @@ function Editor({
                         className={cn(
                           "relative rounded-md border px-2 py-1 text-sm transition-colors",
                           selected === i
-                            ? "border-foreground ring-2 ring-foreground/20"
+                            ? "border-primary ring-2 ring-primary/20"
                             : "border-transparent",
                           activeWord === i && !cut
-                            ? "bg-foreground text-background"
+                            ? "bg-primary text-primary-foreground"
                             : emph
                               ? "bg-yellow-300/70 text-black"
                               : "bg-muted/50 hover:bg-muted",
@@ -2759,7 +2759,7 @@ function Editor({
           <button
             type="button"
             onClick={() => transportRef.current?.toggle()}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-foreground text-background"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
             aria-label="Play or pause"
           >
             <Play className="size-4 translate-x-px" fill="currentColor" />
@@ -2771,7 +2771,7 @@ function Editor({
             className={cn(
               "inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border px-3 text-sm font-medium disabled:opacity-50",
               unsaved || savedKey === null
-                ? "border-foreground bg-foreground text-background"
+                ? "border-primary bg-primary text-primary-foreground"
                 : "border-border text-muted-foreground",
             )}
           >
@@ -2920,7 +2920,7 @@ export function EditingEditor() {
                 <button
                   type="button"
                   onClick={() => void openJob(j.jobId)}
-                  className="flex w-full items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-2.5 text-left hover:border-foreground/30"
+                  className="flex w-full items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-2.5 text-left hover:border-primary/30"
                 >
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium">{j.label}</span>

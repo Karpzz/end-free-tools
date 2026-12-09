@@ -14,7 +14,7 @@ function AgentBarsLogo() {
       {heights.map((h, i) => (
         <span
           key={i}
-          className="w-[5px] rounded-[1px] bg-foreground motion-reduce:animate-none animate-mockup-agent-logo-bar"
+          className="w-[5px] rounded-[1px] bg-primary motion-reduce:animate-none animate-mockup-agent-logo-bar"
           style={{
             height: h,
             animationDelay: `${i * 0.22}s`,
@@ -169,7 +169,7 @@ export function MockupGenerationAgentPanel({
             {statusLabel}
           </span>
           <span
-            className="size-2 shrink-0 rounded-full bg-foreground motion-reduce:opacity-80 animate-mockup-agent-pulse"
+            className="size-2 shrink-0 rounded-full bg-primary motion-reduce:opacity-80 animate-mockup-agent-pulse"
             aria-hidden
           />
         </div>
@@ -199,7 +199,7 @@ export function MockupGenerationAgentPanel({
               aria-label={progressLabel?.trim() || "Generation progress"}
             >
               <div
-                className="h-full rounded-full bg-foreground transition-[width] duration-500 ease-out motion-reduce:transition-none"
+                className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out motion-reduce:transition-none"
                 style={{ width: `${clampedPercent}%` }}
               />
             </div>
@@ -261,7 +261,7 @@ export function MockupGenerationAgentPanel({
             {[0.92, 0.72, 0.84, 0.56].map((w, idx) => (
               <div
                 key={idx}
-                className="h-2 rounded-full bg-foreground/10 animate-mockup-agent-shimmer motion-reduce:animate-none"
+                className="h-2 rounded-full bg-primary/10 animate-mockup-agent-shimmer motion-reduce:animate-none"
                 style={{
                   width: `${w * 100}%`,
                   animationDelay: `${idx * 0.15}s`,

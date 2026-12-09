@@ -241,8 +241,8 @@ export function ClipGenResults() {
                   className={cn(
                     "flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition",
                     active === i
-                      ? "border-foreground bg-foreground text-background"
-                      : "border-border hover:border-foreground/40",
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border hover:border-primary/40",
                   )}
                 >
                   <span
@@ -269,7 +269,7 @@ export function ClipGenResults() {
                       className={cn(
                         "text-[11px]",
                         active === i
-                          ? "text-background/70"
+                          ? "text-primary-foreground/70"
                           : "text-muted-foreground",
                       )}
                     >
@@ -287,7 +287,7 @@ export function ClipGenResults() {
                       className={cn(
                         "shrink-0 rounded-lg border p-2",
                         active === i
-                          ? "border-background/30 text-background/80 hover:text-background"
+                          ? "border-background/30 text-background/80 hover:text-primary-foreground"
                           : "border-border text-muted-foreground hover:text-foreground",
                       )}
                       aria-label="Download"

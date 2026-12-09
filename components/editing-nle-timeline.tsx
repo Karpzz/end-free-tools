@@ -420,7 +420,7 @@ export function NleTimeline({
                     key={i}
                     className={cn(
                       "pointer-events-none absolute top-1.5 h-7 rounded-sm",
-                      doc.emphasis.includes(i) ? "bg-yellow-400/80" : "bg-foreground/25",
+                      doc.emphasis.includes(i) ? "bg-yellow-400/80" : "bg-primary/25",
                     )}
                     style={{ left: px(w.start), width: Math.max(2, px(w.end) - px(w.start)) }}
                   />

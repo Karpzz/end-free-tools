@@ -179,7 +179,7 @@ export function OnboardingHeroChat() {
                 onClick={() => setCitation((c) => !c)}
                 className={cn(
                   "relative inline-flex h-[22px] w-[38px] shrink-0 rounded-full border border-border/60 transition-colors focus-visible:ring-2 focus-visible:ring-foreground/25 focus-visible:outline-none",
-                  citation ? "bg-foreground" : "bg-muted",
+                  citation ? "bg-primary" : "bg-muted",
                 )}
               >
                 <span
@@ -197,7 +197,7 @@ export function OnboardingHeroChat() {
               disabled={!canSend}
               onClick={handleSend}
               className={cn(
-                "flex size-8 shrink-0 items-center justify-center rounded-full bg-foreground text-background shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-35",
+                "flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-35",
               )}
               aria-label="Continue to clarifying questions"
             >
