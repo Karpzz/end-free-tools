@@ -1,0 +1,62 @@
+{
+  "businessInfo": {
+    "businessName": "OF Creators Studio",
+    "industry": "OF Creators",
+    "businessDescription": "We help OnlyFans and adult-creator brands grow with content systems, fan funnels, and offer packaging that turns attention into recurring subs and PPV revenue.",
+    "location": "International / Online",
+    "serviceArea": "International / Online",
+    "website": null,
+    "socialMedia": []
+  },
+  "websiteGoal": {
+    "mainGoal": "Generate leads and paid subscriptions",
+    "secondaryGoal": "Build a content machine that converts traffic into fans",
+    "primaryAction": "Join / Subscribe",
+    "ctaText": "Subscribe / DM"
+  },
+  "targetAudience": {
+    "idealCustomer": "OnlyFans creators, agencies, and faceless page operators who want predictable growth - more traffic, better retention, and higher PPV / tip revenue without burning out on random posting.",
+    "ageRange": "18–40",
+    "gender": "All",
+    "customerType": "Creators and creator agencies",
+    "problem": "Traffic is inconsistent, free social burns them out, and fans churn because there is no offer ladder, content calendar, or conversion path from tease → sub → PPV.",
+    "whyChooseYou": "Creator-native growth systems: hook-led short-form, fan chat scripts, PPV offer stacks, and retention loops built for adult platforms - not generic influencer advice."
+  },
+  "brandStyle": {
+    "hasLogo": true,
+    "brandColors": ["Black", "White", "Sky Blue"],
+    "websiteFeel": ["Bold", "Modern", "Premium", "Direct"]
+  },
+  "services": [
+    {
+      "name": "Content systems",
+      "description": "Hook frameworks, shoot plans, and posting cadence for free + paid platforms.",
+      "price": null
+    },
+    {
+      "name": "Fan funnel & chat",
+      "description": "Welcome sequences, upsell scripts, and retention plays that lift LTV.",
+      "price": null
+    },
+    {
+      "name": "PPV / offer packaging",
+      "description": "Bundles, drops, and pricing that convert curiosity into paid opens.",
+      "price": null
+    },
+    {
+      "name": "Traffic & teaser strategy",
+      "description": "Short-form and social teasers that send warm traffic to the paid page.",
+      "price": null
+    }
+  ],
+  "highlightedService": "Content systems",
+  "pages": {
+    "type": "Multi-page",
+    "recommendedPages": ["Home", "Services", "Results", "About", "Contact"]
+  },
+  "features": ["Lead capture form", "Testimonials", "Case studies", "CTA to subscribe"],
+  "contactSetup": {
+    "methods": ["Email", "Form", "DM"],
+    "formFields": ["Name", "Email", "Platforms you post on", "Monthly revenue range", "Main goal"]
+  }
+}

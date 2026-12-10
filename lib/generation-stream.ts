@@ -1,7 +1,7 @@
 /** Shared SSE progress protocol for free-tool generations. */
 
 export type GenerationProgress = {
-  /** 0–100. Only advances when real work finishes — never interpolated. */
+  /** 0–100. Only advances when real work finishes - never interpolated. */
   percent: number;
   label: string;
   stepIndex: number;

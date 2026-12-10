@@ -6,23 +6,30 @@ import {
   FileUp,
   Globe,
   MapPin,
+  Megaphone,
   Tags,
   Video,
   X,
+  type LucideIcon,
 } from "lucide-react";
-import { SiInstagram } from "react-icons/si";
+import { SiInstagram, SiTelegram } from "react-icons/si";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  isValidElement,
   useEffect,
   useRef,
   useState,
   type ComponentProps,
+  type ComponentType,
   type DragEvent,
+  type ReactNode,
 } from "react";
 
 import { MockupGenerationAgentPanel } from "@/components/mockup-generation-agent-panel";
+import { NichePickerModal } from "@/components/niche-picker-modal";
 import { Button } from "@/components/ui/button";
+import { nichePrefillToViralScriptsForm } from "@/lib/niche-json-to-tool-forms";
 import {
   importResearchFromFile,
   loadLastCompetitorResearchFromSession,
@@ -65,30 +72,6 @@ const emptyForm: ViralScriptsInput = {
   instagram: "",
 };
 
-const DEV_AUTOFILL: ViralScriptsInput = {
-  businessName: "Mr Illiquid",
-  niche: "Personal brand / content agency operator",
-  location: "International (English-speaking + agency builders abroad)",
-  audience:
-    "Young men ~18-30: agency builders, wanna-be operators, and comfortable young men who need lifestyle + lesson. They buy a man to follow, not entertainment.",
-  offer:
-    "Follow → Telegram community → coaching / agency systems / END Free Tools. One CTA per video.",
-  brandVoice:
-    "Direct, confrontational honesty, calm authority, proof over flex, one hard opinion per clip",
-  contentGoal: "leads",
-  platforms: "Instagram, TikTok, YouTube",
-  postingCapacity: "AI picks optimal",
-  useOperatorPlaybook: true,
-  seedAngles: "",
-  researchBrief: "",
-  telegramCta: "https://t.me/+H_QuNDNwFMxkYjQ8",
-  website: "",
-  youtube: "https://www.youtube.com/@MrIliquid",
-  instagram: "https://www.instagram.com/mr.iliquid/",
-};
-
-const isDev = process.env.NODE_ENV === "development";
-
 function Label({ children }: { children: React.ReactNode }) {
   return (
     <span className="block text-sm font-medium text-foreground">{children}</span>
@@ -99,20 +82,65 @@ function Hint({ children }: { children: React.ReactNode }) {
   return <p className="mt-1 text-xs text-muted-foreground">{children}</p>;
 }
 
-function FieldInput({
-  className,
-  ...props
-}: ComponentProps<"input">) {
+function IconFieldShell({
+  icon,
+  disabled,
+  children,
+}: {
+  icon: LucideIcon | ComponentType<{ className?: string }> | ReactNode;
+  disabled?: boolean;
+  children: ReactNode;
+}) {
+  let iconNode: ReactNode;
+  if (isValidElement(icon)) {
+    iconNode = icon;
+  } else {
+    const Icon = icon as ComponentType<{
+      className?: string;
+      strokeWidth?: number;
+    }>;
+    iconNode = <Icon className="size-4" strokeWidth={2} />;
+  }
+
   return (
-    <input
+    <div
       className={cn(
-        "mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none",
-        "placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40",
-        "disabled:opacity-50",
-        className,
+        "mt-1.5 flex items-center rounded-lg border border-border bg-background transition-[border-color,box-shadow]",
+        "focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/40",
+        disabled && "opacity-50",
       )}
-      {...props}
-    />
+    >
+      <span
+        className="flex shrink-0 items-center justify-center self-stretch border-r border-border px-3 text-muted-foreground"
+        aria-hidden
+      >
+        {iconNode}
+      </span>
+      {children}
+    </div>
+  );
+}
+
+function IconInput({
+  icon,
+  className,
+  disabled,
+  ...props
+}: ComponentProps<"input"> & {
+  icon: LucideIcon | ComponentType<{ className?: string }> | ReactNode;
+}) {
+  return (
+    <IconFieldShell icon={icon} disabled={disabled}>
+      <input
+        className={cn(
+          "min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-foreground outline-none",
+          "placeholder:text-muted-foreground disabled:cursor-not-allowed",
+          className,
+        )}
+        disabled={disabled}
+        {...props}
+      />
+    </IconFieldShell>
   );
 }
 
@@ -152,10 +180,30 @@ export function ViralScriptsTool() {
   const [researchLabel, setResearchLabel] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [hasSessionResearch, setHasSessionResearch] = useState(false);
+  const [nichePickerOpen, setNichePickerOpen] = useState(false);
+  const [nicheLoadingSlug, setNicheLoadingSlug] = useState<string | null>(null);
+  const [nicheApplyError, setNicheApplyError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const progressiveRef = useRef<ViralScriptsProgressivePayload | null>(null);
   const navigatedRef = useRef(false);
   const formSnapshotRef = useRef(form);
+
+  async function applyNicheSlug(slug: string) {
+    setNicheApplyError(null);
+    setNicheLoadingSlug(slug);
+    try {
+      const r = await fetch(`/api/niches/${encodeURIComponent(slug)}`);
+      if (!r.ok) throw new Error("bad response");
+      const json: unknown = await r.json();
+      setForm((prev) => nichePrefillToViralScriptsForm(json, prev));
+      setError(null);
+      setNichePickerOpen(false);
+    } catch {
+      setNicheApplyError("Could not load that niche. Try again.");
+    } finally {
+      setNicheLoadingSlug(null);
+    }
+  }
 
   const briefReady =
     form.businessName.trim().length > 1 &&
@@ -331,9 +379,10 @@ export function ViralScriptsTool() {
         <div className="mb-6">
           <Link
             href="/tools"
-            className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
           >
-            ← All tools
+            <span aria-hidden>←</span>
+            All Tools
           </Link>
         </div>
         <div className="flex min-h-[min(520px,calc(100dvh-8rem))] flex-col items-center justify-center gap-6 py-8">
@@ -370,12 +419,15 @@ export function ViralScriptsTool() {
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-8">
-      <Link
-        href="/tools"
-        className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-      >
-        ← All tools
-      </Link>
+      <div className="pb-1">
+        <Link
+          href="/tools"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+        >
+          <span aria-hidden>←</span>
+          All Tools
+        </Link>
+      </div>
 
       <form
         className="rounded-xl border border-border bg-card shadow"
@@ -400,7 +452,7 @@ export function ViralScriptsTool() {
                 Free tool
               </p>
               <h1 className="mt-1 text-xl font-light tracking-tight md:text-2xl">
-                Viral script & ideation
+                Viral Script & Ideation
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">
                 {formStep === 1
@@ -409,20 +461,19 @@ export function ViralScriptsTool() {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              {isDev ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="font-normal"
-                  onClick={() => {
-                    setForm(DEV_AUTOFILL);
-                    setError(null);
-                  }}
-                >
-                  Autofill · Mr Illiquid
-                </Button>
-              ) : null}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="font-normal"
+                disabled={loading}
+                onClick={() => {
+                  setNicheApplyError(null);
+                  setNichePickerOpen(true);
+                }}
+              >
+                Autofill (Choose Niche)
+              </Button>
               <span className="rounded-full border border-border px-3 py-1 text-[11px] tracking-wide text-muted-foreground uppercase">
                 <span className="font-medium text-emerald-600 dark:text-emerald-400">
                   Live
@@ -492,12 +543,11 @@ export function ViralScriptsTool() {
         <div className="space-y-5 px-5 py-6 md:px-6 md:py-8">
           {formStep === 1 ? (
             <>
-              <div>
-                <Label>Business / creator name</Label>
-                <div className="relative">
-                  <Building2 className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                  <FieldInput
-                    className="pl-10"
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <Label>Business / creator name</Label>
+                  <IconInput
+                    icon={Building2}
                     value={form.businessName}
                     onChange={(e) => update("businessName", e.target.value)}
                     placeholder="Mr Illiquid"
@@ -505,32 +555,36 @@ export function ViralScriptsTool() {
                     autoFocus
                   />
                 </div>
-              </div>
 
-              <div>
-                <Label>Niche</Label>
-                <div className="relative">
-                  <Tags className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                  <FieldInput
-                    className="pl-10"
+                <div>
+                  <Label>Niche</Label>
+                  <IconInput
+                    icon={Tags}
                     value={form.niche}
                     onChange={(e) => update("niche", e.target.value)}
                     placeholder="Personal brand / content agency operator"
                     required
                   />
                 </div>
-              </div>
 
-              <div>
-                <Label>Market / location</Label>
-                <div className="relative">
-                  <MapPin className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                  <FieldInput
-                    className="pl-10"
+                <div>
+                  <Label>Market / location</Label>
+                  <IconInput
+                    icon={MapPin}
                     value={form.location}
                     onChange={(e) => update("location", e.target.value)}
                     placeholder="International"
                     required
+                  />
+                </div>
+
+                <div>
+                  <Label>Brand voice</Label>
+                  <IconInput
+                    icon={Megaphone}
+                    value={form.brandVoice ?? ""}
+                    onChange={(e) => update("brandVoice", e.target.value)}
+                    placeholder="Direct, proof-first, one hard opinion..."
                   />
                 </div>
               </div>
@@ -552,15 +606,6 @@ export function ViralScriptsTool() {
                   placeholder="Follow -> Telegram -> apply / waitlist"
                 />
               </div>
-
-              <div>
-                <Label>Brand voice</Label>
-                <FieldInput
-                  value={form.brandVoice ?? ""}
-                  onChange={(e) => update("brandVoice", e.target.value)}
-                  placeholder="Direct, proof-first, one hard opinion..."
-                />
-              </div>
             </>
           ) : (
             <>
@@ -577,71 +622,64 @@ export function ViralScriptsTool() {
                 </p>
               </div>
 
-              <div>
-                <Label>Website (optional)</Label>
-                <Hint>
-                  Public site or link-in-bio - we scrape visible copy to ground
-                  scripts.
-                </Hint>
-                <div className="relative">
-                  <Globe className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                  <FieldInput
-                    className="pl-10"
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <Label>Website (optional)</Label>
+                  <Hint>
+                    Public site or link-in-bio - we scrape visible copy to ground
+                    scripts.
+                  </Hint>
+                  <IconInput
+                    icon={Globe}
                     type="url"
                     value={form.website ?? ""}
                     onChange={(e) => update("website", e.target.value)}
                     placeholder="https://"
                   />
                 </div>
-              </div>
 
-              <div>
-                <Label>Instagram (optional)</Label>
-                <Hint>
-                  @handle or profile URL - we pull recent reels and posts to
-                  match your voice and formats.
-                </Hint>
-                <div className="relative">
-                  <SiInstagram className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                  <FieldInput
-                    className="pl-10"
+                <div>
+                  <Label>Telegram / community CTA (optional)</Label>
+                  <Hint>
+                    Public channels (t.me/name) can be preview-scraped.
+                    Invite-only (+hash) links stay as CTAs.
+                  </Hint>
+                  <IconInput
+                    icon={<SiTelegram className="size-4" />}
+                    value={form.telegramCta ?? ""}
+                    onChange={(e) => update("telegramCta", e.target.value)}
+                    placeholder="https://t.me/..."
+                  />
+                </div>
+
+                <div>
+                  <Label>Instagram (optional)</Label>
+                  <Hint>
+                    @handle or profile URL - we pull recent reels and posts to
+                    match your voice and formats.
+                  </Hint>
+                  <IconInput
+                    icon={<SiInstagram className="size-4" />}
                     value={form.instagram ?? ""}
                     onChange={(e) => update("instagram", e.target.value)}
                     placeholder="@yourbrand or https://instagram.com/..."
                   />
                 </div>
-              </div>
 
-              <div>
-                <Label>YouTube channel (optional)</Label>
-                <Hint>
-                  Public @handle or channel URL - we pull recent titles via RSS
-                  when available.
-                </Hint>
-                <div className="relative">
-                  <Video className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                  <FieldInput
-                    className="pl-10"
+                <div>
+                  <Label>YouTube channel (optional)</Label>
+                  <Hint>
+                    Public @handle or channel URL - we pull recent titles via RSS
+                    when available.
+                  </Hint>
+                  <IconInput
+                    icon={Video}
                     type="url"
                     value={form.youtube ?? ""}
                     onChange={(e) => update("youtube", e.target.value)}
                     placeholder="https://youtube.com/@yourbrand"
                   />
                 </div>
-              </div>
-
-              <div>
-                <Label>Telegram / community CTA (optional)</Label>
-                <Hint>
-                  Public channels (t.me/name) can be preview-scraped. Invite-only
-                  (+hash) links are kept as CTAs but usually have no public
-                  posts.
-                </Hint>
-                <FieldInput
-                  value={form.telegramCta ?? ""}
-                  onChange={(e) => update("telegramCta", e.target.value)}
-                  placeholder="https://t.me/..."
-                />
               </div>
 
               <div>
@@ -819,6 +857,19 @@ export function ViralScriptsTool() {
           </div>
         </div>
       </form>
+
+      <NichePickerModal
+        open={nichePickerOpen}
+        onClose={() => {
+          if (!nicheLoadingSlug) setNichePickerOpen(false);
+        }}
+        onPick={(slug) => {
+          void applyNicheSlug(slug);
+        }}
+        loadingSlug={nicheLoadingSlug}
+        applyError={nicheApplyError}
+        description="Prefills the brief from our niche library. Existing channel links and research stay when the niche has none."
+      />
     </div>
   );
 }

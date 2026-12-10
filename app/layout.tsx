@@ -6,7 +6,7 @@ import { AppChrome } from "@/components/app-chrome";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
-/** Local files — Turbopack next/font/google was breaking Raleway multi-weight. */
+/** Local files - Turbopack next/font/google was breaking Raleway multi-weight. */
 const raleway = localFont({
   src: [
     {
@@ -44,10 +44,14 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+  "https://freesoftwaretooling.netlify.app";
+
+const OG_IMAGE = new URL("/icon-512.png?v=mi-1", SITE_URL).toString();
+
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://end.software",
-  ),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "END Free Tools",
     template: "%s | END Free Tools",
@@ -68,10 +72,19 @@ export const metadata: Metadata = {
   ],
   icons: {
     icon: [
-      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-512.png?v=mi-1", type: "image/png", sizes: "512x512" },
+      { url: "/icon.svg?v=mi-1", type: "image/svg+xml" },
+      { url: "/favicon.svg?v=mi-1", type: "image/svg+xml" },
+      { url: "/favicon.ico?v=mi-1", sizes: "any" },
     ],
-    shortcut: ["/icon.svg"],
-    apple: [{ url: "/icon.svg" }],
+    shortcut: ["/icon-512.png?v=mi-1"],
+    apple: [
+      {
+        url: "/apple-touch-icon.png?v=mi-1",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
   },
   openGraph: {
     type: "website",
@@ -79,12 +92,15 @@ export const metadata: Metadata = {
     title: "END Free Tools",
     description:
       "Free creator tools from END Software. Editing, scripts, clips, research.",
+    url: SITE_URL,
+    images: [{ url: OG_IMAGE, width: 512, height: 512 }],
   },
   twitter: {
     card: "summary",
     title: "END Free Tools",
     description:
       "Free creator tools from END Software. Editing, scripts, clips, research.",
+    images: [OG_IMAGE],
   },
 };
 

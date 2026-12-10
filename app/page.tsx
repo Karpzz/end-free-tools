@@ -1,7 +1,8 @@
+import { CommunityCta } from "@/components/community-cta";
 import { HeroSection } from "@/components/hero-section";
 import { HomeSky } from "@/components/home-sky";
-import { Integrations } from "@/components/integrations";
 import { LogosSection } from "@/components/logos-section";
+import { Testimonials } from "@/components/testimonials";
 import { WorkShowcase } from "@/components/work-showcase";
 
 export default function Home() {
@@ -14,10 +15,11 @@ export default function Home() {
         <div className="mx-auto w-full max-w-5xl px-4 md:px-8">
           <LogosSection />
         </div>
-        <WorkShowcase />
-        <section className="border-t border-border/80 bg-background py-14 md:py-20">
-          <Integrations />
+        <section className="border-t border-border/80 bg-background">
+          <WorkShowcase />
         </section>
+        <Testimonials />
+        <CommunityCta />
       </div>
     </div>
   );

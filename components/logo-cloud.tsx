@@ -1,65 +1,113 @@
+import { DecorIcon } from "@/components/decor-icon";
 import { cn } from "@/lib/utils";
 
-export const brandLogos = [
-  {
-    src: "/vendor-logos/nvidia-wordmark.svg",
-    alt: "Nvidia",
-  },
-  {
-    src: "/vendor-logos/supabase-wordmark.svg",
-    alt: "Supabase",
-  },
-  {
-    src: "/vendor-logos/openai-wordmark.svg",
-    alt: "OpenAI",
-  },
-  {
-    src: "/vendor-logos/turso-wordmark.svg",
-    alt: "Turso",
-  },
-  {
-    src: "/vendor-logos/vercel-wordmark.svg",
-    alt: "Vercel",
-  },
-  {
-    src: "/vendor-logos/github-wordmark.svg",
-    alt: "GitHub",
-  },
-  {
-    src: "/vendor-logos/claude-wordmark.svg",
-    alt: "Claude",
-  },
-  {
-    src: "/vendor-logos/clerk-wordmark.svg",
-    alt: "Clerk",
-  },
-] as const;
+type Logo = {
+  src: string;
+  alt: string;
+};
 
-/** Continuous grid lines (crosshair cells), matching editorial layout dividers. */
+/** Efferd logo-cloud-2 grid - alternating cells + corner crosses. */
 export function LogoCloud() {
   return (
-    <>
-      {brandLogos.map((logo, i) => (
-        <div
-          key={logo.alt}
-          className={cn(
-            "flex items-center justify-center bg-background px-4 py-10 md:py-12",
-            "border-b border-r border-border",
-            (i + 1) % 2 === 0 && "border-r-0",
-            (i + 1) % 4 === 0 && "md:border-r-0",
-          )}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            alt={logo.alt}
-            className="pointer-events-none h-4 max-w-[120px] select-none opacity-70 grayscale md:h-5 dark:brightness-0 dark:invert"
-            height={24}
-            loading="lazy"
-            src={logo.src}
-            width={120}
-          />
-        </div>
-      ))}
-    </>
+    <div className="grid grid-cols-2 border border-border md:grid-cols-4">
+      <LogoCard
+        className="relative border-r border-b border-border bg-secondary dark:bg-secondary/30"
+        logo={{
+          src: "/partner-logos/nvidia.svg",
+          alt: "Nvidia",
+        }}
+      >
+        <DecorIcon className="z-10" position="bottom-right" />
+      </LogoCard>
+
+      <LogoCard
+        className="border-b border-border md:border-r"
+        logo={{
+          src: "/partner-logos/supabase.svg",
+          alt: "Supabase",
+        }}
+      />
+
+      <LogoCard
+        className="relative border-r border-b border-border md:bg-secondary dark:md:bg-secondary/30"
+        logo={{
+          src: "/partner-logos/github.svg",
+          alt: "GitHub",
+        }}
+      >
+        <DecorIcon className="z-10" position="bottom-right" />
+        <DecorIcon className="z-10 hidden md:block" position="bottom-left" />
+      </LogoCard>
+
+      <LogoCard
+        className="relative border-b border-border bg-secondary md:bg-background dark:bg-secondary/30 md:dark:bg-background"
+        logo={{
+          src: "/partner-logos/openai.svg",
+          alt: "OpenAI",
+        }}
+      />
+
+      <LogoCard
+        className="relative border-r border-b border-border bg-secondary md:border-b-0 md:bg-background dark:bg-secondary/30 md:dark:bg-background"
+        logo={{
+          src: "/partner-logos/cursor.svg",
+          alt: "Cursor",
+        }}
+      >
+        <DecorIcon className="z-10 md:hidden" position="bottom-right" />
+      </LogoCard>
+
+      <LogoCard
+        className="border-b border-border bg-background md:border-r md:border-b-0 md:bg-secondary dark:md:bg-secondary/30"
+        logo={{
+          src: "/partner-logos/clerk.svg",
+          alt: "Clerk",
+        }}
+      />
+
+      <LogoCard
+        className="border-r border-border"
+        logo={{
+          src: "/partner-logos/claude.svg",
+          alt: "Claude",
+        }}
+      />
+
+      <LogoCard
+        className="bg-secondary dark:bg-secondary/30"
+        logo={{
+          src: "/partner-logos/vercel.svg",
+          alt: "Vercel",
+        }}
+      />
+    </div>
+  );
+}
+
+type LogoCardProps = React.ComponentProps<"div"> & {
+  logo: Logo;
+};
+
+function LogoCard({ logo, className, children, ...props }: LogoCardProps) {
+  return (
+    <div
+      className={cn(
+        "group flex items-center justify-center bg-background px-4 py-8 transition-colors duration-200 md:p-8",
+        "hover:bg-muted/70 dark:hover:bg-white/[0.04]",
+        className,
+      )}
+      {...props}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        alt={logo.alt}
+        className="pointer-events-none h-4 max-w-[120px] select-none object-contain opacity-70 grayscale transition duration-200 md:h-5 dark:brightness-0 dark:invert group-hover:scale-[1.04] group-hover:opacity-100 group-hover:grayscale-0 dark:group-hover:brightness-0 dark:group-hover:invert"
+        height={24}
+        loading="lazy"
+        src={logo.src}
+        width={120}
+      />
+      {children}
+    </div>
   );
 }

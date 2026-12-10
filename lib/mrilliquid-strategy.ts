@@ -149,7 +149,7 @@ export const MRILIQUID_FORMATS: StrategyFormat[] = [
     duration: "Reel 60-180s or vlog",
     cadence: "Weekly",
     description:
-      "Cars, travel, watches, meetings — each narrated with exactly one lesson.",
+      "Cars, travel, watches, meetings - each narrated with exactly one lesson.",
     hookPattern: "If you want my life, stop asking how. Ask what I did first.",
   },
   {
@@ -178,7 +178,7 @@ export const MRILIQUID_FORMATS: StrategyFormat[] = [
     duration: "Still / carousel",
     cadence: "Daily secondary",
     description:
-      "Stills and quotes clipped from recorded takes — no separate photo shoots.",
+      "Stills and quotes clipped from recorded takes - no separate photo shoots.",
     hookPattern: "One rule I enforce with every client, and it is non-negotiable.",
   },
   {

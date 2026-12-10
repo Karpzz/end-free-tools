@@ -174,7 +174,7 @@ export async function fetchInstagramProfileContent(
         ? postsSettled.reason.message
         : "posts failed";
     throw new Error(
-      `Instagram fetch failed — reels: ${reelErr}; posts: ${postErr}`,
+      `Instagram fetch failed - reels: ${reelErr}; posts: ${postErr}`,
     );
   }
 
@@ -198,7 +198,7 @@ export async function fetchInstagramUserInfo(
   if (!username) return null;
 
   const host = getIgRapidHost();
-  // 20251 accepts several query shapes — try the ones that match working feed endpoints.
+  // 20251 accepts several query shapes - try the ones that match working feed endpoints.
   const paramVariants = [
     { username_or_id: username },
     { username_or_id_or_url: username },
@@ -466,7 +466,7 @@ function readApiError(data: unknown): string | null {
   const o = data as Record<string, unknown>;
   for (const key of ["error", "message", "detail"]) {
     if (typeof o[key] === "string" && o[key]) {
-      // RapidAPI sometimes returns generic OK messages — ignore empty/noise
+      // RapidAPI sometimes returns generic OK messages - ignore empty/noise
       const msg = o[key] as string;
       if (/not found|required|invalid|denied|unauthorized|limit/i.test(msg)) {
         return msg;
@@ -711,10 +711,10 @@ export function formatIgProfileForPrompt(result: IgProfileFetchResult): {
     `Instagram @${result.username}`,
     `Fetched ${result.reels.length} reels (${result.reelsPages} page(s)) and ${result.posts.length} posts (${result.postsPages} page(s)) via instagram-scraper-20251.`,
     plays.length
-      ? `Plays — top ${Math.max(...plays).toLocaleString()} · avg ${Math.round(plays.reduce((a, b) => a + b, 0) / plays.length).toLocaleString()}`
+      ? `Plays - top ${Math.max(...plays).toLocaleString()} · avg ${Math.round(plays.reduce((a, b) => a + b, 0) / plays.length).toLocaleString()}`
       : null,
     likes.length
-      ? `Likes — top ${Math.max(...likes).toLocaleString()} · avg ${Math.round(likes.reduce((a, b) => a + b, 0) / likes.length).toLocaleString()}`
+      ? `Likes - top ${Math.max(...likes).toLocaleString()} · avg ${Math.round(likes.reduce((a, b) => a + b, 0) / likes.length).toLocaleString()}`
       : null,
     `${withCaptions.length} with captions · ${withVideo.length} with downloadable video.`,
   ]
@@ -734,7 +734,7 @@ export function formatIgProfileForPrompt(result: IgProfileFetchResult): {
       .filter(Boolean)
       .join(", ");
     const caption = m.caption
-      ? ` — "${clip(m.caption.replace(/\s+/g, " "), 160)}"`
+      ? ` - "${clip(m.caption.replace(/\s+/g, " "), 160)}"`
       : "";
     return `${m.url} (${stats})${caption}`;
   });

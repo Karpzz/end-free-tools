@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 const NICHE_DIR = path.join(process.cwd(), "data", "niches");
 
 function humanizeSlug(slug: string): string {
+  if (slug === "of-creators") return "OF Creators";
   return slug
     .split("-")
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
@@ -15,7 +16,8 @@ function humanizeSlug(slug: string): string {
     .replace(/\bCpa\b/i, "CPA")
     .replace(/\bMma\b/i, "MMA")
     .replace(/\bHvac\b/i, "HVAC")
-    .replace(/\bIv\b/i, "IV");
+    .replace(/\bIv\b/i, "IV")
+    .replace(/\bOf\b/, "OF");
 }
 
 export async function GET() {

@@ -15,11 +15,11 @@ cuts that should stay. Fewer is better. When unsure, **drop the cut** (keep the 
 
 ## Keep (approve)
 
-1. **Lead-in fluff** — silence / throat-clear / “uh” before the real open.
-2. **Trailing dead air** — empty hang after the thought lands.
-3. **Long awkward silence** — roughly ≥ 0.9–1.0s of nothing useful between words.
-4. **False starts** — same phrase restarted; keep the clean second take.
-5. **Big mistakes** — abandoned lines, long fumbles, clearly broken takes.
+1. **Lead-in fluff** - silence / throat-clear / “uh” before the real open.
+2. **Trailing dead air** - empty hang after the thought lands.
+3. **Long awkward silence** - roughly ≥ 0.9–1.0s of nothing useful between words.
+4. **False starts** - same phrase restarted; keep the clean second take.
+5. **Big mistakes** - abandoned lines, long fumbles, clearly broken takes.
 
 ## Reject (do not keep)
 

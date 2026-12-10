@@ -17,7 +17,7 @@ description: >
 
 ## Goal
 
-Turn source material into a **render-ready queue**: N mid-screen captions that advance the stated audience goal. Prefer the most useful lines — cut fluff, guru filler, and duplicate hooks.
+Turn source material into a **render-ready queue**: N mid-screen captions that advance the stated audience goal. Prefer the most useful lines - cut fluff, guru filler, and duplicate hooks.
 
 ## Sticky caption style (required)
 
@@ -26,7 +26,7 @@ These are **mr.iliquid-style soft mid captions**, not giant talking-head hooks:
 - Conversational, often lowercase feel (write natural speech; casing may be applied by the style pack).
 - **8–18 words**, meant to wrap into **3–6 centered lines** with about **4–5 words per line**.
 - Example shape: "when ur stressing about money but realize you've risked more money than most people your age have ever touched"
-- Prefer distilling `coverText` / `hook` / first spoken beat — never emit labels like `Hook:`, `Beats:`, `CTA:`, or numbered lists on screen.
+- Prefer distilling `coverText` / `hook` / first spoken beat - never emit labels like `Hook:`, `Beats:`, `CTA:`, or numbered lists on screen.
 - One idea per clip. No paragraph dumps.
 - Put newlines in `stickyText` when it helps line breaks (optional); otherwise the renderer wraps.
 
@@ -50,12 +50,12 @@ These are **mr.iliquid-style soft mid captions**, not giant talking-head hooks:
 4. Return **exactly `clipCount` clips** when the source supports it. For large batches (20–30), invent tight angle variations from the same source without repeating the same stickyText. If the source is too thin, return fewer and explain in `strategyNote`.
 5. Assign each clip a job: `reach` | `trust` | `proof` | `desire`.
 6. Set `durationSec` per clip (integer 6–24). Soft multi-line captions usually 9–14s; denser proof lines lean 12–18.
-7. `stickyText` is the on-screen caption (primary). `title` is the queue label only. `body` may hold a quieter second line if needed — keep total on-screen under ~18 words.
+7. `stickyText` is the on-screen caption (primary). `title` is the queue label only. `body` may hold a quieter second line if needed - keep total on-screen under ~18 words.
 8. Never use em dashes or en dashes.
 
 ## Rules
 
-1. Sticky text is the product — not a full script dump on screen.
+1. Sticky text is the product - not a full script dump on screen.
 2. No guru cosplay. Operator voice. True numbers only.
 3. Mix jobs across the batch when possible (don't ship a pure-reach batch).
 4. Prefer concrete language over vague motivation.

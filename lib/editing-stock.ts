@@ -467,7 +467,7 @@ export async function resolveStockThumb(
     const clips = await listPackClips(pack);
     const hit = clips.find((c) => c.code === id);
     if (!hit) return null;
-    // Absolute file URL for vision fetch — use public path via localhost relative resolve below.
+    // Absolute file URL for vision fetch - use public path via localhost relative resolve below.
     return hit.publicThumb
       ? path.join(process.cwd(), "public", hit.publicThumb.replace(/^\//, ""))
       : hit.absolute;
@@ -591,7 +591,7 @@ async function resolveDownload(
     const auth = { Authorization: `Client-ID ${key}`, "Accept-Version": "v1" };
     const p = await getJson<UnsplashPhoto>(`https://api.unsplash.com/photos/${id}`, auth);
     if (!p?.urls) return null;
-    // Required by Unsplash guidelines — ping download_location, then use CDN URL.
+    // Required by Unsplash guidelines - ping download_location, then use CDN URL.
     if (p.links?.download_location) {
       await getJson<unknown>(p.links.download_location, auth).catch(() => null);
     }
@@ -828,7 +828,7 @@ async function planMoments(args: {
       userPrompt: [
         `Pick up to ${max} moments in this ${duration.toFixed(1)}s talking video where cutting away to B-roll would SHOW what the speaker is describing.`,
         "Only pick moments that name something filmable: an object, place, action or scene. Skip abstract lines, the first 1.5s (hook) and the last 2s (CTA).",
-        "Primary B-roll library is @mr.iliquid (luxury cars, supercars, jets, garage, wealth lifestyle). Prefer queries that fit that pack when the line is about money, success, lifestyle, cars, travel, or flex — e.g. \"luxury supercar night drive\", \"private jet window\", \"bentley daily suv\".",
+        "Primary B-roll library is @mr.iliquid (luxury cars, supercars, jets, garage, wealth lifestyle). Prefer queries that fit that pack when the line is about money, success, lifestyle, cars, travel, or flex - e.g. \"luxury supercar night drive\", \"private jet window\", \"bentley daily suv\".",
         "Otherwise query: 3-6 words describing what is physically in the shot (\"woman typing laptop cafe\"). No abstract words (success, growth, mindset), no brand names, no \"cinematic\".",
         "start/end: seconds on the source timeline, 1.5-3s long, starting when the speaker says the thing. At least 3s between moments.",
         input.niche ? `Niche: ${input.niche}` : null,
@@ -855,7 +855,7 @@ async function planMoments(args: {
 async function thumbImage(
   option: StockOption,
 ): Promise<{ mediaType: ClaudeImage["mediaType"]; data: string } | null> {
-  // Local pack thumbs are relative (/style-refs/...) — read from disk, not fetch.
+  // Local pack thumbs are relative (/style-refs/...) - read from disk, not fetch.
   if (
     option.provider === "pack-mriliquid" ||
     option.provider === "pack-luxury" ||
@@ -924,13 +924,13 @@ async function rankByVision(moments: StockMoment[]): Promise<number[] | null> {
       userPrompt: [
         "Each image above is a B-roll candidate labelled with its moment (M1, M2, ...) and option number.",
         "For each moment choose the ONE option that looks best as a full-screen vertical cutaway.",
-        "Strongly prefer @mr.iliquid pack options (credit listed below) — lifestyle cars, jets, garage, wealth vibe — when they are present, even as mood cutaways that aren't a literal match.",
+        "Strongly prefer @mr.iliquid pack options (credit listed below) - lifestyle cars, jets, garage, wealth vibe - when they are present, even as mood cutaways that aren't a literal match.",
         "Reject watermarks, heavy burned-in captions/text, logos, collages, clip-art, or low quality. If nothing is good enough, return -1.",
         "",
         ...moments.map((m, i) => {
           const opts = m.options
             .slice(0, 5)
-            .map((o, oi) => `  option ${oi}: ${o.credit} — ${o.title}`)
+            .map((o, oi) => `  option ${oi}: ${o.credit} - ${o.title}`)
             .join("\n");
           return `M${i + 1}: wants "${m.query}"${m.reason ? ` (${m.reason})` : ""}\n${opts}`;
         }),

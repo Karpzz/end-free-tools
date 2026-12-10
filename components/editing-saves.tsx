@@ -31,7 +31,7 @@ type JobRow = {
 };
 
 function fmtDur(sec: number | null): string {
-  if (sec == null || !Number.isFinite(sec)) return "—";
+  if (sec == null || !Number.isFinite(sec)) return "-";
   const m = Math.floor(sec / 60);
   const s = Math.round(sec - m * 60);
   return `${m}:${String(s).padStart(2, "0")}`;
@@ -164,7 +164,7 @@ export function EditingSaves() {
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-medium">Batch ready · {batchIds.length} takes</p>
             <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-emerald-700 uppercase dark:text-emerald-400">
-              Claude styled
+              AI styled
             </span>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">

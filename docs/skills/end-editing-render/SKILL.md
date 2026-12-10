@@ -12,7 +12,7 @@ description: >
 ## Goal
 
 Never return a talking-only edit. Every stretch should feel visualized: karaoke
-captions PLUS real motion graphics timed to speech — CapCut / prompt-cards /
+captions PLUS real motion graphics timed to speech - CapCut / prompt-cards /
 tier-list energy, not flat text stickers.
 
 Match the **theme template** named in the prompt (density, palette, kinds, notes).
@@ -59,12 +59,12 @@ identical in preview and export. Kinds live in `lib/edit-graphics.ts`.
 | Data | `panel` | Full-width explainer with chart | `title`, `text` (badge), `items`, `values`, `unit` |
 | Lists | `checklist` / `steps` / `chips` | Points, a sequence, tags | `items` (2 to 4), `title` |
 | Type | `prompt` / `stack` / `underline` | Question card, kinetic phrase | `text` |
-| Type | `focus` | BYQ focus-frame-text clone — brackets tour `items` | `items` or `text` |
+| Type | `focus` | BYQ focus-frame-text clone - brackets tour `items` | `items` or `text` |
 | Type | `glass` | Aura / BYQ frosted glass type card | `text` |
-| Type | `rotate` | BYQ text-rotate clone — lime chip cycles words | `title` + `items` |
-| Type | `flip` | BYQ flip-word-reveal clone — split-flap scramble | `text`→`title` |
-| Type | `wall` | BYQ kinetic-type-wall clone — stacked marquees | `items`, `text` = lime row |
-| Type | `marker` | 21st text-highlight clone — marker bar under punch | `title` + `text` |
+| Type | `rotate` | BYQ text-rotate clone - lime chip cycles words | `title` + `items` |
+| Type | `flip` | BYQ flip-word-reveal clone - split-flap scramble | `text`→`title` |
+| Type | `wall` | BYQ kinetic-type-wall clone - stacked marquees | `items`, `text` = lime row |
+| Type | `marker` | 21st text-highlight clone - marker bar under punch | `title` + `text` |
 | Art | `cover` | Carousel cover (bold or polaroids) | `items` (lines), `text` (footer), `unit` bold\|polaroids |
 | Data | `split` | Top chat panel + before/after slots | `text` (/cmd), `items` [before,after], `unit` dark\|light |
 | Stickers | `endcard` | Headline, pill, handle outro | `title`, `items` [pill, @handle], `text` |
@@ -76,11 +76,11 @@ identical in preview and export. Kinds live in `lib/edit-graphics.ts`.
 
 `hookKicker` (small eyebrow) + `hookTitle` / `hookLines` (headline) show for the first ~2.2s.
 Prefer recipe form `"HOOK · headline"`. The editor **Hooks** tab edits both fields and sets
-`hookTemplate` — use `dual` (**Hook + headline**) for eyebrow-over-title. Drawn in
+`hookTemplate` - use `dual` (**Hook + headline**) for eyebrow-over-title. Drawn in
 `lib/edit-hooks.ts` so preview = export.
 
 Dwell 2.2 to 4s for Data/Lists/Art; **4.5–8s for `tier` / `panel`**. Max 2 on screen at once.
-No camera zooms — always return `zooms: []`.
+No camera zooms - always return `zooms: []`.
 
 ## Vision director (`lib/editing-director.ts`)
 
@@ -96,7 +96,7 @@ The first motion render uses the top idea per beat; the editor Ideas tab lists t
 - Hit SFX: `lib/edit-sfx.ts` synthesizes pop/whoosh/tick/boom/ding/riser and mixes under VO.
 - Caption **drops**: filler tokens (`um`, `uh`, `like`, …) are stripped from on-screen karaoke (HyperFrames drop/rail).
 - First render applies **common-sense cuts** only (`silenceCuts` + Claude refine):
-  long dead air, false starts, useless head/tail — not breath pauses or micro jump-cuts.
+  long dead air, false starts, useless head/tail - not breath pauses or micro jump-cuts.
   Soft ~5-frame xfade on joins. See `end-editing-cuts`.
 
 ## Director rules (curated from open video skills)
@@ -108,17 +108,17 @@ vertical-video-editing-skills / HyperFrames captions doctrine,
 plus short-form motion references from **BYQ Supply** (focus-frame, flip/stack reveal, badge punch, glass),
 **21st.dev** (wordmark / kinetic heroes), **Aura.build** (glass cards), and **Dribbble** social tickers / stickers.
 
-1. **One object changing** — fills, type-on, row stagger, ring progress, chips dropping into tier rows.
-2. **Word-locked beats** — popup `start` ~0.05–0.2s before the trigger word; never invent spoken text for captions/callouts/`hookTitle`.
-3. **Hold is the point** — charts, tier boards and panels need dwell; stickers can be shorter (~1.0s).
-4. **Stagger, don't dump** — checklist/chips/steps/tier chips reveal one beat apart via progress.
-5. **Safe zone** — keep cards off the mouth/eyes. Prompt cards high (y≈0.18–0.28); results mid; tier/panel centred high (x=0.5).
-6. **Behind-head** — when theme prefers it and a person is in frame, put one strong callout `depth: "behind"`.
-7. **Zooms** — always return `[]`. No camera punches.
+1. **One object changing** - fills, type-on, row stagger, ring progress, chips dropping into tier rows.
+2. **Word-locked beats** - popup `start` ~0.05–0.2s before the trigger word; never invent spoken text for captions/callouts/`hookTitle`.
+3. **Hold is the point** - charts, tier boards and panels need dwell; stickers can be shorter (~1.0s).
+4. **Stagger, don't dump** - checklist/chips/steps/tier chips reveal one beat apart via progress.
+5. **Safe zone** - keep cards off the mouth/eyes. Prompt cards high (y≈0.18–0.28); results mid; tier/panel centred high (x=0.5).
+6. **Behind-head** - when theme prefers it and a person is in frame, put one strong callout `depth: "behind"`.
+7. **Zooms** - always return `[]`. No camera punches.
 8. **No em/en dashes** in on-screen strings. Preserve natural casing (Look settings handle uppercase).
-9. **Brand accent** — use theme palette hex on popups/callouts.
-10. **Prompt → result pairs** — when using Prompt Cards, schedule `prompt` then a result kind ~1s later; close with `cta` when they ask to follow.
-11. **CTA** — if `input.cta` is set, append a follow card in the last ~3s.
+9. **Brand accent** - use theme palette hex on popups/callouts.
+10. **Prompt → result pairs** - when using Prompt Cards, schedule `prompt` then a result kind ~1s later; close with `cta` when they ask to follow.
+11. **CTA** - if `input.cta` is set, append a follow card in the last ~3s.
 
 Full notes: `references/motion-patterns.md` and `references/SOURCES.md`.
 

@@ -94,7 +94,7 @@ function formatResultBrief(
     lines.push("Publish angles (hooks):");
     for (const a of result.recommendedAngles) {
       lines.push(
-        `- ${a.title} [${a.funnel}/${a.format || "short"}]: "${a.hook}" — CTA: ${a.cta || "n/a"}`,
+        `- ${a.title} [${a.funnel}/${a.format || "short"}]: "${a.hook}" - CTA: ${a.cta || "n/a"}`,
       );
     }
     lines.push("");

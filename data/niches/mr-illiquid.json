@@ -1,0 +1,50 @@
+{
+  "businessInfo": {
+    "businessName": "Mr Illiquid",
+    "industry": "Personal brand / content agency operator",
+    "businessDescription": "Not a guru. An operator building in public who says what he actually thinks. Agency systems, content playbooks, Telegram community, and the path into coaching / END Free Tools.",
+    "location": "International (English-speaking + agency builders abroad)",
+    "serviceArea": "International / Online",
+    "website": null,
+    "socialMedia": [
+      "https://www.instagram.com/mr.iliquid/",
+      "https://www.tiktok.com/@mr.iliquid",
+      "https://www.youtube.com/@MrIliquid",
+      "https://t.me/+H_QuNDNwFMxkYjQ8"
+    ]
+  },
+  "websiteGoal": {
+    "mainGoal": "Generate leads into Telegram and applications",
+    "secondaryGoal": "Build operator authority with proof over flex",
+    "primaryAction": "Join Telegram",
+    "ctaText": "Join the Telegram"
+  },
+  "targetAudience": {
+    "idealCustomer": "Young men ~18–30 who want money, status, and a man to model. Three segments: agency builders copying the system; wanna-be operators who need standards; comfortable young men who respond to lifestyle only when a lesson is attached.",
+    "ageRange": "18–30",
+    "gender": "Primarily men",
+    "customerType": "Agency builders and aspiring operators",
+    "problem": "They want a real operator to follow, not entertainment. Most content is empty flex or soft teaching with no proof. They need defensible opinions, numbers, scripts, and a clear next step (Telegram / apply).",
+    "whyChooseYou": "Build-in-public operator: Tate-level directness in delivery, Gadzi-level structure in teaching, with real companies, revenue, and systems underneath. Proof and standards over controversy."
+  },
+  "brandStyle": {
+    "hasLogo": true,
+    "brandColors": ["Black", "White"],
+    "websiteFeel": ["Bold", "Direct", "Premium", "Confrontational"]
+  },
+  "services": [
+    { "name": "Telegram community", "description": "Daily operator contact and playbooks.", "price": null },
+    { "name": "Agency systems / coaching", "description": "Offers, outreach, pricing, client acquisition.", "price": null },
+    { "name": "END Free Tools", "description": "Content and research tools for operators.", "price": null }
+  ],
+  "highlightedService": "Telegram community",
+  "pages": {
+    "type": "Multi-page",
+    "recommendedPages": ["Home", "About", "Community", "Apply", "Contact"]
+  },
+  "features": ["Telegram CTA", "Proof screenshots", "Lead capture", "Application form"],
+  "contactSetup": {
+    "methods": ["Telegram", "DM", "Form"],
+    "formFields": ["Name", "Instagram", "What you're building", "Monthly revenue"]
+  }
+}

@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 function dash(s: string | undefined | null): string {
   const t = typeof s === "string" ? s.trim() : "";
-  return t.length ? t : "—";
+  return t.length ? t : "-";
 }
 
 function BoolLine({ label, value }: { label: string; value: boolean }) {
@@ -36,7 +36,7 @@ function Field({
 
 function Chips({ items }: { items: string[] }) {
   if (!items.length) {
-    return <span className="text-muted-foreground">—</span>;
+    return <span className="text-muted-foreground">-</span>;
   }
   return (
     <ul className="flex flex-wrap gap-1.5">
@@ -53,7 +53,7 @@ function Chips({ items }: { items: string[] }) {
 }
 
 function goalLabel(v: BriefFormState["mainGoal"]): string {
-  if (!v) return "—";
+  if (!v) return "-";
   const m: Record<string, string> = {
     leads: "Leads / inquiries",
     appointments: "Book appointments",
@@ -65,7 +65,7 @@ function goalLabel(v: BriefFormState["mainGoal"]): string {
 }
 
 function actionLabel(v: BriefFormState["visitorAction"]): string {
-  if (!v) return "—";
+  if (!v) return "-";
   const m: Record<string, string> = {
     call: "Call",
     book: "Book online",
@@ -77,7 +77,7 @@ function actionLabel(v: BriefFormState["visitorAction"]): string {
 }
 
 function contentPrefLabel(v: BriefFormState["contentPreference"]): string {
-  if (!v) return "—";
+  if (!v) return "-";
   const m: Record<string, string> = {
     "write-all": "Client provides copy",
     stock: "Stock imagery preferred",
@@ -87,7 +87,7 @@ function contentPrefLabel(v: BriefFormState["contentPreference"]): string {
 }
 
 function previewLabel(v: BriefFormState["previewKind"]): string {
-  if (!v) return "—";
+  if (!v) return "-";
   const m: Record<string, string> = {
     desktop: "Desktop mockups",
     mobile: "Mobile mockups",
@@ -99,7 +99,7 @@ function previewLabel(v: BriefFormState["previewKind"]): string {
 function yn(v: "" | "yes" | "no"): string {
   if (v === "yes") return "Yes";
   if (v === "no") return "No";
-  return "—";
+  return "-";
 }
 
 function Section({
@@ -194,7 +194,7 @@ export function AdminLeadBreakdown({
 
       <Section title="Services / products">
         <Field label="Highlighted service">
-          {p.services.find((s) => s.id === p.highlightServiceId)?.name ?? "—"}
+          {p.services.find((s) => s.id === p.highlightServiceId)?.name ?? "-"}
         </Field>
         <div className="space-y-2 pt-1">
           <div className="text-muted-foreground text-xs font-medium uppercase tracking-wide">
@@ -253,7 +253,7 @@ export function AdminLeadBreakdown({
             ? "One-page"
             : p.siteStructure === "multi-page"
               ? "Multi-page"
-              : "—"}
+              : "-"}
         </Field>
         <Field label="Pages to include">
           <Chips items={p.pages} />
@@ -285,7 +285,7 @@ export function AdminLeadBreakdown({
             ? "Yes"
             : p.previewBeforeBuild === "no"
               ? "No"
-              : "—"}
+              : "-"}
         </Field>
       </Section>
 

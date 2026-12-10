@@ -357,7 +357,7 @@ export function IdeasPanel({
       <section className="space-y-3">
         <SectionTitle hint={`${GRAPHIC_TEMPLATES.length} ports`}>Clone library</SectionTitle>
         <p className="text-xs text-muted-foreground">
-          Kinetic · Highlight · Glass · Social — SVG motion clocks, same in export. Drop any at the playhead; AI ideas prefer these kinds.
+          Kinetic · Highlight · Glass · Social - SVG motion clocks, same in export. Drop any at the playhead; AI ideas prefer these kinds.
         </p>
         <div className="flex flex-wrap gap-1.5">
           <SmallBtn active={cloneSource === "all"} onClick={() => setCloneSource("all")}>
@@ -471,7 +471,7 @@ export function IdeasPanel({
             <p className="font-medium">Watching your take</p>
             <p className="text-xs text-muted-foreground">
               Pulling a frame from each part, reading what is said, and designing graphics that fit
-              around you — including BYQ / 21st / Aura clone kinds. About a minute.
+              around you - including BYQ / 21st / Aura clone kinds. About a minute.
             </p>
           </div>
         </div>
@@ -480,7 +480,7 @@ export function IdeasPanel({
       {!plan && !loading ? (
         <div className="space-y-3 rounded-2xl border border-dashed border-border px-4 py-6 text-center">
           <Sparkles className="mx-auto size-5 text-muted-foreground" />
-          <p className="text-sm font-medium">AI ideas for every part — clones preferred</p>
+          <p className="text-sm font-medium">AI ideas for every part - clones preferred</p>
           <p className="mx-auto max-w-sm text-xs text-muted-foreground">
             The director leans on rotate, focus, flip, wall, glass, and marker ports when the line
             fits, plus stats and checklists when numbers land.
@@ -497,7 +497,7 @@ export function IdeasPanel({
 
       {plan && !plan.vision ? (
         <p className="text-xs text-muted-foreground">
-          These ideas come from the transcript only. Add a Claude API key to have frames analysed
+          These ideas come from the transcript only. Add an AI API key to have frames analysed
           for placement and illustrations.
         </p>
       ) : null}
@@ -900,7 +900,7 @@ function captionLookSampleStyle(partial: Partial<CaptionLook>): CSSProperties {
   return style;
 }
 
-/** Caption design — font, effect, colour, size, place. Words stay on the Captions tab. */
+/** Caption design - font, effect, colour, size, place. Words stay on the Captions tab. */
 export function TextPanel({
   doc,
   apply,
@@ -1013,7 +1013,7 @@ export function TextPanel({
         />
       </div>
 
-      {/* Visual type controls — sample the look, no hint walls. */}
+      {/* Visual type controls - sample the look, no hint walls. */}
       <div className="space-y-3">
         <div className="space-y-1.5">
           <p className="text-[11px] font-medium text-muted-foreground">Type</p>
@@ -1348,7 +1348,7 @@ export function HooksPanel({
         <div className="space-y-1 rounded-2xl border border-border bg-muted/15 p-3">
           <p className="text-xs font-medium">Duration</p>
           <p className="text-[11px] text-muted-foreground">
-            Letterbox Serif keeps the top-bar hook on for the entire cut — no timed exit.
+            Letterbox Serif keeps the top-bar hook on for the entire cut - no timed exit.
           </p>
         </div>
       ) : (
@@ -1411,7 +1411,7 @@ export function HooksPanel({
       </div>
       )}
 
-      {/* Customize — collapsed summary shows live look */}
+      {/* Customize - collapsed summary shows live look */}
       <Collapsible
         title="Customize"
         defaultOpen={false}
@@ -1789,7 +1789,7 @@ export function GraphicsPanel({
             <div className="sticky top-0 z-[1] space-y-0.5 border-b border-border/60 bg-muted px-3 py-2.5">
               <p className="text-xs font-medium">Cloned templates</p>
               <p className="text-[11px] text-muted-foreground">
-                Kinetic · Highlight · Glass · Social — tap a preview to add at the playhead.
+                Kinetic · Highlight · Glass · Social - tap a preview to add at the playhead.
               </p>
             </div>
             <div className="space-y-4 p-3">
@@ -1914,7 +1914,7 @@ export function GraphicsPanel({
                     {hidden ? (
                       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2">
                         <p className="text-[11px] text-amber-200">
-                          Timed inside a silence cut — it will never show in preview or export.
+                          Timed inside a silence cut - it will never show in preview or export.
                         </p>
                         <SmallBtn
                           onClick={() => {
@@ -2262,7 +2262,7 @@ export function GraphicsPanel({
                       <SmallBtn
                         active={c.depth === "behind"}
                         onClick={() => patchCallout(i, { depth: "behind" })}
-                        title="Person cutout — text goes behind your body"
+                        title="Person cutout - text goes behind your body"
                       >
                         Behind
                       </SmallBtn>
@@ -2802,7 +2802,7 @@ export function BrollPanel({
             Replacing <span className="font-medium">{replaceTarget.label || "clip"}</span>
             <span className="text-muted-foreground">
               {" "}
-              — {effectiveSource === "web" ? "web stock only" : "pack + web"} · pick below
+              - {effectiveSource === "web" ? "web stock only" : "pack + web"} · pick below
             </span>
           </p>
           <div className="flex flex-wrap gap-1">
@@ -3041,7 +3041,7 @@ export function BrollPanel({
               disabled={searching || !query.trim()}
               onClick={() => void runSearch(query, "web")}
               className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-2 text-sm font-medium disabled:opacity-40"
-              title="Search web stock only — skip local packs"
+              title="Search web stock only - skip local packs"
             >
               Web
             </button>
@@ -3108,8 +3108,8 @@ export function BrollPanel({
         <p className="text-xs text-muted-foreground">
           {replaceTarget
             ? effectiveSource === "web"
-              ? "Web stock only — same start/end and motion, footage swaps."
-              : "Keeps the same start/end and motion — only the footage changes."
+              ? "Web stock only - same start/end and motion, footage swaps."
+              : "Keeps the same start/end and motion - only the footage changes."
             : !packsOn || effectiveSource === "web"
               ? `Web only · ${provider ?? "Pexels · Unsplash · Pixabay · Openverse"}.`
               : `Prefers @mr.iliquid / @Luxury packs (dev), then ${provider ?? "stock"}. Paste an Instagram URL for pack slides.`}
@@ -3287,7 +3287,7 @@ export function ColorPanel({
   );
 }
 
-/** Viral BG music — off by default; export mixes a soft bed under VO. */
+/** Viral BG music - off by default; export mixes a soft bed under VO. */
 export function MusicPanel({
   doc,
   apply,
@@ -3344,7 +3344,7 @@ export function MusicPanel({
             <p className="text-sm font-medium">Now playing</p>
             <p className="mt-0.5 text-xs text-muted-foreground">
               {on
-                ? "Soft under the take — same bed goes into export."
+                ? "Soft under the take - same bed goes into export."
                 : "Off by default. Turn on to hear a bed under preview."}
             </p>
           </div>

@@ -1,6 +1,6 @@
 /**
  * Short hit SFX mixed under the voice track. Patterns adapted from Faryal
- * reel skills / tenfoldmarc (whoosh, pop, tick, boom, ding) — synthesised
+ * reel skills / tenfoldmarc (whoosh, pop, tick, boom, ding) - synthesised
  * with ffmpeg so we do not ship sample packs.
  */
 
@@ -88,7 +88,7 @@ export async function ensureSfxWav(dir: string, type: SfxType): Promise<string> 
   const out = path.join(dir, `sfx-${type}.wav`);
   if (await exists(out)) return out;
 
-  // Compact ffmpeg recipes — short, mono, 48k.
+  // Compact ffmpeg recipes - short, mono, 48k.
   const recipes: Record<SfxType, string[]> = {
     pop: [
       "-f",

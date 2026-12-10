@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
 
   const clips = await listPackClips(pack);
   const videos = clips.filter((c) => c.kind === "video");
-  // Full pack for View all — UI collapses the grid.
+  // Full pack for View all - UI collapses the grid.
   const sample = videos.map((c) => ({
     code: c.code,
     kind: c.kind,

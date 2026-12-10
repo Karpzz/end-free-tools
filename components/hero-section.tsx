@@ -7,7 +7,7 @@ import {
 import Link from "next/link";
 
 import { OnboardingHeroChat } from "@/components/onboarding-hero-chat";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export function HeroSection() {
@@ -48,7 +48,7 @@ export function HeroSection() {
             "group mx-auto flex w-fit items-center gap-3 rounded-full border bg-card px-3 py-1 shadow",
             "fade-in slide-in-from-bottom-10 animate-in fill-mode-backwards transition-all delay-500 duration-500 ease-out",
           )}
-          href="#work"
+          href="/work"
         >
           <HugeiconsIcon
             icon={Rocket01Icon}
@@ -84,14 +84,20 @@ export function HeroSection() {
         </div>
 
         <div className="fade-in slide-in-from-bottom-10 flex animate-in flex-row flex-wrap items-center justify-center gap-3 fill-mode-backwards pt-2 delay-300 duration-500 ease-out">
-          <Button className="rounded-full" size="lg" variant="secondary">
+          <Link
+            href="/tools"
+            className={cn(
+              buttonVariants({ size: "lg", variant: "secondary" }),
+              "rounded-full",
+            )}
+          >
             <HugeiconsIcon
               icon={SparklesIcon}
               strokeWidth={2.5}
               data-icon="inline-start"
             />{" "}
-            Join the waitlist
-          </Button>
+            Check our tools
+          </Link>
           <Button className="rounded-full" size="lg">
             Get started{" "}
             <HugeiconsIcon

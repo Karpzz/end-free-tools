@@ -1,5 +1,18 @@
 "use client";
 
+import {
+  Captions,
+  Eye,
+  EyeOff,
+  Film,
+  ImageIcon,
+  LayoutTemplate,
+  Music2,
+  Type,
+  Volume2,
+  ZoomIn,
+  type LucideIcon,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
@@ -8,6 +21,7 @@ import {
   normalizeRanges,
   round2,
   type EditDoc,
+  type EditLayers,
 } from "@/lib/edit-overlay";
 import {
   moveOverlaysWithLine,
@@ -29,7 +43,7 @@ type DragState = {
   bound?: { edge: "start" | "end"; fixed: number };
 };
 
-const LABEL_W = 88;
+const LABEL_W = 118;
 
 function fmt(t: number) {
   const m = Math.floor(t / 60);
@@ -38,13 +52,96 @@ function fmt(t: number) {
   return `${m}:${String(s).padStart(2, "0")}.${f}`;
 }
 
-function TrackLabel({ children }: { children: React.ReactNode }) {
+/** Deterministic fake waveform bars for a clip segment (mixer look, no decode). */
+function waveformBars(seed: number, count: number): number[] {
+  const out: number[] = [];
+  let x = (seed * 1103515245 + 12345) >>> 0;
+  for (let i = 0; i < count; i++) {
+    x = (x * 1664525 + 1013904223) >>> 0;
+    const n = (x % 1000) / 1000;
+    // Speech-like envelope: mid bars taller, edges softer.
+    const env = 0.35 + 0.65 * Math.sin((i / Math.max(1, count - 1)) * Math.PI);
+    out.push(0.18 + n * 0.82 * env);
+  }
+  return out;
+}
+
+function WaveformFill({
+  seed,
+  className,
+}: {
+  seed: number;
+  className?: string;
+}) {
+  const bars = useMemo(() => waveformBars(seed, 48), [seed]);
   return (
     <div
-      className="sticky left-0 z-10 flex shrink-0 items-center border-r border-border bg-card px-2 text-[10px] font-medium tracking-wide text-muted-foreground uppercase"
+      className={cn(
+        "pointer-events-none absolute inset-x-1 inset-y-1 flex items-center gap-px overflow-hidden",
+        className,
+      )}
+      aria-hidden
+    >
+      {bars.map((h, i) => (
+        <span
+          key={i}
+          className="min-w-[2px] flex-1 rounded-[1px] bg-white/85"
+          style={{ height: `${Math.round(h * 100)}%` }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function TrackHeader({
+  icon: Icon,
+  label,
+  visible = true,
+  onToggleVisible,
+}: {
+  icon: LucideIcon;
+  label: string;
+  visible?: boolean;
+  onToggleVisible?: () => void;
+}) {
+  return (
+    <div
+      className="sticky left-0 z-10 flex shrink-0 items-center gap-1.5 border-r border-border bg-card px-2"
       style={{ width: LABEL_W }}
     >
-      {children}
+      <Icon
+        className={cn(
+          "size-3.5 shrink-0",
+          visible ? "text-muted-foreground" : "text-muted-foreground/40",
+        )}
+        aria-hidden
+      />
+      <span
+        className={cn(
+          "min-w-0 flex-1 truncate text-[10px] font-medium tracking-wide uppercase",
+          visible ? "text-muted-foreground" : "text-muted-foreground/40 line-through",
+        )}
+      >
+        {label}
+      </span>
+      {onToggleVisible ? (
+        <button
+          type="button"
+          title={visible ? `Hide ${label}` : `Show ${label}`}
+          aria-pressed={visible}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleVisible();
+          }}
+          className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          {visible ? (
+            <Eye className="size-3.5" aria-hidden />
+          ) : (
+            <EyeOff className="size-3.5" aria-hidden />
+          )}
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -63,7 +160,7 @@ export function NleTimeline({
 }: {
   doc: EditDoc;
   t: number;
-  /** Seek to exact source time (timeline scrub — do not skip cuts). */
+  /** Seek to exact source time (timeline scrub - do not skip cuts). */
   onSeek: (t: number, play?: boolean, exact?: boolean) => void;
   selection: TimelineSelection | null;
   onSelect: (s: TimelineSelection | null) => void;
@@ -78,6 +175,8 @@ export function NleTimeline({
   const scrubbingRef = useRef(false);
   const dragRef = useRef<DragState | null>(null);
   const [drag, setDrag] = useState<DragState | null>(null);
+  /** Timeline-only hide for tracks without EditLayers flags. */
+  const [uiVisible, setUiVisible] = useState({ talkingHead: true, audio: true });
   const dur = Math.max(0.5, doc.durationSec);
   const widthPx = Math.max(640, dur * zoom);
   const kept = useMemo(() => keptRanges(doc.cuts, dur), [doc.cuts, dur]);
@@ -299,6 +398,13 @@ export function NleTimeline({
     seekAt(e.clientX);
   };
 
+  const toggleLayer = (key: keyof EditLayers) => {
+    onChange((d) => ({
+      ...d,
+      layers: { ...d.layers, [key]: !d.layers[key] },
+    }));
+  };
+
   const Clip = ({
     left,
     right,
@@ -310,6 +416,8 @@ export function NleTimeline({
     end,
     lineFrom,
     allowMove = true,
+    waveform = false,
+    seed = 1,
   }: {
     left: number;
     right: number;
@@ -321,6 +429,8 @@ export function NleTimeline({
     end: number;
     lineFrom?: { start: number; end: number };
     allowMove?: boolean;
+    waveform?: boolean;
+    seed?: number;
   }) => (
     <div
       role="button"
@@ -344,12 +454,17 @@ export function NleTimeline({
         background: color,
       }}
     >
+      {waveform ? <WaveformFill seed={seed} /> : null}
       <span
         className="absolute inset-y-0 left-0 z-10 w-2.5 cursor-ew-resize bg-white/40 hover:bg-white"
         title="Drag to trim in"
         onPointerDown={(e) => beginDrag(e, sel, "trim-start", start, end, lineFrom)}
       />
-      <span className="pointer-events-none block truncate px-3 py-0.5">{label}</span>
+      {!waveform ? (
+        <span className="pointer-events-none relative z-[1] block truncate px-3 py-0.5">
+          {label}
+        </span>
+      ) : null}
       <span
         className="absolute inset-y-0 right-0 z-10 w-2.5 cursor-ew-resize bg-white/40 hover:bg-white"
         title="Drag to trim out"
@@ -386,9 +501,14 @@ export function NleTimeline({
         onPointerCancel={endDrag}
       >
         <div style={{ width: widthPx + LABEL_W }} className="relative min-w-full">
-          {/* Ruler — click / drag to scrub exactly */}
+          {/* Ruler - click / drag to scrub exactly */}
           <div className="sticky top-0 z-30 flex h-7 border-b border-border bg-card">
-            <TrackLabel>Time</TrackLabel>
+            <div
+              className="sticky left-0 z-10 flex shrink-0 items-center border-r border-border bg-card px-2 text-[10px] font-medium tracking-wide text-muted-foreground uppercase"
+              style={{ width: LABEL_W }}
+            >
+              Time
+            </div>
             <div
               className="relative h-full flex-1 cursor-ew-resize"
               style={{ width: widthPx }}
@@ -409,9 +529,17 @@ export function NleTimeline({
           <div className="relative">
             {/* Captions / words */}
             <div className="flex h-10 border-b border-border/70">
-              <TrackLabel>Captions</TrackLabel>
+              <TrackHeader
+                icon={Captions}
+                label="Captions"
+                visible={doc.layers.captions}
+                onToggleVisible={() => toggleLayer("captions")}
+              />
               <div
-                className="relative h-full flex-1 cursor-pointer bg-muted/20"
+                className={cn(
+                  "relative h-full flex-1 cursor-pointer bg-muted/20 transition-opacity",
+                  !doc.layers.captions && "opacity-35",
+                )}
                 style={{ width: widthPx }}
                 onPointerDown={beginScrub}
               >
@@ -430,9 +558,17 @@ export function NleTimeline({
 
             {/* Callouts */}
             <div className="flex h-11 border-b border-border/70">
-              <TrackLabel>Text</TrackLabel>
+              <TrackHeader
+                icon={Type}
+                label="Text"
+                visible={doc.layers.callouts}
+                onToggleVisible={() => toggleLayer("callouts")}
+              />
               <div
-                className="relative h-full flex-1 cursor-pointer"
+                className={cn(
+                  "relative h-full flex-1 cursor-pointer transition-opacity",
+                  !doc.layers.callouts && "opacity-35",
+                )}
                 style={{ width: widthPx }}
                 onPointerDown={beginScrub}
               >
@@ -454,9 +590,17 @@ export function NleTimeline({
 
             {/* Graphics */}
             <div className="flex h-11 border-b border-border/70">
-              <TrackLabel>Graphics</TrackLabel>
+              <TrackHeader
+                icon={LayoutTemplate}
+                label="Graphics"
+                visible={doc.layers.popups}
+                onToggleVisible={() => toggleLayer("popups")}
+              />
               <div
-                className="relative h-full flex-1 cursor-pointer"
+                className={cn(
+                  "relative h-full flex-1 cursor-pointer transition-opacity",
+                  !doc.layers.popups && "opacity-35",
+                )}
                 style={{ width: widthPx }}
                 onPointerDown={beginScrub}
               >
@@ -465,7 +609,7 @@ export function NleTimeline({
                     key={i}
                     left={px(p.start)}
                     right={px(p.end)}
-                    color="#f97316"
+                    color="oklch(0.52 0.11 200)"
                     label={p.title || p.text || p.kind}
                     selected={selection?.kind === "popup" && selection.index === i}
                     sel={{ kind: "popup", index: i }}
@@ -478,9 +622,17 @@ export function NleTimeline({
 
             {/* B-roll */}
             <div className="flex h-11 border-b border-border/70">
-              <TrackLabel>B-roll</TrackLabel>
+              <TrackHeader
+                icon={ImageIcon}
+                label="B-roll"
+                visible={doc.layers.inserts}
+                onToggleVisible={() => toggleLayer("inserts")}
+              />
               <div
-                className="relative h-full flex-1 cursor-pointer"
+                className={cn(
+                  "relative h-full flex-1 cursor-pointer transition-opacity",
+                  !doc.layers.inserts && "opacity-35",
+                )}
                 style={{ width: widthPx }}
                 onPointerDown={beginScrub}
               >
@@ -502,9 +654,17 @@ export function NleTimeline({
 
             {/* Zooms */}
             <div className="flex h-10 border-b border-border/70">
-              <TrackLabel>Zooms</TrackLabel>
+              <TrackHeader
+                icon={ZoomIn}
+                label="Zooms"
+                visible={doc.layers.zooms}
+                onToggleVisible={() => toggleLayer("zooms")}
+              />
               <div
-                className="relative h-full flex-1 cursor-pointer"
+                className={cn(
+                  "relative h-full flex-1 cursor-pointer transition-opacity",
+                  !doc.layers.zooms && "opacity-35",
+                )}
                 style={{ width: widthPx }}
                 onPointerDown={beginScrub}
               >
@@ -541,9 +701,19 @@ export function NleTimeline({
 
             {/* Main talking head */}
             <div className="flex h-16 border-b border-border/70">
-              <TrackLabel>Talking head</TrackLabel>
+              <TrackHeader
+                icon={Film}
+                label="Talking head"
+                visible={uiVisible.talkingHead}
+                onToggleVisible={() =>
+                  setUiVisible((v) => ({ ...v, talkingHead: !v.talkingHead }))
+                }
+              />
               <div
-                className="relative h-full flex-1 cursor-pointer bg-[linear-gradient(90deg,rgba(0,0,0,0.06)_1px,transparent_1px)] dark:bg-[linear-gradient(90deg,rgba(255,255,255,0.06)_1px,transparent_1px)]"
+                className={cn(
+                  "relative h-full flex-1 cursor-pointer bg-[linear-gradient(90deg,rgba(0,0,0,0.06)_1px,transparent_1px)] transition-opacity dark:bg-[linear-gradient(90deg,rgba(255,255,255,0.06)_1px,transparent_1px)]",
+                  !uiVisible.talkingHead && "opacity-35",
+                )}
                 style={{
                   width: widthPx,
                   backgroundSize: `${zoom}px 100%`,
@@ -586,11 +756,19 @@ export function NleTimeline({
               </div>
             </div>
 
-            {/* Audio (visual only — baked in main clip) */}
-            <div className="flex h-9 border-b border-border/70">
-              <TrackLabel>Audio</TrackLabel>
+            {/* Audio waveform (visual only - baked into main clip) */}
+            <div className="flex h-11 border-b border-border/70">
+              <TrackHeader
+                icon={Volume2}
+                label="Audio"
+                visible={uiVisible.audio}
+                onToggleVisible={() => setUiVisible((v) => ({ ...v, audio: !v.audio }))}
+              />
               <div
-                className="relative h-full flex-1 cursor-pointer"
+                className={cn(
+                  "relative h-full flex-1 cursor-pointer transition-opacity",
+                  !uiVisible.audio && "opacity-35",
+                )}
                 style={{ width: widthPx }}
                 onPointerDown={beginScrub}
               >
@@ -599,7 +777,7 @@ export function NleTimeline({
                     key={`aud-${i}`}
                     left={px(line.start)}
                     right={px(line.end)}
-                    color="#0ea5e9"
+                    color="#16a34a"
                     label="Audio"
                     selected={selection?.kind === "main" && selection.index === i}
                     sel={{ kind: "main", index: i }}
@@ -607,27 +785,52 @@ export function NleTimeline({
                     end={line.end}
                     lineFrom={line}
                     allowMove={false}
+                    waveform
+                    seed={Math.round(line.start * 1000) + i * 17}
                   />
                 ))}
               </div>
             </div>
 
-            {/* SFX / music stub */}
-            <div className="flex h-9">
-              <TrackLabel>Music</TrackLabel>
+            {/* Music bed */}
+            <div className="flex h-11">
+              <TrackHeader
+                icon={Music2}
+                label="Music"
+                visible={doc.bgMusic}
+                onToggleVisible={() =>
+                  onChange((d) => ({ ...d, bgMusic: !d.bgMusic }), "bg-music-toggle")
+                }
+              />
               <div
-                className="relative h-full flex-1 cursor-pointer"
+                className={cn(
+                  "relative h-full flex-1 cursor-pointer transition-opacity",
+                  !doc.bgMusic && "opacity-35",
+                )}
                 style={{ width: widthPx }}
                 onPointerDown={beginScrub}
               >
-                <p className="pointer-events-none absolute inset-0 flex items-center px-3 text-[9px] text-muted-foreground">
-                  Drop a bed later · ducking under speech on export when set
-                </p>
+                {doc.bgMusic ? (
+                  <div
+                    className="absolute top-1 bottom-1 overflow-hidden rounded-md border border-black/20"
+                    style={{
+                      left: 0,
+                      width: widthPx,
+                      background: "#15803d",
+                    }}
+                  >
+                    <WaveformFill seed={4242} className="inset-x-2" />
+                  </div>
+                ) : (
+                  <p className="pointer-events-none absolute inset-0 flex items-center px-3 text-[9px] text-muted-foreground">
+                    Eye on to mix a viral bed · ducks under speech on export
+                  </p>
+                )}
               </div>
             </div>
           </div>
 
-          {/* Playhead — wide hit target, drag to scrub */}
+          {/* Playhead - wide hit target, drag to scrub */}
           <div
             className="absolute top-0 bottom-0 z-40 cursor-ew-resize touch-none"
             style={{ left: LABEL_W + playheadLeft - 10, width: 20 }}

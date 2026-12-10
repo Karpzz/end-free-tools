@@ -75,7 +75,7 @@ const PROPERTY_MAP_KEYS = new Set([
  * those before send; keep count guidance in the prompt instead.
  *
  * Important: keys inside `properties` / `$defs` are field names, not schema
- * keywords — never strip a property named `pattern`, `minimum`, etc.
+ * keywords - never strip a property named `pattern`, `minimum`, etc.
  */
 export function sanitizeAnthropicJsonSchema(schema: unknown): JsonSchema {
   return sanitizeNode(schema, "schema") as JsonSchema;
@@ -97,7 +97,7 @@ function sanitizeNode(
   const notes: string[] = [];
 
   for (const [key, value] of Object.entries(input)) {
-    // Property / def names are opaque — only sanitize their schema values.
+    // Property / def names are opaque - only sanitize their schema values.
     if (context === "propertyMap") {
       out[key] = sanitizeNode(value, "schema");
       continue;

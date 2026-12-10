@@ -17,7 +17,7 @@ export const HERO_STYLE_VARIANTS = [
   {
     title: "Typographic dominant",
     instruction:
-      "Desktop homepage HERO ONLY: typography-led asymmetric layout. Oversized serif headline lower-left quadrant, small sans subhead, gold text link or slim CTA. Small cropped premium image corner or thin horizontal slice only—image secondary. Huge white space. Flat UI mockup.",
+      "Desktop homepage HERO ONLY: typography-led asymmetric layout. Oversized serif headline lower-left quadrant, small sans subhead, gold text link or slim CTA. Small cropped premium image corner or thin horizontal slice only-image secondary. Huge white space. Flat UI mockup.",
     styleLock:
       "Match type-forward hero: asymmetric grid, oversized serif, imagery minimal/accent only.",
   },

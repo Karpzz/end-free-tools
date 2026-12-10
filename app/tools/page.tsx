@@ -1,13 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { PageShell } from "@/components/page-shell";
 import { ToolIcon } from "@/components/tool-icon";
 import { buttonVariants } from "@/components/ui/button";
 import { getLiveTools, getSoonTools, getVisibleTools } from "@/lib/tools";
 import { cn } from "@/lib/utils";
 
 export const metadata = {
-  title: "Free tools",
+  title: "Free Tools",
   description:
     "END Free Tools: competitor research, viral scripts, editing workflow, and more from END Software.",
 };
@@ -18,15 +19,7 @@ export default function ToolsPage() {
   const visible = getVisibleTools();
 
   return (
-    <div className="relative flex flex-1 flex-col overflow-hidden bg-background">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[420px] opacity-50 dark:opacity-70"
-      >
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(249,115,22,0.16),transparent_58%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.08),transparent_55%)]" />
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-background" />
-      </div>
-
+    <PageShell>
       <div className="relative mx-auto w-full max-w-5xl flex-1 px-4 py-14 md:px-6 md:py-20">
         <div className="flex flex-col gap-8 border-b border-border pb-12 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl space-y-4">
@@ -87,20 +80,20 @@ export default function ToolsPage() {
                 <Link
                   href={tool.href}
                   className={cn(
-                    "group flex h-full flex-col gap-5 border border-border bg-card/40 px-5 py-6 transition-colors",
-                    "hover:border-primary/25 hover:bg-card",
-                    "dark:bg-white/[0.02] dark:hover:bg-white/[0.04]",
+                    "group flex h-full flex-col gap-5 rounded-2xl border border-border bg-card px-5 py-6 shadow-sm shadow-black/5 transition-all",
+                    "hover:border-primary/30 hover:shadow-md hover:shadow-primary/10",
+                    "dark:bg-white/[0.02] dark:shadow-none dark:hover:bg-white/[0.04] dark:hover:shadow-none",
                   )}
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-background/80 transition-colors group-hover:border-primary/20 dark:bg-background/40">
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-muted/40 transition-colors group-hover:border-primary/25 group-hover:bg-accent dark:bg-background/40">
                       <ToolIcon
                         slug={tool.slug}
                         className="size-5"
                         muted={false}
                       />
                     </span>
-                    <span className="rounded-full border border-emerald-500/25 px-2 py-0.5 text-[10px] tracking-[0.14em] font-medium text-emerald-600 uppercase dark:text-emerald-400">
+                    <span className="rounded-full border border-emerald-600/20 bg-emerald-500/10 px-2 py-0.5 text-[10px] tracking-[0.14em] font-medium text-emerald-700 uppercase dark:border-emerald-500/25 dark:bg-transparent dark:text-emerald-400">
                       Live
                     </span>
                   </div>
@@ -153,10 +146,10 @@ export default function ToolsPage() {
             {soon.map((tool) => (
               <li
                 key={tool.slug}
-                className="flex h-full flex-col gap-4 border border-dashed border-border/80 bg-transparent px-5 py-6 opacity-80"
+                className="flex h-full flex-col gap-4 rounded-2xl border border-dashed border-border bg-muted/30 px-5 py-6 opacity-90 dark:bg-transparent dark:opacity-80"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border/70 bg-muted/20">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-card dark:bg-muted/20">
                     <ToolIcon slug={tool.slug} className="size-4" />
                   </span>
                   <span className="rounded-full border border-border px-2 py-0.5 text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
@@ -207,6 +200,6 @@ export default function ToolsPage() {
           </div>
         </section>
       </div>
-    </div>
+    </PageShell>
   );
 }

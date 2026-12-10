@@ -106,7 +106,7 @@ function shiftRange<T extends { start: number; end: number }>(
     if (it.start >= after - 0.001) {
       return { ...it, start: round2(it.start + delta), end: round2(it.end + delta) };
     }
-    // Overlaps the cut point — keep start, shift end if needed
+    // Overlaps the cut point - keep start, shift end if needed
     return { ...it, end: round2(Math.max(it.start + 0.05, it.end + delta)) };
   });
 }
@@ -182,7 +182,7 @@ export function splitDocAt(doc: EditDoc, t: number, sel: TimelineSelection | nul
   return clipAtPlayhead(doc, time);
 }
 
-/** Razor the talking-head (and its audio) at `t` — a 2-frame gap you can drag open. */
+/** Razor the talking-head (and its audio) at `t` - a 2-frame gap you can drag open. */
 export function clipAtPlayhead(doc: EditDoc, t: number): EditDoc {
   const time = round2(Math.max(0, Math.min(doc.durationSec, t)));
   if (doc.cuts.some((c) => time >= c.start && time < c.end)) return doc;
@@ -442,7 +442,7 @@ export function moveOverlaysWithLine(
   };
 }
 
-/** Phrase lines from word gaps — used as reorderable main-track segments. */
+/** Phrase lines from word gaps - used as reorderable main-track segments. */
 export function phraseLines(doc: EditDoc): EditRange[] {
   if (!doc.words.length) return [{ start: 0, end: doc.durationSec }];
   const lines: EditRange[] = [];

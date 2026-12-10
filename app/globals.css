@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Caption / hook type — END homepage (Raleway), mr.iliquid (Area + Neue Haas + Geist), White Pill (Inter). */
+/* Caption / hook type - END homepage (Raleway), mr.iliquid (Area + Neue Haas + Geist), White Pill (Inter). */
 @font-face {
   font-family: "Area Normal";
   font-style: normal;
@@ -149,73 +149,78 @@
 }
 
 :root {
-  /* Light: white + orange (warm ink for text, orange for brand/CTAs) */
-  --background: oklch(0.995 0.005 75);
-  --foreground: oklch(0.24 0.025 55);
-  --card: oklch(1 0.004 75);
-  --card-foreground: oklch(0.24 0.025 55);
-  --popover: oklch(1 0.004 75);
-  --popover-foreground: oklch(0.24 0.025 55);
-  --primary: oklch(0.68 0.19 48);
-  --primary-foreground: oklch(0.995 0.01 95);
-  --secondary: oklch(0.965 0.025 60);
-  --secondary-foreground: oklch(0.35 0.08 48);
-  --muted: oklch(0.965 0.02 60);
-  --muted-foreground: oklch(0.5 0.04 55);
-  --accent: oklch(0.95 0.05 55);
-  --accent-foreground: oklch(0.4 0.12 48);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.9 0.03 55);
-  --input: oklch(0.9 0.03 55);
-  --ring: oklch(0.72 0.16 48);
-  --chart-1: oklch(0.72 0.18 48);
-  --chart-2: oklch(0.62 0.14 40);
-  --chart-3: oklch(0.78 0.12 70);
-  --chart-4: oklch(0.55 0.1 35);
-  --chart-5: oklch(0.45 0.08 50);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0.01 70);
-  --sidebar-foreground: oklch(0.24 0.025 55);
-  --sidebar-primary: oklch(0.68 0.19 48);
-  --sidebar-primary-foreground: oklch(0.995 0.01 95);
-  --sidebar-accent: oklch(0.95 0.05 55);
-  --sidebar-accent-foreground: oklch(0.4 0.12 48);
-  --sidebar-border: oklch(0.9 0.03 55);
-  --sidebar-ring: oklch(0.72 0.16 48);
+  /*
+   * END Studio Light - cool daylight paper, graphite ink, teal signal.
+   * Hue ~250 neutrals (not cream). Primary = near-black brand CTAs.
+   * Accent/ring = soft aqua so actions read without orange or purple.
+   */
+  --background: oklch(0.985 0.005 250);
+  --foreground: oklch(0.17 0.022 260);
+  --card: oklch(0.997 0.002 250);
+  --card-foreground: oklch(0.17 0.022 260);
+  --popover: oklch(0.997 0.002 250);
+  --popover-foreground: oklch(0.17 0.022 260);
+  --primary: oklch(0.26 0.03 260);
+  --primary-foreground: oklch(0.99 0.004 250);
+  --secondary: oklch(0.955 0.01 245);
+  --secondary-foreground: oklch(0.28 0.025 260);
+  --muted: oklch(0.96 0.008 248);
+  --muted-foreground: oklch(0.48 0.02 255);
+  --accent: oklch(0.945 0.028 195);
+  --accent-foreground: oklch(0.32 0.055 205);
+  --destructive: oklch(0.52 0.2 25);
+  --border: oklch(0.895 0.012 250);
+  --input: oklch(0.895 0.012 250);
+  --ring: oklch(0.58 0.1 200);
+  --chart-1: oklch(0.52 0.11 200);
+  --chart-2: oklch(0.4 0.04 260);
+  --chart-3: oklch(0.68 0.08 185);
+  --chart-4: oklch(0.55 0.06 230);
+  --chart-5: oklch(0.35 0.03 255);
+  --radius: 0.8rem;
+  --sidebar: oklch(0.975 0.006 250);
+  --sidebar-foreground: oklch(0.17 0.022 260);
+  --sidebar-primary: oklch(0.26 0.03 260);
+  --sidebar-primary-foreground: oklch(0.99 0.004 250);
+  --sidebar-accent: oklch(0.945 0.028 195);
+  --sidebar-accent-foreground: oklch(0.32 0.055 205);
+  --sidebar-border: oklch(0.895 0.012 250);
+  --sidebar-ring: oklch(0.58 0.1 200);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* Mirror of studio light - cool night slate, same teal signal */
+  --background: oklch(0.16 0.015 260);
+  --foreground: oklch(0.96 0.008 250);
+  --card: oklch(0.2 0.016 260);
+  --card-foreground: oklch(0.96 0.008 250);
+  --popover: oklch(0.2 0.016 260);
+  --popover-foreground: oklch(0.96 0.008 250);
+  --primary: oklch(0.92 0.01 250);
+  --primary-foreground: oklch(0.2 0.02 260);
+  --secondary: oklch(0.26 0.018 260);
+  --secondary-foreground: oklch(0.96 0.008 250);
+  --muted: oklch(0.26 0.018 260);
+  --muted-foreground: oklch(0.72 0.02 250);
+  --accent: oklch(0.28 0.04 200);
+  --accent-foreground: oklch(0.92 0.03 195);
+  --destructive: oklch(0.68 0.18 22);
+  --border: oklch(0.96 0.01 250 / 12%);
+  --input: oklch(0.96 0.01 250 / 14%);
+  --ring: oklch(0.7 0.08 200);
+  --chart-1: oklch(0.72 0.1 195);
+  --chart-2: oklch(0.78 0.02 250);
+  --chart-3: oklch(0.62 0.06 220);
+  --chart-4: oklch(0.55 0.04 260);
+  --chart-5: oklch(0.42 0.03 255);
+  --sidebar: oklch(0.18 0.016 260);
+  --sidebar-foreground: oklch(0.96 0.008 250);
+  --sidebar-primary: oklch(0.78 0.08 195);
+  --sidebar-primary-foreground: oklch(0.16 0.02 260);
+  --sidebar-accent: oklch(0.28 0.04 200);
+  --sidebar-accent-foreground: oklch(0.92 0.03 195);
+  --sidebar-border: oklch(0.96 0.01 250 / 12%);
+  --sidebar-ring: oklch(0.7 0.08 200);
 }
 
 /* Softer cross-document feel when leaving home for /brief (View Transitions API). */
@@ -249,7 +254,7 @@
   }
 }
 
-/* Design Agent logo bars — subtle staggered EQ motion */
+/* Design Agent logo bars - subtle staggered EQ motion */
 @keyframes mockup-agent-logo-bar {
   0%,
   100% {
@@ -271,6 +276,25 @@
   }
 }
 
+@keyframes community-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes testimonials-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 @layer utilities {
   .animate-mockup-agent-pulse {
     animation: mockup-agent-pulse 1.4s ease-in-out infinite;
@@ -285,13 +309,25 @@
   .animate-prompt-caret {
     animation: prompt-caret 0.95s steps(1, end) infinite;
   }
+  .animate-community-float {
+    animation: community-float 6s ease-in-out infinite;
+  }
+  .animate-testimonials-marquee {
+    animation: testimonials-marquee 55s linear infinite;
+  }
+  .animate-testimonials-marquee-reverse {
+    animation: testimonials-marquee 65s linear infinite reverse;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-mockup-agent-pulse,
   .animate-mockup-agent-shimmer,
   .animate-mockup-agent-logo-bar,
-  .animate-prompt-caret {
+  .animate-prompt-caret,
+  .animate-community-float,
+  .animate-testimonials-marquee,
+  .animate-testimonials-marquee-reverse {
     animation: none !important;
   }
 }
@@ -301,14 +337,58 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
   }
   html {
     @apply font-sans;
   }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 28%, transparent);
+    color: var(--foreground);
+  }
 }
 
-/* Applied while the print dialog is open — catches sticky chrome browsers still paint */
+/* Light theme surfaces - cool paper wash + soft graphite elevation */
+html.light,
+:root:not(.dark) {
+  color-scheme: light;
+}
+
+html.light body,
+:root:not(.dark) body {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(
+      ellipse 85% 50% at 12% -12%,
+      color-mix(in oklab, oklch(0.72 0.08 200) 14%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse 70% 45% at 92% 0%,
+      color-mix(in oklab, oklch(0.55 0.04 260) 7%, transparent),
+      transparent 58%
+    );
+  background-attachment: fixed;
+}
+
+html.light .site-header,
+:root:not(.dark) .site-header {
+  background: color-mix(in oklab, var(--background) 82%, transparent);
+  border-bottom-color: color-mix(in oklab, var(--border) 85%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
+
+html.light .app-surface,
+:root:not(.dark) .app-surface {
+  background: color-mix(in oklab, var(--card) 96%, white);
+  border: 1px solid var(--border);
+  box-shadow:
+    0 1px 0 oklch(0.3 0.02 260 / 4%),
+    0 14px 36px -22px oklch(0.25 0.03 260 / 22%);
+}
+
+/* Applied while the print dialog is open - catches sticky chrome browsers still paint */
 html.is-printing .site-header,
 html.is-printing [data-site-header],
 html.is-printing .report-chrome {
@@ -360,7 +440,7 @@ html.is-printing .report-chrome {
     line-height: 1.45;
   }
 
-  /* —— Research report document layout —— */
+  /* -- Research report document layout -- */
   .research-report {
     max-width: none !important;
     width: 100% !important;
@@ -468,7 +548,7 @@ html.is-printing .report-chrome {
     text-decoration: none !important;
   }
 
-  /* Hairline borders — never full white on dark */
+  /* Hairline borders - never full white on dark */
   .research-report .border,
   .research-report .border-border,
   .research-report .border-b,
@@ -534,11 +614,56 @@ html.is-printing .report-chrome {
   }
 
   html:not(.dark):not([data-print-theme="dark"]) body {
-    background: oklch(0.995 0.005 75) !important;
-    color: oklch(0.24 0.025 55) !important;
+    background: oklch(0.985 0.005 250) !important;
+    color: oklch(0.17 0.022 260) !important;
   }
 
   html:not(.dark):not([data-print-theme="dark"]) .research-report .report-stats > div {
-    background-color: oklch(0.99 0 0) !important;
+    background-color: oklch(0.997 0.002 250) !important;
+  }
+}
+
+/* Clip Gen - inherit studio light tokens */
+html.light .clip-gen-workspace .clip-gen-shell,
+:root:not(.dark) .clip-gen-workspace .clip-gen-shell {
+  background: var(--card);
+  border-color: var(--border);
+  box-shadow:
+    0 1px 0 oklch(0.3 0.02 260 / 4%),
+    0 20px 44px -28px oklch(0.25 0.03 260 / 24%);
+}
+
+html.light .clip-gen-workspace .clip-gen-panel,
+:root:not(.dark) .clip-gen-workspace .clip-gen-panel {
+  background: color-mix(in oklab, var(--muted) 88%, var(--accent));
+  border-color: var(--border);
+}
+
+html.light .clip-gen-workspace .clip-gen-field,
+:root:not(.dark) .clip-gen-workspace .clip-gen-field {
+  background: var(--card);
+  border-color: var(--border);
+}
+
+html.light .clip-gen-workspace .clip-gen-divider,
+:root:not(.dark) .clip-gen-workspace .clip-gen-divider {
+  border-color: var(--border);
+}
+
+/* Clip Gen - mobile app chrome */
+.clip-gen-workspace {
+  min-height: 0;
+}
+
+@media (max-width: 767px) {
+  .clip-gen-workspace .clip-gen-shell {
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    box-shadow: none;
+  }
+
+  .clip-gen-workspace .clip-gen-safe-bottom {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
   }
 }

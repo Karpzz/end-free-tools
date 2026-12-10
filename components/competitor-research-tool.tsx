@@ -7,8 +7,18 @@ import {
   Megaphone,
   Tags,
   UserRound,
+  Wand2,
   type LucideIcon,
 } from "lucide-react";
+import {
+  FaAward,
+  FaCalendarCheck,
+  FaComments,
+  FaRobot,
+  FaCartShopping,
+  FaUsers,
+} from "react-icons/fa6";
+import type { IconType } from "react-icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -22,6 +32,7 @@ import {
 } from "react";
 
 import { MockupGenerationAgentPanel } from "@/components/mockup-generation-agent-panel";
+import { NichePickerModal } from "@/components/niche-picker-modal";
 import { consumeGenerationStream } from "@/lib/generation-stream";
 import { Button } from "@/components/ui/button";
 import {
@@ -34,6 +45,7 @@ import {
   type CompetitorResearchInput,
   type CompetitorResearchResult,
 } from "@/lib/competitor-research";
+import { nichePrefillToCompetitorResearchForm } from "@/lib/niche-json-to-tool-forms";
 import { cn } from "@/lib/utils";
 
 const RESEARCH_STEPS = [
@@ -60,14 +72,18 @@ const FORM_STEPS = [
   { id: "offer", label: "Offer & audience" },
 ] as const;
 
-const GOAL_OPTIONS = [
-  { id: CONTENT_GOAL_AI, label: "AI picks goal" },
-  { id: "leads", label: "Leads / DMs" },
-  { id: "bookings", label: "Bookings" },
-  { id: "sales", label: "Sales" },
-  { id: "authority", label: "Authority" },
-  { id: "recruiting", label: "Recruiting" },
-] as const;
+const GOAL_OPTIONS: {
+  id: string;
+  label: string;
+  Icon: IconType;
+}[] = [
+  { id: CONTENT_GOAL_AI, label: "AI picks goal", Icon: FaRobot },
+  { id: "leads", label: "Leads / DMs", Icon: FaComments },
+  { id: "bookings", label: "Bookings", Icon: FaCalendarCheck },
+  { id: "sales", label: "Sales", Icon: FaCartShopping },
+  { id: "authority", label: "Authority", Icon: FaAward },
+  { id: "recruiting", label: "Recruiting", Icon: FaUsers },
+];
 
 const CAPACITY_OPTIONS = [
   {
@@ -162,13 +178,13 @@ const PLATFORM_OPTIONS = [
   },
   { id: "TikTok", label: "TikTok", Icon: TikTokBrandIcon, iconOnly: false },
   { id: "YouTube", label: "YouTube", Icon: YouTubeBrandIcon, iconOnly: false },
-  { id: "X", label: "X", Icon: XBrandIcon, iconOnly: true },
   {
     id: "LinkedIn",
     label: "LinkedIn",
     Icon: LinkedInBrandIcon,
     iconOnly: false,
   },
+  { id: "X", label: "X", Icon: XBrandIcon, iconOnly: true },
   {
     id: "Telegram",
     label: "Telegram",
@@ -202,37 +218,6 @@ const emptyForm: CompetitorResearchInput = {
   },
 };
 
-const DEV_AUTOFILL: CompetitorResearchInput = {
-  businessName: "Mr Illiquid",
-  niche: "Personal brand / content agency operator",
-  nicheSlug: "marketing-agency",
-  location: "International (English-speaking + agency builders abroad)",
-  website: "https://t.me/+H_QuNDNwFMxkYjQ8",
-  knownCompetitors:
-    "Andrew Tate, Iman Gadzi, agency-build personal brands on IG/TikTok; Telegram community as primary funnel home",
-  platforms: "Instagram, TikTok, YouTube",
-  primaryOffer:
-    "Follow the operator in public: agency systems, content playbooks, and the path into coaching / END Free Tools / Telegram community. CTA stack is follow → Telegram → application.",
-  idealCustomer:
-    "Young men ~18–30 who want money, status, and a man to model. Three segments: agency builders copying the system in their country; wanna-be operators who need standards and direction; comfortable young men who respond to lifestyle only when a lesson is attached.",
-  customerProblem:
-    "They want a real operator to follow, not entertainment. Most content is either empty flex or soft teaching with no proof. They need defensible opinions, numbers, scripts, and a clear next step (Telegram / apply).",
-  uniqueAdvantage:
-    "Build-in-public operator: Tate-level directness in delivery, Gadzi-level structure in teaching, with real companies, revenue, and systems underneath. Not a guru persona - proof and standards over controversy.",
-  contentGoal: "leads",
-  postingCapacity: POSTING_CAPACITY_AI,
-  brandVoice:
-    "Direct, confrontational honesty, calm authority, one hard opinion per clip, proof over flex",
-  socialLinks: {
-    instagram: "https://www.instagram.com/mr.iliquid/",
-    tiktok: "https://www.tiktok.com/@mr.iliquid",
-    youtube: "https://www.youtube.com/@MrIliquid",
-    x: "",
-    linkedin: "",
-    telegram: "https://t.me/+H_QuNDNwFMxkYjQ8",
-  },
-};
-
 const SOCIAL_URL_FIELDS = [
   {
     platformId: "Instagram",
@@ -256,18 +241,18 @@ const SOCIAL_URL_FIELDS = [
     Icon: YouTubeBrandIcon,
   },
   {
-    platformId: "X",
-    key: "x",
-    label: "X profile URL",
-    placeholder: "https://x.com/yourbrand",
-    Icon: XBrandIcon,
-  },
-  {
     platformId: "LinkedIn",
     key: "linkedin",
     label: "LinkedIn page URL",
     placeholder: "https://linkedin.com/company/yourbrand",
     Icon: LinkedInBrandIcon,
+  },
+  {
+    platformId: "X",
+    key: "x",
+    label: "X profile URL",
+    placeholder: "https://x.com/yourbrand",
+    Icon: XBrandIcon,
   },
   {
     platformId: "Telegram",
@@ -277,8 +262,6 @@ const SOCIAL_URL_FIELDS = [
     Icon: TelegramBrandIcon,
   },
 ] as const;
-
-const isDev = process.env.NODE_ENV === "development";
 
 function parsePlatforms(value: string | undefined) {
   return (value ?? "")
@@ -436,10 +419,37 @@ export function CompetitorResearchTool() {
   const [apiDone, setApiDone] = useState(false);
   const [progressPercent, setProgressPercent] = useState<number | null>(null);
   const [progressLabel, setProgressLabel] = useState<string | null>(null);
+  const [nichePickerOpen, setNichePickerOpen] = useState(false);
+  const [nicheLoadingSlug, setNicheLoadingSlug] = useState<string | null>(null);
+  const [nicheApplyError, setNicheApplyError] = useState<string | null>(null);
   const resultRef = useRef<CompetitorResearchResult | null>(null);
   const evidenceRef = useRef<CompetitorResearchEvidence | null>(null);
   const navigatedRef = useRef(false);
   const formSnapshotRef = useRef(form);
+
+  async function applyNicheSlug(slug: string, label?: string) {
+    setNicheApplyError(null);
+    setNicheLoadingSlug(slug);
+    try {
+      const r = await fetch(`/api/niches/${encodeURIComponent(slug)}`);
+      if (!r.ok) throw new Error("bad response");
+      const json: unknown = await r.json();
+      const next = nichePrefillToCompetitorResearchForm(
+        json,
+        formSnapshotRef.current,
+        slug,
+      );
+      setForm(next);
+      setNicheQuery(next.niche || label?.trim() || "");
+      setError(null);
+      setStep(0);
+      setNichePickerOpen(false);
+    } catch {
+      setNicheApplyError("Could not load that niche. Try again.");
+    } finally {
+      setNicheLoadingSlug(null);
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -787,27 +797,23 @@ export function CompetitorResearchTool() {
                 Free tool
               </p>
               <h1 className="mt-1 text-xl font-light tracking-tight md:text-2xl">
-                Competitor research
+                Competitor Research
               </h1>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              {isDev ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="font-normal"
-                  disabled={loading}
-                  onClick={() => {
-                    setForm(DEV_AUTOFILL);
-                    setNicheQuery(DEV_AUTOFILL.niche);
-                    setError(null);
-                    setStep(0);
-                  }}
-                >
-                  Autofill · Mr Illiquid
-                </Button>
-              ) : null}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="font-normal"
+                disabled={loading || intakeLoading}
+                onClick={() => {
+                  setNicheApplyError(null);
+                  setNichePickerOpen(true);
+                }}
+              >
+                Autofill (Choose Niche)
+              </Button>
               <span className="rounded-full border border-border bg-card px-3 py-1 text-[11px] tracking-wide text-muted-foreground uppercase">
                 <span className="font-medium text-emerald-600 dark:text-emerald-400">
                   Live
@@ -884,21 +890,52 @@ export function CompetitorResearchTool() {
         <div className="space-y-5 px-5 py-6 md:px-6 md:py-8">
           {step === 0 ? (
             <>
-              <div>
-                <Label>What is your business name?</Label>
-                <IconInput
-                  icon={Building2}
-                  value={form.businessName}
-                  onChange={(e) => update("businessName", e.target.value)}
-                  placeholder="Maison Aurelle"
-                  disabled={loading}
-                  autoComplete="organization"
-                  required
-                />
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <Label>What is your business name?</Label>
+                  <IconInput
+                    icon={Building2}
+                    value={form.businessName}
+                    onChange={(e) => update("businessName", e.target.value)}
+                    placeholder="Maison Aurelle"
+                    disabled={loading}
+                    autoComplete="organization"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <Label>Where is your market located?</Label>
+                  <IconInput
+                    icon={MapPin}
+                    value={form.location}
+                    onChange={(e) => update("location", e.target.value)}
+                    placeholder="Dubai, UAE"
+                    disabled={loading}
+                    required
+                  />
+                </div>
               </div>
 
               <div>
-                <Label>What industry / niche are you in?</Label>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Label>What industry / niche are you in?</Label>
+                  {form.nicheSlug ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium tracking-wide text-emerald-700 uppercase dark:text-emerald-400">
+                      Pack linked
+                      <button
+                        type="button"
+                        className="rounded-full text-emerald-700/70 hover:text-emerald-800 dark:text-emerald-400/70 dark:hover:text-emerald-300"
+                        aria-label="Unlink niche pack"
+                        onClick={() => {
+                          update("nicheSlug", "");
+                        }}
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ) : null}
+                </div>
                 <IconInput
                   icon={Tags}
                   value={form.niche}
@@ -915,13 +952,13 @@ export function CompetitorResearchTool() {
                   Pick a niche pack when possible - keeps strategy consistent
                   across thousands of businesses.
                 </Hint>
-                {nicheSuggestions.length ? (
+                {nicheSuggestions.length && !form.nicheSlug ? (
                   <ul className="mt-2 max-h-40 overflow-auto rounded-lg border border-border bg-background">
                     {nicheSuggestions.map((n) => (
                       <li key={n.slug}>
                         <button
                           type="button"
-                          className="flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-muted/60"
+                          className="flex w-full items-center px-3 py-2 text-left text-sm hover:bg-muted/60"
                           onClick={() => {
                             update("niche", n.label);
                             update("nicheSlug", n.slug);
@@ -929,31 +966,11 @@ export function CompetitorResearchTool() {
                           }}
                         >
                           <span>{n.label}</span>
-                          <span className="font-mono text-[10px] text-muted-foreground">
-                            {n.slug}
-                          </span>
                         </button>
                       </li>
                     ))}
                   </ul>
                 ) : null}
-                {form.nicheSlug ? (
-                  <p className="mt-2 text-xs text-emerald-600 dark:text-emerald-400">
-                    Niche pack linked: {form.nicheSlug}
-                  </p>
-                ) : null}
-              </div>
-
-              <div>
-                <Label>Where is your market located?</Label>
-                <IconInput
-                  icon={MapPin}
-                  value={form.location}
-                  onChange={(e) => update("location", e.target.value)}
-                  placeholder="Dubai, UAE"
-                  disabled={loading}
-                  required
-                />
               </div>
 
               <div>
@@ -1043,28 +1060,30 @@ export function CompetitorResearchTool() {
                       metrics-only.
                     </Hint>
                   </div>
-                  {SOCIAL_URL_FIELDS.filter((f) =>
-                    selectedPlatforms.has(f.platformId),
-                  ).map((f) => {
-                    const Brand = f.Icon;
-                    return (
-                      <div key={f.key}>
-                        <Label className="text-muted-foreground">
-                          {f.label}
-                        </Label>
-                        <IconInput
-                          icon={<Brand className="size-4" />}
-                          type="url"
-                          value={form.socialLinks?.[f.key] ?? ""}
-                          onChange={(e) =>
-                            updateSocialLink(f.key, e.target.value)
-                          }
-                          placeholder={f.placeholder}
-                          disabled={loading || intakeLoading}
-                        />
-                      </div>
-                    );
-                  })}
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    {SOCIAL_URL_FIELDS.filter((f) =>
+                      selectedPlatforms.has(f.platformId),
+                    ).map((f) => {
+                      const Brand = f.Icon;
+                      return (
+                        <div key={f.key}>
+                          <Label className="text-muted-foreground">
+                            {f.label}
+                          </Label>
+                          <IconInput
+                            icon={<Brand className="size-4" />}
+                            type="url"
+                            value={form.socialLinks?.[f.key] ?? ""}
+                            onChange={(e) =>
+                              updateSocialLink(f.key, e.target.value)
+                            }
+                            placeholder={f.placeholder}
+                            disabled={loading || intakeLoading}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               ) : null}
 
@@ -1101,7 +1120,7 @@ export function CompetitorResearchTool() {
                     <span className="shrink-0 font-mono text-sm tabular-nums text-foreground">
                       {typeof progressPercent === "number"
                         ? `${Math.round(progressPercent)}%`
-                        : "—"}
+                        : "-"}
                     </span>
                   </div>
                   <div className="h-1 bg-muted">
@@ -1165,12 +1184,13 @@ export function CompetitorResearchTool() {
                     type="button"
                     size="sm"
                     variant="outline"
-                    className="shrink-0 font-normal"
+                    className="shrink-0 gap-1.5 font-normal"
                     disabled={
                       loading || intakeLoading || !form.businessName.trim()
                     }
                     onClick={() => void fillOfferWithAi()}
                   >
+                    <Wand2 className="size-3.5" aria-hidden />
                     Generate with AI
                   </Button>
                 </div>
@@ -1183,7 +1203,7 @@ export function CompetitorResearchTool() {
                     "animate-in fade-in slide-in-from-top-2 duration-300",
                   )}
                 >
-                  Draft loaded — edit anything before you generate the PDF.
+                  Draft loaded - edit anything before you generate the PDF.
                 </p>
               ) : null}
 
@@ -1205,16 +1225,29 @@ export function CompetitorResearchTool() {
                   />
                 </div>
 
-                <div>
-                  <Label>Who is the ideal customer?</Label>
-                  <IconInput
-                    icon={UserRound}
-                    value={form.idealCustomer ?? ""}
-                    onChange={(e) => update("idealCustomer", e.target.value)}
-                    placeholder="Who buys, and what situation are they in?"
-                    disabled={loading || intakeLoading}
-                    required
-                  />
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <Label>Who is the ideal customer?</Label>
+                    <IconInput
+                      icon={UserRound}
+                      value={form.idealCustomer ?? ""}
+                      onChange={(e) => update("idealCustomer", e.target.value)}
+                      placeholder="Who buys, and what situation are they in?"
+                      disabled={loading || intakeLoading}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <Label>Brand voice</Label>
+                    <IconInput
+                      icon={Megaphone}
+                      value={form.brandVoice ?? ""}
+                      onChange={(e) => update("brandVoice", e.target.value)}
+                      placeholder="Quiet luxury, punchy, technical…"
+                      disabled={loading || intakeLoading}
+                    />
+                  </div>
                 </div>
 
                 <div>
@@ -1239,29 +1272,31 @@ export function CompetitorResearchTool() {
                 </div>
 
                 <div>
-                  <Label>Brand voice</Label>
-                  <IconInput
-                    icon={Megaphone}
-                    value={form.brandVoice ?? ""}
-                    onChange={(e) => update("brandVoice", e.target.value)}
-                    placeholder="Quiet luxury, punchy, technical…"
-                    disabled={loading || intakeLoading}
-                  />
-                </div>
-
-                <div>
                   <Label>Primary content goal</Label>
                   <div className="mt-2 flex flex-wrap gap-2">
-                    {GOAL_OPTIONS.map((g) => (
-                      <ToggleChip
-                        key={g.id}
-                        active={form.contentGoal === g.id}
-                        onClick={() => update("contentGoal", g.id)}
-                        disabled={loading || intakeLoading}
-                      >
-                        {g.label}
-                      </ToggleChip>
-                    ))}
+                    {GOAL_OPTIONS.map((g) => {
+                      const Icon = g.Icon;
+                      const active = form.contentGoal === g.id;
+                      return (
+                        <ToggleChip
+                          key={g.id}
+                          active={active}
+                          onClick={() => update("contentGoal", g.id)}
+                          disabled={loading || intakeLoading}
+                        >
+                          <Icon
+                            className={cn(
+                              "size-3.5 shrink-0",
+                              active
+                                ? "text-primary-foreground/90"
+                                : "text-muted-foreground",
+                            )}
+                            aria-hidden
+                          />
+                          {g.label}
+                        </ToggleChip>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -1306,6 +1341,19 @@ export function CompetitorResearchTool() {
           </div>
         </div>
       </form>
+
+      <NichePickerModal
+        open={nichePickerOpen}
+        onClose={() => {
+          if (!nicheLoadingSlug) setNichePickerOpen(false);
+        }}
+        onPick={(slug, item) => {
+          void applyNicheSlug(slug, item.label);
+        }}
+        loadingSlug={nicheLoadingSlug}
+        applyError={nicheApplyError}
+        description="Prefills the intake from our niche library and links the matching niche pack for research."
+      />
     </div>
   );
 }

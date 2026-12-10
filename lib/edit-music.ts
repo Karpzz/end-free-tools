@@ -1,5 +1,5 @@
 /**
- * Viral BG beds for export — off by default on the EditDoc.
+ * Viral BG beds for export - off by default on the EditDoc.
  * Picks the best curated bed for the current look / duration.
  */
 

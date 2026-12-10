@@ -22,7 +22,7 @@ export type ClipGenStyleMode =
   | "end-decide";
 
 /**
- * Freeform sticky caption paint — used when END decides (Claude)
+ * Freeform sticky caption paint - used when END decides (Claude)
  * or as an override on a script. Not limited to Editing templates.
  */
 export type ClipGenCaptionDesign = {
@@ -36,9 +36,11 @@ export type ClipGenCaptionDesign = {
   boxColor?: string;
   italic?: boolean;
   letterbox?: boolean;
-  /** Vertical center 0–1 (clamped ~0.35–0.65). */
+  /** Horizontal center 0-1 (drag). */
+  x?: number;
+  /** Vertical center 0-1 (drag). */
   y?: number;
-  /** Relative sticky size 0.7–1.25. */
+  /** Relative sticky size (corner resize). */
   sizeScale?: number;
   note?: string;
 };
@@ -46,7 +48,7 @@ export type ClipGenCaptionDesign = {
 export type ClipGenScript = {
   id: string;
   title: string;
-  /** Mid-screen sticky punch — what gets burned into the MP4. */
+  /** Mid-screen sticky punch - what gets burned into the MP4. */
   stickyText?: string;
   body: string;
   /** Per-clip length; falls back to job meta.durationSec. */
@@ -90,7 +92,21 @@ export type ClipGenJobMeta = {
   status: "queued" | "rendering" | "ready" | "error";
   style: ClipGenStyleId;
   styleMode?: ClipGenStyleMode;
-  music: BgMusicBedChoice;
+  /**
+   * Built-in bed id, `"auto"`, `"custom"` (one uploaded bed),
+   * `"catalogue"` (mix from `customMusicLibrary` per clip),
+   * `"astryx"` (local ASTRYX Reels & Shorts library),
+   * or `"original"` (keep B-roll source audio, no bed).
+   */
+  music: BgMusicBedChoice | "custom" | "catalogue" | "astryx" | "original";
+  /** Job-local uploaded bed filename under `assets/` (e.g. `bg-music.mp3`). */
+  customMusicFile?: string;
+  /** Original filename for UI / results. */
+  customMusicName?: string;
+  /** Uploaded catalogue tracks for this job (`music/00.mp3`, …). */
+  customMusicLibrary?: { file: string; name: string }[];
+  /** scriptId → index into `customMusicLibrary`. */
+  customMusicByScript?: Record<string, number>;
   /** Default duration when a script omits durationSec. */
   durationSec: number;
   /**
@@ -204,7 +220,7 @@ export function randomClipGenStyleId(
   return list[Math.floor(Math.random() * list.length)]!;
 }
 
-/** Shuffle styles across N clips — unique first, then no consecutive duplicates. */
+/** Shuffle styles across N clips - unique first, then no consecutive duplicates. */
 export function assignDistinctClipGenStyles(count: number): ClipGenStyleId[] {
   const ids = CLIP_GEN_STYLES.map((s) => s.id);
   const shuffled = [...ids];
@@ -247,6 +263,7 @@ export function normalizeCaptionDesign(
       ? casingRaw
       : "default";
   const weight = Number(o.weight);
+  const x = Number(o.x);
   const y = Number(o.y);
   const sizeScale = Number(o.sizeScale);
   const fill = String(o.fill ?? "#FFFFFF").trim() || "#FFFFFF";
@@ -270,9 +287,10 @@ export function normalizeCaptionDesign(
     boxColor: o.boxColor ? String(o.boxColor).trim().slice(0, 32) : "#0B0B0B",
     italic: Boolean(o.italic),
     letterbox: Boolean(o.letterbox),
-    y: Number.isFinite(y) ? Math.max(0.35, Math.min(0.65, y)) : 0.5,
+    x: Number.isFinite(x) ? Math.max(0.08, Math.min(0.92, x)) : 0.5,
+    y: Number.isFinite(y) ? Math.max(0.12, Math.min(0.9, y)) : 0.5,
     sizeScale: Number.isFinite(sizeScale)
-      ? Math.max(0.7, Math.min(1.25, sizeScale))
+      ? Math.max(0.45, Math.min(2.4, sizeScale))
       : 1,
     note: o.note ? String(o.note).trim().slice(0, 160) : undefined,
   };
@@ -288,16 +306,25 @@ export function clampClipDuration(n: unknown, fallback = 12): number {
   return Math.max(6, Math.min(24, Math.round(v)));
 }
 
-/** Max pieces of content in one Clip Machine batch (plan + render). */
-export const CLIP_GEN_BATCH_MAX = 30;
+/**
+ * Max pieces of content in one Clip Machine batch (plan + render).
+ * Presets stay at 6–30; Custom unlocks up to this ceiling.
+ */
+export const CLIP_GEN_BATCH_MAX = 300;
 export const CLIP_GEN_BATCH_PRESETS = [6, 12, 20, 30] as const;
-/** B-roll pool size when batch max is 30 (uploads + local pack sample). */
-export const CLIP_GEN_BROLL_MAX = 120;
+/** Highest preset chip - above this is Custom territory. */
+export const CLIP_GEN_BATCH_PRESET_MAX = 30;
+/** B-roll pool size for large batches (uploads + local pack sample). */
+export const CLIP_GEN_BROLL_MAX = 180;
 
 export function clampClipCount(n: unknown, fallback = 8): number {
   const v = typeof n === "number" ? n : Number(n);
   if (!Number.isFinite(v)) return fallback;
   return Math.max(1, Math.min(CLIP_GEN_BATCH_MAX, Math.round(v)));
+}
+
+export function isClipGenBatchPreset(n: number): boolean {
+  return (CLIP_GEN_BATCH_PRESETS as readonly number[]).includes(n);
 }
 
 /** Turn Viral Script platform posts into Clip Gen paste blocks. */

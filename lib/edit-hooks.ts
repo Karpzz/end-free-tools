@@ -2,7 +2,7 @@
  * Opening hook templates for the Editing tool.
  * Patterns adapted from BYQ Supply (focus-frame, text-rotate, flip, mask, kinetic wall),
  * 21st.dev (marker highlight, tactile block, spinning seal), Aura glass / soft type,
- * Dribbble news / ribbon, and YouTube Shorts / TikTok hooks (Hormozi, karaoke, wait) —
+ * Dribbble news / ribbon, and YouTube Shorts / TikTok hooks (Hormozi, karaoke, wait) -
  * all drawn as SVG so preview and ffmpeg export stay identical.
  */
 
@@ -59,9 +59,9 @@ export type HookTemplateId =
   | "stats"
   | "keyword"
   | "impact"
-  /** Same type system as burn-in captions — stacked lines, no active-word highlight. */
+  /** Same type system as burn-in captions - stacked lines, no active-word highlight. */
   | "caption"
-  /** Cinema letterbox — white caps stacked in the top black bar. */
+  /** Cinema letterbox - white caps stacked in the top black bar. */
   | "letterbox";
 
 export type HookAlign = "left" | "center" | "right";
@@ -86,7 +86,7 @@ export function isHookEffectId(v: unknown): v is HookEffectId {
   return HOOK_EFFECTS.some((e) => e.id === v);
 }
 
-/** Per-hook style — independent from caption look. */
+/** Per-hook style - independent from caption look. */
 export type HookLook = {
   font: string;
   size: HookSizeId;
@@ -98,7 +98,7 @@ export type HookLook = {
   shadowColor: string;
   /** Bars, pills, karaoke chips, Hormozi plates. */
   boxColor: string;
-  /** Type treatment — stroke / shadow / glow / bare / pill. */
+  /** Type treatment - stroke / shadow / glow / bare / pill. */
   effect: HookEffectId;
   /**
    * @deprecated Prefer `effect`. Kept in sync for older saves.
@@ -175,7 +175,7 @@ export function sanitizeHookLook(raw: unknown): HookLook {
     bold: typeof o.bold === "boolean" ? o.bold : d.bold,
     align,
     x: Math.max(0.08, Math.min(0.92, Number(o.x) || d.x)),
-    // Hooks always live in the top band — never mid/lower frame.
+    // Hooks always live in the top band - never mid/lower frame.
     y: Math.max(0.1, Math.min(0.18, Number(o.y) || d.y)),
     scale: Math.max(0.45, Math.min(2.2, Number(o.scale) || d.scale)),
     rotate: Math.max(-40, Math.min(40, Number(o.rotate) || d.rotate)),
@@ -286,7 +286,7 @@ export const HOOK_TEMPLATES: {
   { id: "lower", label: "Lower third", hint: "Broadcast nameplate", ref: "TV lower-third" },
 ];
 
-/** One-tap look packs — applied on top of the active template. */
+/** One-tap look packs - applied on top of the active template. */
 /**
  * Mirror the active caption look onto the hook so "Caption" template
  * reads as burn-in type (sentence case, same font / place / outline).
@@ -445,7 +445,7 @@ export function isHookTemplateId(v: unknown): v is HookTemplateId {
 /** Fraction of frame height for each cinema bar (letterbox-serif ref ≈ 20%). */
 export const LETTERBOX_BAR = 0.205;
 
-/** Open plate (visible clip) as frame fractions — between the cinema bars. */
+/** Open plate (visible clip) as frame fractions - between the cinema bars. */
 export function letterboxPlateTop(): number {
   return LETTERBOX_BAR;
 }
@@ -484,7 +484,7 @@ function fitSize(text: string, base: number, maxWidth: number, min: number, char
 
 let hookMeasureCtx: CanvasRenderingContext2D | null | undefined;
 
-/** Glyph width for plate sizing — canvas when available, generous charW fallback. */
+/** Glyph width for plate sizing - canvas when available, generous charW fallback. */
 function measureHookTextWidth(
   text: string,
   fontSize: number,
@@ -510,11 +510,11 @@ function measureHookTextWidth(
       return hookMeasureCtx.measureText(text).width;
     }
   }
-  // Bold display sans (Futura / Impact) runs wider than average charW — pad 12%.
+  // Bold display sans (Futura / Impact) runs wider than average charW - pad 12%.
   return Math.max(1, text.length) * fontSize * charW * 1.12;
 }
 
-/** Size chip only — used for font / box layout. */
+/** Size chip only - used for font / box layout. */
 function layoutMul(look: HookLook): number {
   return HOOK_SIZES.find((s) => s.id === look.size)?.base ?? 1;
 }
@@ -523,7 +523,7 @@ function layoutMul(look: HookLook): number {
 const HOOK_SAFE_W = Math.round(OUT_W * 0.78);
 
 /**
- * Fit text to a hard on-screen width. Size (mul) only changes type size —
+ * Fit text to a hard on-screen width. Size (mul) only changes type size -
  * never expands the max width past the safe frame (old XL path overflowed).
  */
 function fitHook(
@@ -577,7 +577,7 @@ function paintHookLine(args: {
     );
   }
   if (effect === "glow") {
-    // Soft blurred halo — not letter clones. Dark bloom sits heavier so white type pops.
+    // Soft blurred halo - not letter clones. Dark bloom sits heavier so white type pops.
     const bloom = shadowCol || look.accentColor || "#000000";
     const fid = `hg${Math.round(x)}_${Math.round(y)}_${Math.round(size)}`;
     const blur = Math.max(3, Math.min(12, size * 0.08));
@@ -690,7 +690,7 @@ function splitPunch(words: string[], preferTwo = false): { lead: string; punch: 
   };
 }
 
-/** Multi-line plate used by dual-pill / white-pill — each newline is its own text row. */
+/** Multi-line plate used by dual-pill / white-pill - each newline is its own text row. */
 function drawPillStack(args: {
   lines: string[];
   fill: string;
@@ -769,9 +769,9 @@ export function drawHookSvg(args: {
   const FONT = args.fontAttr;
   const charW = args.charW;
   const mul = layoutMul(look);
-  // Cap scale — anything larger was blowing hooks past the side margins.
+  // Cap scale - anything larger was blowing hooks past the side margins.
   const visualScale = Math.max(0.45, Math.min(1.35, look.scale));
-  // After scale, available width shrinks — fit against the post-scale budget.
+  // After scale, available width shrinks - fit against the post-scale budget.
   const safeMaxW = Math.max(220, Math.round(HOOK_SAFE_W / visualScale));
   const align = look.align;
   const parts: string[] = [];
@@ -791,7 +791,7 @@ export function drawHookSvg(args: {
     case "caption": {
       // Burn-in twin: stacked sentence-case lines, one fill, no karaoke punch.
       const longest = cased.reduce((a, b) => (a.length > b.length ? a : b), "");
-      // Exact CAPTION_SIZES.captions values (sm/md/lg/xl) — not HOOK_SIZES mul.
+      // Exact CAPTION_SIZES.captions values (sm/md/lg/xl) - not HOOK_SIZES mul.
       const captionPx =
         look.size === "sm" ? 72 : look.size === "lg" ? 118 : look.size === "xl" ? 140 : 96;
       const preferred = Math.round(captionPx * visualScale);
@@ -1063,7 +1063,7 @@ export function drawHookSvg(args: {
     }
     case "white-pill":
     case "dual-pill": {
-      // @mr.iliquid plates — each newline is its own text row inside the plate.
+      // @mr.iliquid plates - each newline is its own text row inside the plate.
       const caseLines = (rows: string[]) =>
         look.uppercase ? rows.map((l) => l.toLocaleUpperCase("en-US")) : rows;
       const primaryLines = caseLines(cased);
@@ -1072,7 +1072,7 @@ export function drawHookSvg(args: {
       );
       const y = yBase || 210;
       if (args.template === "white-pill") {
-        // One plate — Hook + Headline newlines all stack together.
+        // One plate - Hook + Headline newlines all stack together.
         const plate = drawPillStack({
           lines: [...primaryLines, ...secondaryLines],
           fill: boxCol,
@@ -1122,7 +1122,7 @@ export function drawHookSvg(args: {
       break;
     }
     case "dual": {
-      // Eyebrow (hook) over stacked headline — clear hierarchy, short-form cold open.
+      // Eyebrow (hook) over stacked headline - clear hierarchy, short-form cold open.
       const kicker = cased[0] ?? text;
       const headLines = cased.length > 1 ? cased.slice(1) : [];
       const sizeK = fit(kicker, 28, W - 200, 18, charW, mul * 0.92);
@@ -1315,12 +1315,12 @@ export function drawHookSvg(args: {
     }
     case "letterbox": {
       // White uppercase Helvetica stacked in the top cinema bar (bars from svgForState).
-      // Ignore look.y — always paint inside the top bar so preview + export match.
+      // Ignore look.y - always paint inside the top bar so preview + export match.
       const rows = (cased.length ? cased : [text]).map((l) => l.trim()).filter(Boolean);
       const lineRows = rows.length ? rows : ["WATCH THIS"];
       const barH = Math.round(H * LETTERBOX_BAR);
       const longest = lineRows.reduce((a, b) => (a.length > b.length ? a : b), "");
-      // Size chip is ignored for letterbox — keep ref scale so md/lg don't blow past the bar.
+      // Size chip is ignored for letterbox - keep ref scale so md/lg don't blow past the bar.
       const size = fitHook(longest, 48, W - 88, 28, charW, 1);
       const gap = Math.round(size * 1.2);
       const y0 = Math.round(barH / 2 - ((lineRows.length - 1) * gap) / 2);
@@ -1332,7 +1332,7 @@ export function drawHookSvg(args: {
       break;
     }
     case "brutal": {
-      // Hard white slug — plate always covers glyphs; never wider than the safe frame.
+      // Hard white slug - plate always covers glyphs; never wider than the safe frame.
       const rows = (cased.length ? cased : [text]).map((l) => l.trim()).filter(Boolean);
       const lineRows = rows.length ? rows : [""];
       const maxBoxW = clampW(HOOK_SAFE_W);
@@ -1505,7 +1505,7 @@ export function drawHookSvg(args: {
     }
 
     case "serifmix": {
-      // Problem Strike / Cold Open — sans lead, italic serif kick.
+      // Problem Strike / Cold Open - sans lead, italic serif kick.
       const words = text.split(/\s+/).filter(Boolean);
       const { lead, punch } = splitPunch(words, true);
       const y = yBase || 250;
@@ -1540,7 +1540,7 @@ export function drawHookSvg(args: {
       break;
     }
     case "slam": {
-      // Pattern Interrupt — one decisive word, lower third.
+      // Pattern Interrupt - one decisive word, lower third.
       const line = (cased[0] ?? text).split(/\s+/)[0] ?? "WAIT";
       const size = fit(line, 168, W - 72, 84, charW, mul);
       const y = Math.round(H * Math.max(0.7, look.y < 0.5 ? 0.76 : look.y));
@@ -1550,7 +1550,7 @@ export function drawHookSvg(args: {
       break;
     }
     case "redpunch": {
-      // Kinetic — small lead, one oversized accent punch (no glow clutter).
+      // Kinetic - small lead, one oversized accent punch (no glow clutter).
       const words = text.split(/\s+/).filter(Boolean);
       const { lead, punch } = splitPunch(words, false);
       const punchColor = accent === "#A3FF12" ? "#FF1E1E" : accent;
@@ -1622,7 +1622,7 @@ export function drawHookSvg(args: {
       break;
     }
     case "keyword": {
-      // Comment "TEXT" — sans label, red italic keyword, quiet body.
+      // Comment "TEXT" - sans label, red italic keyword, quiet body.
       const label = (cased.length >= 2 ? cased[0]! : "Comment").slice(0, 18);
       const kw = (cased.length >= 2 ? cased[1]! : cased[0] ?? "TEXT").slice(0, 14);
       const body = cased.length > 2 ? cased.slice(2).join(" ") : "";
@@ -1643,7 +1643,7 @@ export function drawHookSvg(args: {
       break;
     }
     case "impact": {
-      // Quiet lead lines, one hero line — no rainbow hierarchy.
+      // Quiet lead lines, one hero line - no rainbow hierarchy.
       const stack =
         cased.length >= 2
           ? cased.slice(0, 3)
@@ -1706,7 +1706,7 @@ export function drawHookSvg(args: {
 
   const body = parts.join("");
   if (!body) return "";
-  // Cinema bar hook is already painted in absolute bar coords — don't re-anchor
+  // Cinema bar hook is already painted in absolute bar coords - don't re-anchor
   // around look.y (would slide / squash it off the black bar in card previews).
   if (args.template === "letterbox") {
     const enter = args.enter ?? 1;

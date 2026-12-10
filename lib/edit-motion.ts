@@ -71,7 +71,7 @@ export const DEFAULT_CALLOUT_MOTION: MotionTiming = {
 /** Alias when turning Animate back on after an explicit off. */
 export const CALLOUT_MOTION_ON: MotionTiming = { ...DEFAULT_CALLOUT_MOTION };
 
-/** Explicit off — both none. Missing motion means default (on). */
+/** Explicit off - both none. Missing motion means default (on). */
 export const CALLOUT_MOTION_OFF: MotionTiming = {
   enter: "none",
   exit: "none",
@@ -219,7 +219,7 @@ export function insertMotionStyle(
 
 /**
  * One-shot Ken Burns for still B-roll: ease-in-out push 1 → ~1.18
- * across the whole slot. Never loops — progress is clamped at the end.
+ * across the whole slot. Never loops - progress is clamped at the end.
  */
 export function insertKenBurnsScale(
   localT: number,
@@ -255,7 +255,7 @@ export function insertFfmpegAnimFilters(
   }
   // Soft zoom for zoom enter (preview has scale; export approximates with fade+slight scale)
   if (motion.enter === "zoom" || motion.exit === "zoom") {
-    // keep alpha fades only — scale expressions fight overlay enable windows
+    // keep alpha fades only - scale expressions fight overlay enable windows
   }
   return filters;
 }

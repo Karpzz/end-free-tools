@@ -1,17 +1,18 @@
 import { Suspense } from "react";
 
 import { EditingTool } from "@/components/editing-tool";
+import { PageShell } from "@/components/page-shell";
 
 export const metadata = {
   title: "Editing Workflow",
   description:
-    "Upload short-form footage, get a captioned 9:16 render, then edit live and export the MP4.",
+    "Simplified or advanced: upload short-form footage, pick a caption style, render 9:16, then fine-tune live.",
 };
 
 export default function EditingPage() {
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col bg-background">
-      <div className="mx-auto flex h-[calc(100dvh-4.5rem)] w-full max-w-6xl min-h-0 flex-1 flex-col px-4 py-4 md:px-6 md:py-5">
+    <PageShell className="min-h-0">
+      <div className="mx-auto flex h-[calc(100dvh-4.5rem)] w-full max-w-[1280px] min-h-0 flex-1 flex-col px-4 py-4 md:px-6 md:py-5">
         <Suspense
           fallback={
             <div className="space-y-4">
@@ -23,6 +24,6 @@ export default function EditingPage() {
           <EditingTool />
         </Suspense>
       </div>
-    </div>
+    </PageShell>
   );
 }

@@ -200,7 +200,7 @@ export const EDIT_THEMES: ThemeTemplate[] = [
     styleBias: "motion",
     image: "/editing/themes/neon-kinetic.jpg",
     directorNotes:
-      "MOTION pack. Hook title first 2s. Prefer ORBIT rings + UNDERLINE kinetic type + STACK layers — not plain text badges. Alternating cyan/magenta. Never leave talking-only >2s.",
+      "MOTION pack. Hook title first 2s. Prefer ORBIT rings + UNDERLINE kinetic type + STACK layers - not plain text badges. Alternating cyan/magenta. Never leave talking-only >2s.",
     colors: ["#39E1FF", "#FF4D6D", "#A3FF12", "#FFFFFF"],
     shapes: ["box", "pill"],
     popupKinds: ["rotate", "focus", "flip", "wall", "glass", "underline", "stack", "steps", "compare", "orbit"],
@@ -217,7 +217,7 @@ export const EDIT_THEMES: ThemeTemplate[] = [
     styleBias: "motion",
     image: "/editing/themes/stat-board.jpg",
     directorNotes:
-      "Numbers/$/% MUST become animated BARS, METER rings, or CARD charts — not text stickers. STAT only as backup. Callouts are short metrics. Behind-head once for the biggest claim. Give charts 1.4-1.8s dwell so fills animate.",
+      "Numbers/$/% MUST become animated BARS, METER rings, or CARD charts - not text stickers. STAT only as backup. Callouts are short metrics. Behind-head once for the biggest claim. Give charts 1.4-1.8s dwell so fills animate.",
     colors: ["#A3FF12", "#39E1FF", "#FFE600", "#FFFFFF"],
     shapes: ["box", "pill"],
     popupKinds: ["stat", "bars", "meter", "line", "compare", "panel", "tier", "marker", "rotate"],
@@ -404,7 +404,7 @@ export const EDIT_THEMES: ThemeTemplate[] = [
     styleBias: "motion",
     image: "/editing/themes/prompt-cards.jpg",
     directorNotes:
-      "CAROUSEL format (Faryal carousel-reel). Pair beats: PROMPT chat card top-right (text = short /command under ~20 chars, items = 1-2 photo labels as attachments, title = Type this) then COVER top-left (items = 2-4 big cover lines, text = Swipe → or FOR THIS CAROUSEL, unit = bold|polaroids, color = brand). Yellow kinetic underline optional for the FOR THIS CAROUSEL line. Prefer behind-head. End with CTA or endcard. Never invent photo content — use spoken labels only.",
+      "CAROUSEL format (Faryal carousel-reel). Pair beats: PROMPT chat card top-right (text = short /command under ~20 chars, items = 1-2 photo labels as attachments, title = Type this) then COVER top-left (items = 2-4 big cover lines, text = Swipe → or FOR THIS CAROUSEL, unit = bold|polaroids, color = brand). Yellow kinetic underline optional for the FOR THIS CAROUSEL line. Prefer behind-head. End with CTA or endcard. Never invent photo content - use spoken labels only.",
     colors: ["#FFDE3C", "#5840DC", "#FFFFFF", "#0C0C10"],
     shapes: ["pill", "box"],
     popupKinds: ["prompt", "cover", "underline", "marker", "cta", "endcard"],
@@ -421,7 +421,7 @@ export const EDIT_THEMES: ThemeTemplate[] = [
     styleBias: "motion",
     image: "/editing/themes/neon-kinetic.jpg",
     directorNotes:
-      "SPLIT-SCREEN format (Faryal). Use SPLIT (kind split) for each write/get beat: text = /command (under ~24 chars), title = intro line, items = [before label, after label, optional model name], unit = dark|light, x=0.5 y=0.32 so the panel sits in the top half and the face stays clear below. After side reveals mid-fill. Close with ENDCARD (title = headline, items = [pill, @handle], text = sub). Hard cut energy — one split at a time, long dwell 3.5-5s.",
+      "SPLIT-SCREEN format (Faryal). Use SPLIT (kind split) for each write/get beat: text = /command (under ~24 chars), title = intro line, items = [before label, after label, optional model name], unit = dark|light, x=0.5 y=0.32 so the panel sits in the top half and the face stays clear below. After side reveals mid-fill. Close with ENDCARD (title = headline, items = [pill, @handle], text = sub). Hard cut energy - one split at a time, long dwell 3.5-5s.",
     colors: ["#D97757", "#5840DC", "#FFFFFF", "#141218"],
     shapes: ["pill", "box"],
     popupKinds: ["split", "endcard", "cta", "prompt", "glass", "marker"],
@@ -479,6 +479,12 @@ export type EditingInput = {
    * template + caption Y + hook font from the library on first render.
    */
   styleTemplate?: string;
+  /** Optional caption text colour override (hex). Used by Simplified Workflow. */
+  captionColor?: string;
+  /** When true, spoken word uses captionHighlightColor. */
+  captionHighlight?: boolean;
+  /** Optional spoken-word highlight colour (hex). */
+  captionHighlightColor?: string;
   elements?: EditElements;
   /** 0–100 visual density for auto graphics. */
   visualIntensity?: number;
@@ -552,7 +558,7 @@ export const EDIT_STYLES: {
     id: "motion",
     label: "Motion",
     tagline: "Full Motion Pack",
-    look: "Hook, captions, callouts, behind-head type, info graphics, and B-roll — the full edit.",
+    look: "Hook, captions, callouts, behind-head type, info graphics, and B-roll - the full edit.",
     refCode: "Dgf2NuBv4Yv",
     refHandle: "eightsenses.media",
     image: "/editing/looks/motion.jpg",
@@ -921,7 +927,7 @@ export type EditingSession = {
   previewUrl: string;
   edit: EditDoc;
   exported?: RenderedVideo;
-  /** 5s “Render this part” check — separate from full `exported`. */
+  /** 5s “Render this part” check - separate from full `exported`. */
   exportedPart?: RenderedVideo;
   /** JSON of the doc that produced `exported`, to flag unexported changes. */
   exportedKey?: string;
@@ -941,7 +947,7 @@ export type EditingSession = {
 
 /**
  * Live player URL for the original upload.
- * Re-encoded preview.mp4 proxies wash HDR / HLG colour — never use those here.
+ * Re-encoded preview.mp4 proxies wash HDR / HLG colour - never use those here.
  *
  * Default stamp is stable so edit-doc saves do not remount `<video>` / kill playback.
  * Pass a new stamp only when the source file itself is replaced.

@@ -370,7 +370,7 @@ export function MotionFields({
   value: MotionTiming;
   onChange: (next: MotionTiming, key?: string) => void;
   keyPrefix?: string;
-  /** Chip row for enter + shared speed — lighter UX for hooks. */
+  /** Chip row for enter + shared speed - lighter UX for hooks. */
   compact?: boolean;
 }) {
   const opts = MOTION_ANIMS.map((a) => ({

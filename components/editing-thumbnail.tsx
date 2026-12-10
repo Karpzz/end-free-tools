@@ -50,7 +50,7 @@ const DEFAULT_HOOK_LINE = "THIS CHANGES EVERYTHING";
 const DEFAULT_GLOW_HOOK = "BEING A WINNER";
 const DEFAULT_GLOW_SUB = "@handle";
 
-/** Clean still — grade is applied in-canvas / CSS, never baked into a tiny JPEG. */
+/** Clean still - grade is applied in-canvas / CSS, never baked into a tiny JPEG. */
 function frameUrl(jobId: string, t: number, width = 720) {
   return `/api/editing/frame?jobId=${encodeURIComponent(jobId)}&t=${t.toFixed(2)}&w=${width}`;
 }
@@ -388,7 +388,7 @@ export function ThumbnailPanel({
   durationSec: number;
   defaultTitle?: string;
   inserts?: EditInsert[];
-  /** Ignored — thumbnails start clean; user opts into a grade. */
+  /** Ignored - thumbnails start clean; user opts into a grade. */
   defaultGrade?: GradeLookId;
 }) {
   const [source, setSource] = useState<SourceId>("take");
@@ -474,7 +474,7 @@ export function ThumbnailPanel({
   }, [source, jobId, frameT, insertFile, packThumb]);
 
   const gradeCss = useMemo(() => cssGrade(grade), [grade]);
-  // Optional grade as a light CSS filter — never re-encode a muddy proxy.
+  // Optional grade as a light CSS filter - never re-encode a muddy proxy.
   const previewFilter =
     grade !== "neutral" && gradeCss.filter && gradeCss.filter !== "none"
       ? gradeCss.filter

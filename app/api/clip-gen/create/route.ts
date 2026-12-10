@@ -13,7 +13,6 @@ import {
   type ClipGenScript,
   type ClipGenStyleId,
 } from "@/lib/clip-gen-jobs";
-import { renderClipGenJob } from "@/lib/clip-gen-render";
 import {
   CLIP_GEN_BROLL_MAX,
   clampClipDuration,
@@ -27,6 +26,11 @@ import {
   type ClipGenPlannedClip,
   type ClipGenStyleMode,
 } from "@/lib/clip-gen-shared";
+import {
+  findAstryxTrack,
+  listAstryxMusicTracks,
+  shuffleAstryxTracks,
+} from "@/lib/astryx-music-library";
 import {
   isBgMusicBedChoice,
   type BgMusicBedChoice,
@@ -64,13 +68,34 @@ const STILL_TYPES = new Set([
 ]);
 
 const MAX_BYTES = 120 * 1024 * 1024;
+const MAX_MUSIC_BYTES = 40 * 1024 * 1024;
 /** B-roll pool for a 30-video batch (uploads + local pack sample). */
 const MAX_BROLL_CLIPS = CLIP_GEN_BROLL_MAX;
+
+const AUDIO_TYPES = new Set([
+  "audio/mpeg",
+  "audio/mp3",
+  "audio/wav",
+  "audio/x-wav",
+  "audio/wave",
+  "audio/mp4",
+  "audio/aac",
+  "audio/m4a",
+  "audio/x-m4a",
+  "audio/ogg",
+  "audio/webm",
+  "application/octet-stream",
+]);
 
 function extFromName(name: string, kind: "video" | "still"): string {
   const m = name.toLowerCase().match(/\.(mp4|mov|webm|m4v|jpg|jpeg|png|webp|heic)$/);
   if (m) return m[1] === "jpeg" ? "jpg" : m[1]!;
   return kind === "still" ? "jpg" : "mp4";
+}
+
+function musicExtFromName(name: string): string {
+  const m = name.toLowerCase().match(/\.(mp3|wav|m4a|aac|ogg|webm)$/);
+  return m ? m[1]! : "mp3";
 }
 
 function shuffle<T>(items: T[]): T[] {
@@ -140,7 +165,49 @@ export async function POST(req: Request) {
     ? styleModeRaw
     : "pick";
   const musicRaw = String(form.get("music") ?? "auto");
-  const music: BgMusicBedChoice = isBgMusicBedChoice(musicRaw) ? musicRaw : "auto";
+  const musicFileField = form.get("musicFile");
+  const musicUpload =
+    musicFileField instanceof File && musicFileField.size > 0
+      ? musicFileField
+      : null;
+  const musicFiles = form
+    .getAll("musicFiles")
+    .filter((f): f is File => f instanceof File && f.size > 0);
+  const musicAssignRaw = String(form.get("musicAssign") ?? "").trim();
+  let musicAssign: Record<string, number> | null = null;
+  if (musicAssignRaw) {
+    try {
+      const parsed = JSON.parse(musicAssignRaw) as unknown;
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        musicAssign = {};
+        for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+          const n = typeof v === "number" ? v : Number(v);
+          if (Number.isFinite(n) && n >= 0) musicAssign[k] = Math.floor(n);
+        }
+      }
+    } catch {
+      musicAssign = null;
+    }
+  }
+  const astryxTrackRaw = String(form.get("astryxTrack") ?? "").trim();
+  const wantsAstryx =
+    musicRaw === "astryx" || musicRaw.startsWith("astryx:");
+  const lockedAstryxId = musicRaw.startsWith("astryx:")
+    ? musicRaw.slice("astryx:".length).trim()
+    : astryxTrackRaw;
+
+  const music: BgMusicBedChoice | "custom" | "catalogue" | "astryx" | "original" =
+    musicFiles.length
+      ? "catalogue"
+      : musicUpload
+        ? "custom"
+        : musicRaw === "original"
+          ? "original"
+          : wantsAstryx
+            ? "astryx"
+            : isBgMusicBedChoice(musicRaw)
+              ? musicRaw
+              : "auto";
   const durationSec = clampClipDuration(form.get("durationSec"), 12);
   const brollRaw = String(form.get("brollMode") ?? "cuts");
   const brollMode: ClipGenBrollMode = isClipGenBrollMode(brollRaw)
@@ -255,6 +322,119 @@ export async function POST(req: Request) {
     assets.push({ file: filename, kind, originalName: name.slice(0, 120) });
   }
 
+  let customMusicFile: string | undefined;
+  let customMusicName: string | undefined;
+  let customMusicLibrary: { file: string; name: string }[] | undefined;
+  let customMusicByScript: Record<string, number> | undefined;
+
+  if (music === "astryx") {
+    const library = await listAstryxMusicTracks();
+    if (!library.length) {
+      return NextResponse.json(
+        {
+          error:
+            "ASTRYX music library not found. Set ASTRYX_MUSIC_DIR or add files under music/astryx.",
+        },
+        { status: 400 },
+      );
+    }
+    await fs.mkdir(path.join(dir, "assets", "music"), { recursive: true });
+    const locked = lockedAstryxId
+      ? findAstryxTrack(library, lockedAstryxId)
+      : undefined;
+    const pool = locked
+      ? [locked]
+      : shuffleAstryxTracks(library).slice(
+          0,
+          Math.max(scripts.length, Math.min(library.length, 48)),
+        );
+    customMusicLibrary = [];
+    for (let i = 0; i < pool.length; i++) {
+      const track = pool[i]!;
+      const filename = `music/${String(i).padStart(3, "0")}.${musicExtFromName(track.name)}`;
+      await fs.copyFile(track.absolute, path.join(dir, "assets", filename));
+      customMusicLibrary.push({
+        file: filename,
+        name: track.name.slice(0, 160),
+      });
+    }
+    customMusicByScript = {};
+    for (let i = 0; i < scripts.length; i++) {
+      const s = scripts[i]!;
+      customMusicByScript[s.id] = locked
+        ? 0
+        : i % customMusicLibrary.length;
+    }
+    customMusicName = locked
+      ? locked.name.slice(0, 160)
+      : `ASTRYX library · ${customMusicLibrary.length} tracks`;
+  } else if (musicFiles.length) {
+    await fs.mkdir(path.join(dir, "assets", "music"), { recursive: true });
+    customMusicLibrary = [];
+    for (let i = 0; i < musicFiles.length; i++) {
+      const file = musicFiles[i]!;
+      if (file.size > MAX_MUSIC_BYTES) {
+        return NextResponse.json(
+          {
+            error: `Music file too large (max ${Math.floor(MAX_MUSIC_BYTES / 1e6)}MB): ${file.name}`,
+          },
+          { status: 400 },
+        );
+      }
+      const musicName = file.name || `track-${i}.mp3`;
+      const type = (file.type || "").toLowerCase();
+      const okType =
+        AUDIO_TYPES.has(type) ||
+        /\.(mp3|wav|m4a|aac|ogg|webm)$/i.test(musicName);
+      if (!okType) {
+        return NextResponse.json(
+          { error: `Unsupported music file: ${musicName}. Use MP3, WAV, M4A, AAC, or OGG.` },
+          { status: 400 },
+        );
+      }
+      const filename = `music/${String(i).padStart(3, "0")}.${musicExtFromName(musicName)}`;
+      const buf = Buffer.from(await file.arrayBuffer());
+      await fs.writeFile(path.join(dir, "assets", filename), buf);
+      customMusicLibrary.push({ file: filename, name: musicName.slice(0, 160) });
+    }
+    customMusicByScript = {};
+    for (let i = 0; i < scripts.length; i++) {
+      const s = scripts[i]!;
+      const mapped = musicAssign?.[s.id];
+      customMusicByScript[s.id] =
+        typeof mapped === "number" &&
+        mapped >= 0 &&
+        mapped < customMusicLibrary.length
+          ? mapped
+          : i % customMusicLibrary.length;
+    }
+    customMusicName = `${customMusicLibrary.length} catalogue track${customMusicLibrary.length === 1 ? "" : "s"}`;
+  } else if (musicUpload) {
+    if (musicUpload.size > MAX_MUSIC_BYTES) {
+      return NextResponse.json(
+        {
+          error: `Music file too large (max ${Math.floor(MAX_MUSIC_BYTES / 1e6)}MB).`,
+        },
+        { status: 400 },
+      );
+    }
+    const musicName = musicUpload.name || "bg-music.mp3";
+    const type = (musicUpload.type || "").toLowerCase();
+    const okType =
+      AUDIO_TYPES.has(type) ||
+      /\.(mp3|wav|m4a|aac|ogg|webm)$/i.test(musicName);
+    if (!okType) {
+      return NextResponse.json(
+        { error: "Unsupported music file. Use MP3, WAV, M4A, AAC, or OGG." },
+        { status: 400 },
+      );
+    }
+    customMusicFile = `bg-music.${musicExtFromName(musicName)}`;
+    customMusicName = musicName.slice(0, 160);
+    const buf = Buffer.from(await musicUpload.arrayBuffer());
+    await fs.writeFile(path.join(dir, "assets", customMusicFile), buf);
+  }
+
   const meta: ClipGenJobMeta = {
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -262,6 +442,10 @@ export async function POST(req: Request) {
     style,
     styleMode,
     music,
+    customMusicFile,
+    customMusicName,
+    customMusicLibrary,
+    customMusicByScript,
     durationSec,
     brollMode,
     goal,
@@ -278,27 +462,14 @@ export async function POST(req: Request) {
   };
   await writeClipGenMeta(jobId, meta);
 
-  // Kick render in-request for v1 (same pattern as short editing renders).
-  try {
-    const done = await renderClipGenJob(jobId);
-    return NextResponse.json({
-      jobId,
-      status: done.status,
-      videos: done.videos.map((v) => ({
-        ...v,
-        url:
-          v.status === "ready"
-            ? `/api/clip-gen/video/${jobId}?file=${encodeURIComponent(v.outFile || `${v.scriptId}.mp4`)}`
-            : null,
-      })),
-    });
-  } catch (err) {
-    return NextResponse.json(
-      {
-        jobId,
-        error: err instanceof Error ? err.message : "Render failed.",
-      },
-      { status: 500 },
-    );
-  }
+  // Return immediately so the client can show live progress while
+  // POST /api/clip-gen/jobs kicks off the ffmpeg render.
+  return NextResponse.json({
+    jobId,
+    status: meta.status,
+    videos: meta.videos.map((v) => ({
+      ...v,
+      url: null,
+    })),
+  });
 }

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { Button } from "@/components/ui/button";
 import { FullWidthDivider } from "@/components/ui/full-width-divider";
 import { cn } from "@/lib/utils";
@@ -13,21 +15,22 @@ type TileData = {
   logo?: LogoType;
 };
 
+/** Stack marks that match the “Claude, Cursor, shipping tools” copy. */
 const tiles: TileData[] = [
   {
     row: 0,
     col: 1,
     logo: {
-      src: "/vendor-logos/vercel.svg",
-      alt: "Vercel Logo",
+      src: "/stack-icons/claude.svg",
+      alt: "Claude",
     },
   },
   {
     row: 0,
     col: 3,
     logo: {
-      src: "/vendor-logos/openai.svg",
-      alt: "OpenAI Logo",
+      src: "/stack-icons/openai.svg",
+      alt: "OpenAI",
     },
   },
   { row: 1, col: 0 },
@@ -35,24 +38,24 @@ const tiles: TileData[] = [
     row: 1,
     col: 2,
     logo: {
-      src: "/vendor-logos/cursor.svg",
-      alt: "Cursor Logo",
+      src: "/stack-icons/cursor.svg",
+      alt: "Cursor",
     },
   },
   {
     row: 1,
     col: 4,
     logo: {
-      src: "/vendor-logos/v0.svg",
-      alt: "V0 Logo",
+      src: "/stack-icons/github.svg",
+      alt: "GitHub",
     },
   },
   {
     row: 2,
     col: 1,
     logo: {
-      src: "/vendor-logos/planetscale.svg",
-      alt: "Planetscale Logo",
+      src: "/stack-icons/vercel.svg",
+      alt: "Vercel",
     },
   },
   { row: 2, col: 3 },
@@ -61,32 +64,32 @@ const tiles: TileData[] = [
     row: 3,
     col: 2,
     logo: {
-      src: "/vendor-logos/base-ui.svg",
-      alt: "Base UI Logo",
+      src: "/stack-icons/instagram.svg",
+      alt: "Instagram",
     },
   },
   {
     row: 3,
     col: 4,
     logo: {
-      src: "/vendor-logos/copilot.svg",
-      alt: "Copilot Logo",
+      src: "/stack-icons/tiktok.svg",
+      alt: "TikTok",
     },
   },
   {
     row: 4,
     col: 1,
     logo: {
-      src: "/vendor-logos/github.svg",
-      alt: "GitHub Logo",
+      src: "/stack-icons/youtube.svg",
+      alt: "YouTube",
     },
   },
   {
     row: 4,
     col: 3,
     logo: {
-      src: "/vendor-logos/dub.svg",
-      alt: "Dub Logo",
+      src: "/stack-icons/telegram.svg",
+      alt: "Telegram",
     },
   },
 ];
@@ -104,11 +107,11 @@ function IntegrationCard({ row, col, logo }: TileData) {
       }}
     >
       {logo && (
-        // eslint-disable-next-line @next/next/no-img-element -- external SVG logos
+        // eslint-disable-next-line @next/next/no-img-element -- local SVG logos
         <img
           alt={logo.alt}
           className={cn(
-            "pointer-events-none size-8 select-none object-contain p-1 dark:invert",
+            "pointer-events-none size-8 select-none object-contain p-1 brightness-0 opacity-70 dark:invert",
           )}
           height={40}
           src={logo.src}
@@ -127,13 +130,19 @@ export function Integrations() {
       <div className="p-4 md:p-6">
         <div className="space-y-4">
           <h2 className="font-light text-3xl tracking-tight text-foreground sm:text-4xl">
-            Connect with your favorite tools
+            Built into the stack you already use
           </h2>
           <p className="text-sm text-muted-foreground md:text-base">
-            Connect your favorite tools with our growing library of integrations.
+            Research, scripts, and editing that sit next to Claude, Cursor, and
+            your shipping tools - no extra workspace to learn.
           </p>
-          <Button size="sm" className="rounded-full font-normal">
-            Explore integrations
+          <Button
+            size="sm"
+            className="rounded-full font-normal"
+            render={<Link href="/tools" />}
+            nativeButton={false}
+          >
+            Check our tools
           </Button>
         </div>
       </div>

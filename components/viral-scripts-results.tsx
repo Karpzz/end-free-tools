@@ -1776,7 +1776,7 @@ export function ViralScriptsResults({
                   ? `Goal: ${form.contentGoal.trim()}`
                   : `Push ${form.businessName} toward the audience in ${form.niche}.`}{" "}
                 Export a JSON blast pack (Viral + Competitor when available) for
-                Clip Machine or external AI — multi-line centered captions over
+                Clip Machine or external AI - multi-line centered captions over
                 B-roll, not talking-head scripts.
               </p>
               <div className="flex flex-wrap gap-1.5 pt-1">

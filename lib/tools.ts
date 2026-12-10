@@ -13,7 +13,7 @@ export type FreeTool = {
 export const FREE_TOOLS: FreeTool[] = [
   {
     slug: "competitor-research",
-    title: "Competitor research",
+    title: "Competitor Research",
     description:
       "Onboard a business, map rivals and gaps, then export a printable content strategy PDF.",
     status: "live",
@@ -27,7 +27,7 @@ export const FREE_TOOLS: FreeTool[] = [
   },
   {
     slug: "lander-mockups",
-    title: "Lander mockups",
+    title: "Lander Mockups",
     description:
       "Brief your offer and generate AI page mockups - hero directions and section frames.",
     status: "live",
@@ -38,7 +38,7 @@ export const FREE_TOOLS: FreeTool[] = [
   },
   {
     slug: "viral-scripts",
-    title: "Viral script & ideation",
+    title: "Viral Script & Ideation",
     description:
       "Hooks, format menu, filmable scripts, and a weekly content plan from the operator playbook.",
     status: "live",
@@ -67,14 +67,24 @@ export const FREE_TOOLS: FreeTool[] = [
     highlights: ["Scripts over B-roll", "Sticky mid text", "Batch MP4s"],
   },
   {
-    slug: "niche-scripts",
-    title: "Niche script generator",
+    slug: "ads-research",
+    title: "Ads Research",
     description:
-      "Industry-specific scripts with hooks, CTAs, and filming notes.",
-    status: "soon",
-    href: "/tools",
+      "Search Meta’s Ad Library for competitor creatives, rank likely winners, and extract hooks + offer patterns.",
+    status: "live",
+    href: "/tools/ads-research",
+    tag: "Research",
+    highlights: ["Meta Ad Library", "Longevity ranking", "Hook teardown"],
+  },
+  {
+    slug: "niche-scripts",
+    title: "Niche Scripts",
+    description:
+      "Pick a niche pack from our library. AI writes hooks, filmable scripts, CTAs, and shooting notes for that vertical.",
+    status: "live",
+    href: "/tools/niche-scripts",
     tag: "Scripts",
-    highlights: ["Niche packs", "CTAs", "Filming notes"],
+    highlights: ["Niche packs", "Hooks + CTAs", "Filming notes"],
   },
 ];
 

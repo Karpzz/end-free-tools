@@ -38,7 +38,7 @@ export function PlayheadInspector({
   rows.push({
     key: "caption",
     label: "Captions",
-    hint: at.wordIndex >= 0 ? doc.words[at.wordIndex]?.word ?? "…" : "—",
+    hint: at.wordIndex >= 0 ? doc.words[at.wordIndex]?.word ?? "…" : "-",
     sel: { kind: "caption" },
     active: selection?.kind === "caption",
   });

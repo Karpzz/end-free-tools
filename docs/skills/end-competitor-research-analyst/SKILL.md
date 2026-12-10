@@ -13,7 +13,7 @@ Read the full blueprint first: `docs/COMPETITOR_RESEARCH.md`.
 
 ## Goal
 
-Turn niche + competitor content evidence into **original, filmable strategy** — not generic AI ideas.
+Turn niche + competitor content evidence into **original, filmable strategy** - not generic AI ideas.
 
 ## Inputs
 
@@ -24,7 +24,7 @@ Turn niche + competitor content evidence into **original, filmable strategy** �
 
 ## Public evidence
 
-When URLs are present, the API best-effort scrapes public pages (`lib/public-content.ts`) before analysis: site copy, YouTube channel RSS titles, Telegram public previews, and social meta when reachable. Prefer fetched evidence over invention. Failed fetches must be treated as missing data — never invent posts or metrics.
+When URLs are present, the API best-effort scrapes public pages (`lib/public-content.ts`) before analysis: site copy, YouTube channel RSS titles, Telegram public previews, and social meta when reachable. Prefer fetched evidence over invention. Failed fetches must be treated as missing data - never invent posts or metrics.
 
 ## Process
 
@@ -32,7 +32,7 @@ When URLs are present, the API best-effort scrapes public pages (`lib/public-con
 2. Rank the creator's own fetched posts (best / weak / latest) when media evidence exists.
 3. Cluster hooks, topics, formats, story structures from evidence + category priors.
 4. Cluster editing style, duration, pacing, CTAs.
-5. Explain *why* top videos likely worked (hypothesis ≠ fact) — cite real posts when available.
+5. Explain *why* top videos likely worked (hypothesis ≠ fact) - cite real posts when available.
 6. Extract market gaps.
 7. Propose original publish angles derived from patterns (funnel-tagged, filmable hooks).
 8. Translate patterns into filming notes + next actions operators can ship this week.
@@ -46,7 +46,7 @@ When URLs are present, the API best-effort scrapes public pages (`lib/public-con
 
 ## Executive brief (`summary`)
 
-Write like a content director Slack note — not a consulting deck or chatbot.
+Write like a content director Slack note - not a consulting deck or chatbot.
 
 - Exactly **2 short paragraphs** separated by a blank line.
 - Para 1 = diagnosis (what’s winning / what’s missing). Name platforms, formats, rivals when known.
@@ -58,7 +58,7 @@ Write like a content director Slack note — not a consulting deck or chatbot.
 
 - Hook = caption’s first line (filmable spoken opener).
 - Title Shorts with that hook (e.g. “Shorts: [hook]”).
-- If Telegram (or another owned community URL) is in the brief, every bio + caption CTA points there — not back to IG/TikTok/YouTube.
+- If Telegram (or another owned community URL) is in the brief, every bio + caption CTA points there - not back to IG/TikTok/YouTube.
 
 ## Output format
 

@@ -19,7 +19,7 @@ import {
 
 const FIND_ID_RE = /^[a-f0-9]{24}$/;
 const FIND_TTL_MS = 6 * 60 * 60 * 1000;
-/** Keep auto-find snappy — still enough for multi-cut batches. */
+/** Keep auto-find snappy - still enough for multi-cut batches. */
 export const CLIP_GEN_FIND_MAX = Math.min(48, CLIP_GEN_BROLL_MAX);
 
 export type ClipGenFoundClip = {
@@ -142,7 +142,7 @@ async function planSearchQueries(args: {
         "Each query: 3 to 6 words, filmable objects/places/actions only.",
         "No abstract words (mindset, growth, success, vibes). No brand names. No cinematic.",
         "Prefer lifestyle / wealth / work / travel / cars when the source fits; otherwise match the niche literally.",
-        "Diversify — do not repeat the same scene.",
+        "Diversify - do not repeat the same scene.",
         args.goal ? `Goal: ${args.goal}` : null,
         args.niche ? `Niche: ${args.niche}` : null,
         args.audience ? `Audience: ${args.audience}` : null,

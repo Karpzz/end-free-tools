@@ -14,7 +14,7 @@ export function getAdminMockLeads(): StoredLead[] {
       demo: true,
       payload: {
         initialIdea:
-          "Premium boutique salon in Scottsdale — focus on color correction and extensions. Want appointment-first flow and Instagram-worthy hero imagery.",
+          "Premium boutique salon in Scottsdale - focus on color correction and extensions. Want appointment-first flow and Instagram-worthy hero imagery.",
         businessName: "Velvet Strand Studio",
         industry: "Hair salon / color specialist",
         businessOneSentence:
@@ -87,7 +87,7 @@ export function getAdminMockLeads(): StoredLead[] {
       demo: true,
       payload: {
         initialIdea:
-          "Family-owned plumbing company — emergency + remodels. Need click-to-call and clear service area map.",
+          "Family-owned plumbing company - emergency + remodels. Need click-to-call and clear service area map.",
         businessName: "North Ridge Plumbing Co.",
         industry: "Residential plumbing",
         businessOneSentence:
@@ -159,12 +159,12 @@ export function getAdminMockLeads(): StoredLead[] {
       demo: true,
       payload: {
         initialIdea:
-          "Selling a cohort-based Notion + productivity course to startup operators — needs waitlist and Stripe-ready positioning.",
+          "Selling a cohort-based Notion + productivity course to startup operators - needs waitlist and Stripe-ready positioning.",
         businessName: "Deep Work Canvas",
         industry: "Online education / productivity coaching",
         businessOneSentence:
           "A 6-week cohort that installs a Notion operating system for overwhelmed founders.",
-        businessLocation: "Remote — US / EU time zones",
+        businessLocation: "Remote - US / EU time zones",
         serveAreas: ["national", "local"],
         websiteUrl: "",
         socialLinks: "x.com/deepworkcanvas",
@@ -188,7 +188,7 @@ export function getAdminMockLeads(): StoredLead[] {
         services: [
           {
             id: "svc-demo-c1",
-            name: "Cohort seat — Spring",
+            name: "Cohort seat - Spring",
             description: "6 live sessions, template vault, Slack community.",
             price: "$690",
           },

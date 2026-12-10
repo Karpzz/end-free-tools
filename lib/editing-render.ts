@@ -35,7 +35,9 @@ import { inferCaptionLayout } from "@/lib/edit-caption-layout";
 import {
   applyStyleTemplate,
   getStyleTemplate,
+  glowBloomForCaption,
   isStyleTemplateId,
+  softShadowForCaption,
 } from "@/lib/edit-style-templates";
 import {
   cutAt,
@@ -472,14 +474,14 @@ function recipePrompt(args: {
   const captionsOnly = styleId === "captions";
   return [
     captionsOnly
-      ? "Style: CAPTIONS — clean burn-in captions + one opening hook. No motion graphics, no callouts, no behind-head type, no popups, no zooms, no gimmicks."
-      : "Style: MOTION — kinetic callouts, hook title, information graphics, optional behind-head type (the full pack).",
+      ? "Style: CAPTIONS - clean burn-in captions + one opening hook. No motion graphics, no callouts, no behind-head type, no popups, no zooms, no gimmicks."
+      : "Style: MOTION - kinetic callouts, hook title, information graphics, optional behind-head type (the full pack).",
     captionsOnly
       ? "CAPTIONS doctrine: Pick emphasisWordIndexes on the punch noun/verb every ~2–4s. Soft shadow, natural casing, clear of Reels UI. Require a short hookTitle for the first ~2s in \"HOOK · headline\" form (eyebrow + punch), e.g. \"IN THE NEXT MONTH · $100,000\". Return callouts:[], zooms:[], popups:[] always."
       : null,
     captionsOnly
       ? null
-      : `Theme template: ${theme.label} — ${theme.hint}`,
+      : `Theme template: ${theme.label} - ${theme.hint}`,
     captionsOnly ? null : `Theme director notes (FOLLOW CLOSELY): ${theme.directorNotes}`,
     captionsOnly ? null : `Theme palette (prefer these hex): ${theme.colors.join(", ")}`,
     captionsOnly ? null : `Preferred callout shapes: ${theme.shapes.join(", ")}`,
@@ -518,7 +520,7 @@ function recipePrompt(args: {
     "",
     captionsOnly
       ? "You MUST use the Anthropic/Claude path. Captions style only: hookTitle + emphasisWordIndexes. Empty callouts, zooms, and popups. Silence/false-start cleanup is handled outside this recipe."
-      : "You MUST use the Anthropic/Claude path — this prompt is for Claude. Respect enabled elements only. Scale density with intensity × theme bias. Prefer visual storytelling over talking-only. Match the theme template, not a generic pack.",
+      : "You MUST use the Anthropic/Claude path - this prompt is for Claude. Respect enabled elements only. Scale density with intensity × theme bias. Prefer visual storytelling over talking-only. Match the theme template, not a generic pack.",
     captionsOnly
       ? null
       : "CRITICAL: popups are information graphics, not word stickers. Each one must SUMMARISE what the speaker is explaining over the next few seconds (a list they give, a number they cite, a before/after, a process, a question a viewer would type). Write real titles and item labels in your own words; do not just repeat one spoken word.",
@@ -527,7 +529,7 @@ function recipePrompt(args: {
       : "Kinds: stat, meter, bars, line, compare, tier, panel, split, cover, checklist/chips/steps, prompt, endcard, cta, underline/stack, plus CLONES: rotate (BYQ text-rotate: title=lead-in, items=cycling words, color=#C5EF57), focus (BYQ focus-frame: items=words to tour), flip (BYQ flip-word: text=from, title=to), wall (BYQ kinetic wall: items=marquee rows, text=lime row), marker (21st text-highlight: title=lead, text=punch, color=#FDE047), glass (Aura/BYQ frosted card). Never invent statistics. Tier only with spoken ranks.",
     captionsOnly
       ? null
-      : "Timing: land each graphic on the spoken PUNCH / action word — not the lead-in (early by 0.3–1s feels off). Hold 2.2-4s (tier/panel 4-8s). Max one graphic every ~3s. Cards beside/above head (x≈0.27/0.73, y 0.2-0.34). Prompt-cards: prompt then result 0.8-1.2s later. Never overlay a graphic on a stammer/false-start — wait for the clean take. End with cta on a follow ask.",
+      : "Timing: land each graphic on the spoken PUNCH / action word - not the lead-in (early by 0.3–1s feels off). Hold 2.2-4s (tier/panel 4-8s). Max one graphic every ~3s. Cards beside/above head (x≈0.27/0.73, y 0.2-0.34). Prompt-cards: prompt then result 0.8-1.2s later. Never overlay a graphic on a stammer/false-start - wait for the clean take. End with cta on a follow ask.",
     "Do NOT add zooms or camera punches. Leave zooms as [].",
     "",
     "Return ONE JSON object with keys hookTitle, emphasisWordIndexes, callouts, zooms, popups as described in the skill.",
@@ -559,7 +561,7 @@ export async function buildRenderRecipe(args: {
   };
   if (!getAnthropicApiKey()) {
     console.error(
-      "[editing-render] ANTHROPIC_API_KEY / CLAUDEAPIKEY missing — heuristic recipe only",
+      "[editing-render] ANTHROPIC_API_KEY / CLAUDEAPIKEY missing - heuristic recipe only",
     );
     return heuristicRecipe(words, duration, args.styleId, recipeOpts);
   }
@@ -600,7 +602,7 @@ export async function buildRenderRecipe(args: {
     if (!autoVisuals) return { ...recipe, callouts: [], popups: [] };
     if (empty) {
       console.warn(
-        "[editing-render] Claude returned empty recipe — merging theme heuristic",
+        "[editing-render] Claude returned empty recipe - merging theme heuristic",
       );
       return heuristicRecipe(words, duration, args.styleId, {
         ...recipeOpts,
@@ -609,7 +611,7 @@ export async function buildRenderRecipe(args: {
     }
     return recipe;
   } catch (err) {
-    console.error("[editing-render] Claude recipe failed — heuristic fallback", err);
+    console.error("[editing-render] Claude recipe failed - heuristic fallback", err);
     return heuristicRecipe(words, duration, args.styleId, recipeOpts);
   }
 }
@@ -805,11 +807,49 @@ export function docFromRecipe(args: {
       analysis.captionLayout ?? inferCaptionLayout(analysis.formatGuess),
   });
 
-  // "auto" is resolved by the style director after this — seed a safe pack first.
+  // "auto" is resolved by the style director after this - seed a safe pack first.
   const styleTpl = isStyleTemplateId(input.styleTemplate)
     ? input.styleTemplate
     : getStyleTemplate("dual-pill").id;
-  return applyStyleTemplate(base, styleTpl);
+  const seeded = applyStyleTemplate(base, styleTpl);
+  const captionColor = String(input.captionColor ?? "").trim();
+  const highlightColor = String(input.captionHighlightColor ?? "").trim();
+  const hasCaptionColor = /^#[0-9A-Fa-f]{6}$/.test(captionColor);
+  const hasHighlight =
+    input.captionHighlight === true && /^#[0-9A-Fa-f]{6}$/.test(highlightColor);
+  if (!hasCaptionColor && !hasHighlight) return seeded;
+  const effect = seeded.look.effect;
+  const fillForBloom = hasCaptionColor
+    ? captionColor
+    : hasHighlight
+      ? highlightColor
+      : seeded.look.textColor;
+  const autoBloom =
+    effect === "glow"
+      ? glowBloomForCaption(fillForBloom)
+      : effect === "shadow"
+        ? softShadowForCaption(fillForBloom)
+        : null;
+  return {
+    ...seeded,
+    look: {
+      ...seeded.look,
+      ...(hasCaptionColor
+        ? {
+            textColor: captionColor,
+            // Keep whole caption uniform unless spoken-word highlight is on.
+            activeColor: hasHighlight ? highlightColor : captionColor,
+            emphasisColor: hasHighlight
+              ? seeded.look.emphasisColor
+              : captionColor,
+          }
+        : null),
+      ...(hasHighlight && !hasCaptionColor
+        ? { activeColor: highlightColor }
+        : null),
+      ...(autoBloom ? { shadowColor: autoBloom } : null),
+    },
+  };
 }
 
 /* ------------------------------------------------------------------ */
@@ -957,7 +997,7 @@ async function probeColorMeta(videoPath: string): Promise<string> {
   }
 }
 
-/** iPhone HLG / PQ / BT.2020 — browsers tone-map these; raw ffmpeg does not. */
+/** iPhone HLG / PQ / BT.2020 - browsers tone-map these; raw ffmpeg does not. */
 function isHdrColorMeta(meta: string): boolean {
   return /arib-std-b67|smpte2084|smpte2094|bt2020/.test(meta);
 }
@@ -1034,7 +1074,7 @@ function zoomFilter(zooms: EditZoom[]): string | null {
 }
 
 function gradeFilters(doc: EditDoc): string[] {
-  // Neutral / Off = no look and no sneaky style punch — footage stays untouched.
+  // Neutral / Off = no look and no sneaky style punch - footage stays untouched.
   return ffmpegGradeFilters(doc.grade, doc.adjust);
 }
 
@@ -1063,8 +1103,8 @@ function audioCutFilters(
   const lines: string[] = [];
   if (!kept.length) return lines;
 
-  // ~1 frame of audio blend — no click, no smeared syllable.
-  const XFADE = 0.05; // ~3 frames @30 — match softer video joins, less clicky
+  // ~1 frame of audio blend - no click, no smeared syllable.
+  const XFADE = 0.05; // ~3 frames @30 - match softer video joins, less clicky
 
   kept.forEach((r, i) => {
     const dur = Math.max(0.05, r.end - r.start);
@@ -1111,7 +1151,7 @@ function audioCutFilters(
       mixIns.push("[sfx]");
     }
     if (opts.musicIn != null) {
-      // Soft under-voice bed — loop/trim to cut length, gentle duck under speech.
+      // Soft under-voice bed - loop/trim to cut length, gentle duck under speech.
       const bedDur = Math.max(0.5, opts.outDuration).toFixed(3);
       lines.push(
         `[${opts.musicIn}:a]aloop=loop=-1:size=2e+09,atrim=0:${bedDur},asetpts=PTS-STARTPTS,afade=t=in:d=0.4,afade=t=out:st=${Math.max(0.2, opts.outDuration - 0.6).toFixed(3)}:d=0.6,volume=0.18[bed]`,
@@ -1153,7 +1193,7 @@ async function runFfmpeg(ffArgs: string[], outPath: string, timeout: number): Pr
 /**
  * Light 720×1280 proxy for the live editor.
  * Keeps the upload’s colour tags (incl. iPhone HLG) so the browser shows the
- * same look as the original clip — no SDR bake on preview.
+ * same look as the original clip - no SDR bake on preview.
  */
 export async function ensurePreviewProxy(sourcePath: string, outPath: string): Promise<void> {
   const sourceMeta = await probeColorMeta(sourcePath);
@@ -1165,7 +1205,7 @@ export async function ensurePreviewProxy(sourcePath: string, outPath: string): P
     if (!(sourceHdr && !isHdrColorMeta(prevMeta))) return;
   }
   const audio = await hasAudioStream(sourcePath);
-  // Scale only — never colorspace-convert; that was washing the original look.
+  // Scale only - never colorspace-convert; that was washing the original look.
   const vf = [
     "scale=720:1280:force_original_aspect_ratio=increase",
     "crop=720:1280",
@@ -1283,7 +1323,7 @@ export async function renderEditDoc(args: {
   }
 
   const graph: string[] = [];
-  // Scale only — do not colorspace-convert HDR. Export keeps HLG/PQ tags so it
+  // Scale only - do not colorspace-convert HDR. Export keeps HLG/PQ tags so it
   // matches the live source preview (Safari tone-map), instead of a washed SDR bake.
   const pre = ffmpegPreFilters(doc.adjust);
   const sourceMeta = await probeColorMeta(sourcePath);
@@ -1326,9 +1366,9 @@ export async function renderEditDoc(args: {
   }
 
   if (kept.length > 1) {
-    const XFADE_V = 5 / FPS; // ~5-frame dissolve — softer, less noticeable joins
+    const XFADE_V = 5 / FPS; // ~5-frame dissolve - softer, less noticeable joins
     // Phone HEVC often keeps TB 1/600 after trim; xfade requires matching
-    // timebases on both inputs — force 1/FPS on every kept segment.
+    // timebases on both inputs - force 1/FPS on every kept segment.
     kept.forEach((r, i) => {
       graph.push(
         `[${vlabel}]trim=${r.start.toFixed(3)}:${r.end.toFixed(3)},setpts=PTS-STARTPTS,fps=${FPS},settb=1/${FPS}[kv${i}]`,

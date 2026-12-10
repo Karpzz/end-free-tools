@@ -1,5 +1,5 @@
 /**
- * Claude style director — picks the best curated caption/hook pack for a take
+ * Claude style director - picks the best curated caption/hook pack for a take
  * (template + caption Y + hook font) using stills + transcript + the style-pick skill.
  */
 
@@ -51,7 +51,7 @@ export function wantsAutoStyle(input: Pick<EditingInput, "styleTemplate">): bool
   return !id || id === AUTO_STYLE_TEMPLATE || !isStyleTemplateId(id);
 }
 
-/** Cheap fallback when Claude is offline — uses formatGuess / transcript cues. */
+/** Cheap fallback when Claude is offline - uses formatGuess / transcript cues. */
 export function heuristicStylePick(analysis: VideoAnalysis): StylePick {
   const layout =
     analysis.captionLayout ?? inferCaptionLayout(analysis.formatGuess ?? null);
@@ -179,7 +179,7 @@ export async function pickEditStyle(args: {
     .filter(Boolean) as ClaudeImage[];
 
   const catalog = STYLE_TEMPLATES.map(
-    (t) => `- ${t.id}: ${t.label} — ${t.hint}. ${t.summary}`,
+    (t) => `- ${t.id}: ${t.label} - ${t.hint}. ${t.summary}`,
   ).join("\n");
   const fonts = CAPTION_FONTS.map((f) => `${f.id} (${f.label}, ${f.kind})`).join(", ");
   const layout = analysis.captionLayout;

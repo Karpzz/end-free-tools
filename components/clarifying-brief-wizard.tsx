@@ -896,7 +896,7 @@ export function ClarifyingBriefWizard() {
               Clarifying brief
             </p>
             <h1 className="mt-1 font-light text-xl tracking-tight md:text-2xl">
-              Part 1 — questions
+              Part 1 - questions
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
               Step {step + 1} of {TOTAL_STEPS}: {STEP_LABELS[step]}

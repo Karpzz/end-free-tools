@@ -5,42 +5,46 @@ import { cn } from "@/lib/utils";
 
 const pieces = [
   {
-    title: "Atlas Finance",
-    tag: "Product site",
-    description: "Brand system, marketing pages, and component library.",
-    href: "#",
-    image: "/login-hero.jpg",
+    title: "Competitor Research",
+    tag: "Free tool · Live",
+    description:
+      "Map rivals, content angles, and gaps - then export a printable strategy PDF.",
+    href: "/tools/competitor-research",
+    image: "/work/competitor-research.jpg",
   },
   {
-    title: "Northwind Labs",
-    tag: "Web app",
-    description: "Dashboard UI, onboarding flows, and light animation.",
-    href: "#",
-    image: "/login-hero.jpg",
+    title: "Viral Script & Ideation",
+    tag: "Free tool · Live",
+    description:
+      "Hooks, format menu, filmable scripts, and a weekly plan from the operator playbook.",
+    href: "/tools/viral-scripts",
+    image: "/work/viral-scripts.jpg",
   },
   {
-    title: "Maison Daily",
-    tag: "E‑commerce",
-    description: "Editorial layouts, checkout refinement, performance pass.",
-    href: "#",
-    image: "/login-hero.jpg",
+    title: "Editing Workflow",
+    tag: "Free tool · Live",
+    description:
+      "Upload a take, auto-add motion visuals, then trim captions, inserts, and cuts live.",
+    href: "/tools/editing",
+    image: "/work/editing-workflow.jpg",
   },
 ] as const;
 
 export function WorkShowcase() {
   return (
-    <section
-      id="work"
-      className="scroll-mt-24 border-t border-border/80 bg-background px-4 py-16 md:px-8"
-    >
+    <section className="px-4 py-14 md:px-8 md:py-20">
       <div className="mx-auto max-w-5xl space-y-10">
         <div className="flex flex-col gap-2 text-center md:text-left">
           <p className="font-light text-xs tracking-[0.2em] text-muted-foreground uppercase">
-            Selected work
+            Product launches
           </p>
           <h2 className="font-light text-3xl tracking-tight md:text-4xl">
             Recent launches
           </h2>
+          <p className="max-w-xl font-light text-sm text-muted-foreground md:text-base">
+            Fresh END Free Tools shipping now - research, scripts, and editing in
+            one free stack.
+          </p>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
           {pieces.map((p) => (
@@ -48,13 +52,13 @@ export function WorkShowcase() {
               key={p.title}
               href={p.href}
               className={cn(
-                "group flex flex-col overflow-hidden rounded-[2px] border border-border bg-card transition-colors hover:border-primary/20",
+                "group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-foreground/20",
               )}
             >
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
                 <Image
                   src={p.image}
-                  alt={`${p.title} project preview`}
+                  alt={`${p.title} preview`}
                   fill
                   sizes="(max-width: 768px) 100vw, 33vw"
                   className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
@@ -71,7 +75,7 @@ export function WorkShowcase() {
                   {p.description}
                 </p>
                 <span className="mt-4 font-light text-xs text-foreground/70 group-hover:text-foreground">
-                  View case →
+                  Open tool →
                 </span>
               </div>
             </Link>

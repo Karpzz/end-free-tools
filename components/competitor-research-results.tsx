@@ -109,7 +109,7 @@ function countMap(items: string[]) {
 }
 
 function formatCount(n: number | null | undefined) {
-  if (n == null) return "—";
+  if (n == null) return "-";
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(n >= 10_000 ? 0 : 1)}k`;
   return n.toLocaleString();
@@ -246,7 +246,7 @@ export function CompetitorResearchResults({
     {
       value: evidence?.ownMedia?.length
         ? String(evidence.ownMedia.length)
-        : String(result.contentPillars.length || platforms.length || "—"),
+        : String(result.contentPillars.length || platforms.length || "-"),
       label: evidence?.ownMedia?.length ? "Posts analyzed" : "Pillars",
       icon: Radar,
     },
@@ -470,7 +470,7 @@ export function CompetitorResearchResults({
                   {
                     n: "02",
                     title: "Study your proof",
-                    d: "Best / weak / latest — keep the structure, drop the noise.",
+                    d: "Best / weak / latest - keep the structure, drop the noise.",
                     href: "#performance",
                     accent: "#2563eb",
                   },
@@ -591,12 +591,12 @@ export function CompetitorResearchResults({
               <div>
                 <SectionIndex n="02" />
                 <h2 className="mt-1 text-2xl tracking-tight md:text-3xl">
-                  Your posts — proof board
+                  Your posts - proof board
                 </h2>
               </div>
               <p className="max-w-sm text-sm text-muted-foreground">
                 Best, weakest, and latest from{" "}
-                {evidence?.sourceLabel || "your Instagram"} — use this to brief
+                {evidence?.sourceLabel || "your Instagram"} - use this to brief
                 film & angles.
               </p>
             </div>
@@ -637,7 +637,7 @@ export function CompetitorResearchResults({
               </h2>
             </div>
             <p className="max-w-sm text-sm text-muted-foreground">
-              Ten accounts to watch — who they are, where they win, where they
+              Ten accounts to watch - who they are, where they win, where they
               leak.
             </p>
           </div>
@@ -765,7 +765,7 @@ export function CompetitorResearchResults({
                 </h2>
               </div>
               <p className="max-w-sm text-sm text-muted-foreground">
-                Steal the structure — not the words. Each card is a reusable
+                Steal the structure - not the words. Each card is a reusable
                 play.
               </p>
             </div>
@@ -1057,7 +1057,7 @@ export function CompetitorResearchResults({
                 </h2>
               </div>
               <p className="max-w-sm text-sm text-muted-foreground">
-                Production notes grounded in what already worked — plus this
+                Production notes grounded in what already worked - plus this
                 week&apos;s checklist.
               </p>
             </div>
@@ -1459,7 +1459,7 @@ function ExamplePostCard({
     `Cold open: say “${hook}” on frame one.`,
     angle.why,
     telegramUrl
-      ? `End card / spoken CTA: join the Telegram — not another social.`
+      ? `End card / spoken CTA: join the Telegram - not another social.`
       : angle.cta
         ? `CTA: ${angle.cta}`
         : null,

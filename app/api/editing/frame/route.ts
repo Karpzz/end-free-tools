@@ -11,7 +11,7 @@ export const maxDuration = 60;
 /**
  * GET ?jobId&t[&look][&w] → JPEG still of the take at `t` seconds.
  * `look` grades with the export ffmpeg chain (colour picker thumbs).
- * `w` requests a wider still (e.g. 1080 for thumbnail export) — default stays
+ * `w` requests a wider still (e.g. 1080 for thumbnail export) - default stays
  * small so the colour panel stays fast.
  */
 export async function GET(req: Request) {

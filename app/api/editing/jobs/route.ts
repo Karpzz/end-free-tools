@@ -69,7 +69,7 @@ export async function GET(req: Request) {
 
     // Hydrate face-aware layout from analysis so reopened jobs place captions
     // clear of the speaker (mid / lower / above-head) when picking templates.
-    // Letterbox stays clip-centred — never shove into a lower-third.
+    // Letterbox stays clip-centred - never shove into a lower-third.
     const isLetterbox =
       edit.layers?.letterbox === true || edit.hookTemplate === "letterbox";
     if (!edit.captionLayout) {

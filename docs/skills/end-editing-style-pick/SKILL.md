@@ -11,7 +11,7 @@ description: >
 ## Goal
 
 Look at the still(s) + transcript. Assign **one** curated pack so the edit
-feels intentional on first open — not a random default.
+feels intentional on first open - not a random default.
 
 Return compact JSON only:
 
@@ -20,7 +20,7 @@ Return compact JSON only:
   "styleTemplate": "soft-lower",
   "captionY": 0.62,
   "hookFont": "clean",
-  "reason": "Talking-head, soft room light — lowercase Helvetica mid captions."
+  "reason": "Talking-head, soft room light - lowercase Helvetica mid captions."
 }
 ```
 
@@ -30,13 +30,13 @@ Return compact JSON only:
 |---|---|
 | `dual-pill` | Clean Illiquid contrast plates; soft italic lowercase captions. Default safe pick for most operator talking-heads. |
 | `dual-pill-glow` | Same plates, but dark/moody footage needs a soft grey caption bloom. |
-| `white-pill` | Bright / daylight / white wardrobe — white Inter plate hook + soft Inter lowers. |
+| `white-pill` | Bright / daylight / white wardrobe - white Inter plate hook + soft Inter lowers. |
 | `soft-lower` | Minimal hook energy; pure lowercase Helvetica burn-ins mid-frame. Calm advice takes. |
 | `glow-lower` | Same soft lowers but need glow bloom on dark plates; short 2-word pace. |
-| `aspire-upper` | Confident UPPERCASE bare caps — no shadow. Motivational / manifesto. |
+| `aspire-upper` | Confident UPPERCASE bare caps - no shadow. Motivational / manifesto. |
 | `italic-impact` | One-word Impact italic punches. Aggressive / punchy claims. |
 | `glass-block` | Big frosted one-word glass captions + brutal hard slug. High-energy car / selfie / flashy. |
-| `pink-pill` | Karaoke UPPERCASE with pink active pill — playful / listicle energy. |
+| `pink-pill` | Karaoke UPPERCASE with pink active pill - playful / listicle energy. |
 | `bare-karaoke` | Classic yellow active karaoke, 3-word chunks. Tutorial / tip dumps. |
 | `bare-karaoke-lines` | Karaoke that stacks 1–2 lines. Longer spoken phrases. |
 | `letterbox-serif` | Cinema black bars, caps in the top bar, bold serif lowercase centred. Dark red-room / podcast / cinematic. Hook stays on the whole take. |
@@ -53,20 +53,20 @@ Return compact JSON only:
 
 Prefer fonts that match the pack, but you may override when the frame asks for it:
 
-- `clean` — Helvetica (Illiquid default, letterbox caps)
-- `inter` — modern soft / white-pill / glow-lower
-- `futura` — glass-block / geometric
-- `impact` — italic-impact / pink-pill energy
-- `operator` — heavy display
-- `serif` / `didot` / `baskerville` — editorial hooks (rare; letterbox uses clean for the bar)
-- `anton` — condensed punch
-- `geist` / `neue-haas` / `arial` / `avenir` / `sf` / `din` — clean sans variants
+- `clean` - Helvetica (Illiquid default, letterbox caps)
+- `inter` - modern soft / white-pill / glow-lower
+- `futura` - glass-block / geometric
+- `impact` - italic-impact / pink-pill energy
+- `operator` - heavy display
+- `serif` / `didot` / `baskerville` - editorial hooks (rare; letterbox uses clean for the bar)
+- `anton` - condensed punch
+- `geist` / `neue-haas` / `arial` / `avenir` / `sf` / `din` - clean sans variants
 
 If unsure, keep the pack’s default by returning the template’s usual hook font (`clean` for Illiquid packs, `futura` for glass-block, `impact` for italic-impact / pink-pill, `inter` for white-pill / glow-lower).
 
 ## Rules
 
-1. One `styleTemplate` only — must be an id from the table.
+1. One `styleTemplate` only - must be an id from the table.
 2. Match **mood of the frame** first, transcript tone second.
 3. Dark red/candle/podcast room → lean `letterbox-serif`.
 4. Soft desk / grey hoodie / calm advice → `soft-lower` or `dual-pill`.

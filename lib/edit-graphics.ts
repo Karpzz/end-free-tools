@@ -950,7 +950,7 @@ function drawCta(p: FramePopup): Drawn {
 }
 
 function drawCover(p: FramePopup): Drawn {
-  // Bold carousel cover (Faryal carousel-reel) — brand slide + optional polaroid strip.
+  // Bold carousel cover (Faryal carousel-reel) - brand slide + optional polaroid strip.
   const lines = (p.items.length ? p.items : wrap(p.title || p.text, 14, 4)).slice(0, 4).map((l) => clip(l, 16));
   const mode = (p.unit || "bold").toLowerCase();
   const w = 440;

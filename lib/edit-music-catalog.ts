@@ -168,7 +168,7 @@ export function getViralBed(id: ViralBedId): ViralBed {
 }
 
 /**
- * AI pick — strongest viral bed for this cut’s look / duration.
+ * AI pick - strongest viral bed for this cut’s look / duration.
  */
 export function pickViralBed(doc: {
   look?: { effect?: string; casing?: string; italic?: boolean };

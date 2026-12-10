@@ -25,9 +25,8 @@ const STORAGE_KEY = "end-theme";
 const THEME_INIT_SCRIPT = `(() => {
   try {
     const stored = localStorage.getItem("${STORAGE_KEY}");
-    const theme = stored === "dark" || stored === "light"
-      ? stored
-      : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    // Light is the product default; only honor an explicit dark choice.
+    const theme = stored === "dark" ? "dark" : "light";
     const root = document.documentElement;
     root.classList.toggle("dark", theme === "dark");
     root.classList.toggle("light", theme === "light");
@@ -61,12 +60,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    const initial: Theme =
-      stored === "dark" || stored === "light"
-        ? stored
-        : window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light";
+    const initial: Theme = stored === "dark" ? "dark" : "light";
     setThemeState(initial);
     applyTheme(initial);
   }, []);

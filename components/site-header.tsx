@@ -2,11 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { SiTelegram } from "react-icons/si";
 
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ToolsNavDropdown } from "@/components/tools-nav-dropdown";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+
+const TELEGRAM_COMMUNITY_URL = "https://t.me/+lmWe8XgzmzU2NGY0";
 
 export function SiteHeader() {
   return (
@@ -14,8 +17,7 @@ export function SiteHeader() {
       data-site-header
       className={cn(
         "site-header sticky top-0 z-50 w-full shrink-0 print:hidden",
-        "bg-background",
-        "dark:border-b dark:border-white/5 dark:bg-background/55 dark:shadow-[inset_0_-1px_0_rgba(255,255,255,0.04)] dark:backdrop-blur-xl dark:supports-backdrop-filter:bg-background/40",
+        "border-b border-border/80 bg-background/90 backdrop-blur-xl supports-backdrop-filter:bg-background/80",
       )}
     >
       <div className="relative">
@@ -25,15 +27,16 @@ export function SiteHeader() {
             className="flex items-center gap-2.5 transition-opacity hover:opacity-80"
           >
             <Image
-              src="/icon.svg"
-              alt="END"
+              src="/icon-512.png?v=mi-1"
+              alt="MyIlliquid"
               width={36}
               height={36}
               className="size-8 rounded-lg object-cover md:size-9"
               priority
+              unoptimized
             />
             <span
-              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+              className="text-sm font-medium tracking-tight text-foreground"
               aria-hidden
             >
               END
@@ -41,7 +44,7 @@ export function SiteHeader() {
           </Link>
 
           <nav
-            className="flex flex-1 items-center justify-end gap-4 sm:gap-8"
+            className="flex flex-1 items-center justify-end gap-3 sm:gap-4"
             aria-label="Primary"
           >
             <ul className="flex items-center gap-4 sm:gap-6">
@@ -50,7 +53,7 @@ export function SiteHeader() {
               </li>
               <li>
                 <Link
-                  href="/#work"
+                  href="/work"
                   className="text-sm text-muted-foreground transition-colors hover:text-foreground"
                 >
                   Work
@@ -65,7 +68,20 @@ export function SiteHeader() {
                 </Link>
               </li>
             </ul>
-            <ThemeToggle />
+
+            <div className="flex items-center gap-1.5 border-l border-border/80 pl-3 sm:pl-4">
+              <a
+                href={TELEGRAM_COMMUNITY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                aria-label="Join Telegram"
+              >
+                <SiTelegram className="size-3.5" />
+              </a>
+              <ThemeToggle className="border-transparent hover:border-border" />
+            </div>
+
             <Link
               href="/tools"
               className={cn(

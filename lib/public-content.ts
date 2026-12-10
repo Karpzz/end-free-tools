@@ -119,7 +119,7 @@ export function collectInputUrls(parts: {
     push("Reference", url);
   }
 
-  // Website field often holds a Telegram / YT link — keep one entry per URL
+  // Website field often holds a Telegram / YT link - keep one entry per URL
   const seen = new Set<string>();
   return out.filter((item) => {
     const key = item.url.toLowerCase();
@@ -411,7 +411,7 @@ async function fetchYouTube(
           .slice(0, 180);
         if (vTitle) {
           items.push(
-            [vTitle, link ? `(${link})` : null, desc ? `— ${desc}` : null]
+            [vTitle, link ? `(${link})` : null, desc ? `- ${desc}` : null]
               .filter(Boolean)
               .join(" "),
           );

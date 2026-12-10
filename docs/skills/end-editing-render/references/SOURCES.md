@@ -1,7 +1,7 @@
 # Sources (curated into END editing)
 
 These open skills informed `end-editing-render` and the SVG motion-graphic kinds.
-We do **not** vendor their full HyperFrames / Remotion / Python cutout stacks — we
+We do **not** vendor their full HyperFrames / Remotion / Python cutout stacks - we
 port timing, layout, and graphic-format patterns into our ffmpeg + sharp pipeline.
 
 | Source | What we took |

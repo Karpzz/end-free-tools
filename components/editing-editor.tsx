@@ -4,7 +4,6 @@ import {
   Captions,
   ChevronLeft,
   Clapperboard,
-  Download,
   EyeOff,
   Film,
   ImageIcon,
@@ -50,10 +49,6 @@ import {
   TextPanel,
 } from "@/components/editing-panels";
 import { StylesPanel } from "@/components/editing-style-templates";
-import {
-  STYLE_TEMPLATES,
-  matchingStyleTemplate,
-} from "@/lib/edit-style-templates";
 import {
   Legend,
   SectionTitle,
@@ -187,6 +182,24 @@ function isTypingTarget(el: EventTarget | null): boolean {
 
 function downloadHref(videoUrl: string): string {
   return `${videoUrl}${videoUrl.includes("?") ? "&" : "?"}download=1`;
+}
+
+function triggerDownload(videoUrl: string, filename = "edit.mp4") {
+  const a = document.createElement("a");
+  a.href = downloadHref(videoUrl);
+  a.download = filename;
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+/** Estimated render progress 0–95 while the long POST is in flight. */
+function estimateRenderProgress(elapsedMs: number, durationSec: number): number {
+  const expectedMs = Math.max(12_000, Math.min(180_000, durationSec * 900 + 8_000));
+  const t = Math.min(1, elapsedMs / expectedMs);
+  // Ease out toward 95% so it never looks stuck at 100 before completion.
+  return Math.min(95, Math.round((1 - (1 - t) ** 1.55) * 95));
 }
 
 function ensureDoc(doc: EditDoc): EditDoc {
@@ -328,7 +341,7 @@ function MiniScrubber({
 
 type ViewMode = "before" | "live" | "export" | "compare";
 
-/** Must match lib/edit-matte MATTE_FPS — one cutout PNG per source frame. */
+/** Must match lib/edit-matte MATTE_FPS - one cutout PNG per source frame. */
 const PREVIEW_MATTE_FPS = 30;
 const PREVIEW_MATTE_STEP = 1 / PREVIEW_MATTE_FPS;
 
@@ -336,7 +349,7 @@ function quantizePreviewMatte(t: number): number {
   return Math.round(Math.max(0, t) / PREVIEW_MATTE_STEP) * PREVIEW_MATTE_STEP;
 }
 
-/** Alpha silhouette mask — applied to the LIVE video so person color never shifts. */
+/** Alpha silhouette mask - applied to the LIVE video so person color never shifts. */
 function maskUrl(jobId: string, t: number): string {
   const q = quantizePreviewMatte(t);
   return `/api/editing/matte?jobId=${encodeURIComponent(jobId)}&t=${q.toFixed(2)}&preview=1`;
@@ -371,6 +384,7 @@ function Player({
   onCalloutSelect,
   onCalloutDeselect,
   onCalloutTransform,
+  renderProgress = null,
 }: {
   doc: EditDoc;
   plan: OverlayPlan;
@@ -385,7 +399,9 @@ function Player({
   onActiveWord: (i: number) => void;
   onTime: (t: number) => void;
   jobId: string;
-  /** Shared play/pause for Space — cut-safe, same path as click. */
+  /** 0–100 while a full render is running; null when idle. */
+  renderProgress?: number | null;
+  /** Shared play/pause for Space - cut-safe, same path as click. */
   transportRef?: MutableRefObject<{ toggle: () => void } | null>;
   /** Selected graphic: drag on the video to reposition it. */
   handle?: { x: number; y: number; start: number; end: number } | null;
@@ -417,7 +433,7 @@ function Player({
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
-  /** Current + previous mask URLs — swap silhouette without blanking. */
+  /** Current + previous mask URLs - swap silhouette without blanking. */
   const [maskA, setMaskA] = useState<string | null>(null);
   const [maskB, setMaskB] = useState<string | null>(null);
   const [maskFrontIsA, setMaskFrontIsA] = useState(true);
@@ -434,7 +450,7 @@ function Player({
   const bridgeRef = useRef<HTMLVideoElement | null>(null);
   const bridgePrimeRef = useRef<number | null>(null);
   const jumpingRef = useRef(false);
-  /** User intends playback — survives seek pauses / Export tab hide. */
+  /** User intends playback - survives seek pauses / Export tab hide. */
   const wantPlayingRef = useRef(false);
   const needsBehind = hasBehindCallouts(doc);
   const bgMusicOn = doc.bgMusic === true;
@@ -682,7 +698,7 @@ function Player({
         doc.callouts.some((c) => c.depth === "behind" && t >= c.start && t < c.end)),
   );
 
-  // Swap silhouette mask for this playhead — hold previous until next is ready.
+  // Swap silhouette mask for this playhead - hold previous until next is ready.
   useEffect(() => {
     if (!behindCalloutOn || !jobId || (view !== "live" && view !== "compare")) {
       return;
@@ -734,7 +750,7 @@ function Player({
   frontMaskRef.current = frontMask;
   const [personPainted, setPersonPainted] = useState(false);
 
-  // Paint the MAIN video through the silhouette — same pixels, no second
+  // Paint the MAIN video through the silhouette - same pixels, no second
   // decoder, no seek lag. Hold the last good mask so swaps never flash open.
   useEffect(() => {
     if (!behindCalloutOn || (view !== "live" && view !== "compare")) {
@@ -901,14 +917,14 @@ function Player({
   const toggle = useCallback(() => {
     const v = videoRef.current;
     if (!v) return;
-    // Export tab: don't fight the draft player — flip intent for when we return.
+    // Export tab: don't fight the draft player - flip intent for when we return.
     if (view === "export") {
       wantPlayingRef.current = !wantPlayingRef.current;
       return;
     }
     if (!(wantPlayingRef.current && !v.paused)) {
       wantPlayingRef.current = true;
-      // Never start inside a silence cut — jump to the first playable frame.
+      // Never start inside a silence cut - jump to the first playable frame.
       const safe = playableTime(doc.cuts, doc.durationSec, v.currentTime);
       if (Math.abs(safe - v.currentTime) > 0.02) {
         const resumeMuted = v.muted;
@@ -948,7 +964,7 @@ function Player({
     };
   }, [toggle, transportRef]);
 
-  // Keep live <video> mounted on Export — only hide it. Resume if user wanted play.
+  // Keep live <video> mounted on Export - only hide it. Resume if user wanted play.
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
@@ -971,7 +987,7 @@ function Player({
         void v.play().catch(() => undefined);
       }
     }
-    // Only react to view changes — not every t tick.
+    // Only react to view changes - not every t tick.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: view gate only
   }, [view, videoRef]);
 
@@ -1154,7 +1170,7 @@ function Player({
                     filter: grade,
                     transform: punch !== 1 ? `scale(${punch})` : undefined,
                     transformOrigin: "center center",
-                    // Only show after a real stamp — empty canvas would let type seep.
+                    // Only show after a real stamp - empty canvas would let type seep.
                     opacity: personPainted ? 1 : 0,
                   }}
                 />
@@ -1291,6 +1307,25 @@ function Player({
               ) : null}
             </>
           ) : null}
+
+          {renderProgress != null ? (
+            <div
+              className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-black/55 px-6 backdrop-blur-[2px]"
+              aria-live="polite"
+              aria-busy="true"
+            >
+              <Loader2 className="size-6 animate-spin text-white" aria-hidden />
+              <p className="text-[13px] font-medium tracking-wide text-white">
+                Rendering {renderProgress}%
+              </p>
+              <div className="h-1 w-full max-w-[180px] overflow-hidden rounded-full bg-white/20">
+                <div
+                  className="h-full rounded-full bg-white transition-[width] duration-300 ease-out"
+                  style={{ width: `${Math.max(4, renderProgress)}%` }}
+                />
+              </div>
+            </div>
+          ) : null}
         </div>
       </div>
 
@@ -1426,10 +1461,9 @@ function Editor({
   const [versions, setVersions] = useState<EditingVersion[]>(session.versions ?? []);
   const [panel, setPanelState] = useState<PanelId>("templates");
   const [view, setView] = useState<ViewMode>("live");
-  /** Which MP4 the Export tab / download focus — part never steals the full draft. */
-  const [exportFocus, setExportFocus] = useState<"full" | "part">("full");
   const [exporting, setExporting] = useState(false);
-  const [partExporting, setPartExporting] = useState(false);
+  /** Estimated 0–100 while full render POST is in flight; null when idle. */
+  const [renderProgress, setRenderProgress] = useState<number | null>(null);
   const [aiOptimal, setAiOptimal] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -1533,7 +1567,7 @@ function Editor({
                 keepOverlays
                   ? {
                       ...sessionEdit,
-                      // Agent surgical cut fixes land on disk — sync those only.
+                      // Agent surgical cut fixes land on disk - sync those only.
                       cuts: disk.cuts ?? sessionEdit.cuts,
                       durationSec: sessionEdit.durationSec || disk.durationSec,
                       words:
@@ -1611,19 +1645,6 @@ function Editor({
     apply((d) => addZoomAt(d, timeRef.current), "zoom-k");
   }, [apply]);
 
-  const saveVersion = () => {
-    const name = `v${versions.length + 1} · ${new Date().toLocaleTimeString()}`;
-    setVersions((v) => [
-      ...v,
-      {
-        id: Math.random().toString(36).slice(2, 8),
-        name,
-        at: new Date().toISOString(),
-        edit: structuredClone(doc),
-      },
-    ].slice(-12));
-  };
-
   const saveLocal = useCallback(async () => {
     if (saving) return;
     setSaving(true);
@@ -1673,7 +1694,7 @@ function Editor({
       );
       if (!res.ok) throw new Error("Could not load local save.");
       const json = (await res.json()) as { edit?: EditDoc | null };
-      if (!json.edit) throw new Error("No local save found yet — hit Save first.");
+      if (!json.edit) throw new Error("No local save found yet - hit Save first.");
       const next = ensureDoc(json.edit);
       dispatch({ type: "replace", doc: next });
       const key = JSON.stringify(next);
@@ -1796,50 +1817,39 @@ function Editor({
     return json;
   };
 
-  const runExport = async (opts?: { part?: boolean }) => {
-    const part = Boolean(opts?.part);
-    if (part) setPartExporting(true);
-    else setExporting(true);
+  const runExport = async () => {
+    if (exporting || aiOptimal) return;
+    setExporting(true);
+    setRenderProgress(0);
     setError(null);
     const key = docKey;
+    const started = Date.now();
+    const tick = window.setInterval(() => {
+      setRenderProgress(estimateRenderProgress(Date.now() - started, doc.durationSec));
+    }, 250);
     try {
-      const t0 = timeRef.current;
-      const body: Record<string, unknown> = { edit: doc };
-      if (part) {
-        body.rangeStart = round2(Math.max(0, t0));
-        body.rangeEnd = round2(Math.min(doc.durationSec, t0 + 5));
-        body.partial = true;
-      }
-      const json = await postJson<{ video?: RenderedVideo; partial?: boolean }>(
+      const json = await postJson<{ video?: RenderedVideo }>(
         "/api/editing/render",
-        body,
-        part ? "Part render failed." : "Export failed.",
+        { edit: doc },
+        "Export failed.",
       );
-      if (!json.video) throw new Error(part ? "Part render failed." : "Export failed.");
-      // Part checks must not replace the full draft MP4 or clear “Render draft”.
-      if (part || json.partial) {
-        onSession({
-          ...sessionRef.current,
-          edit: doc,
-          exportedPart: json.video,
-        });
-        setExportFocus("part");
-      } else {
-        onSession({
-          ...sessionRef.current,
-          edit: doc,
-          exported: json.video,
-          exportedKey: key,
-        });
-        setExportFocus("full");
-      }
+      if (!json.video) throw new Error("Export failed.");
+      setRenderProgress(100);
+      onSession({
+        ...sessionRef.current,
+        edit: doc,
+        exported: json.video,
+        exportedKey: key,
+      });
       videoRef.current?.pause();
       setView("export");
+      triggerDownload(json.video.videoUrl, `end-edit-${session.jobId.slice(0, 8)}.mp4`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Export failed.");
     } finally {
+      window.clearInterval(tick);
       setExporting(false);
-      setPartExporting(false);
+      window.setTimeout(() => setRenderProgress(null), 600);
     }
   };
 
@@ -1848,7 +1858,7 @@ function Editor({
    * then render. Saves the current cut as a version first so nothing is lost.
    */
   const runAiOptimal = async () => {
-    if (aiOptimal || exporting || partExporting) return;
+    if (aiOptimal || exporting) return;
     setAiOptimal(true);
     setError(null);
     try {
@@ -1894,11 +1904,11 @@ function Editor({
         exportedKey: JSON.stringify(next),
         input: { ...sessionRef.current.input, ...input },
       });
-      setExportFocus("full");
       videoRef.current?.pause();
       setView("export");
       setPanel("templates");
       seek(0, true);
+      triggerDownload(json.video.videoUrl, `end-edit-${session.jobId.slice(0, 8)}.mp4`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "AI optimal render failed.");
     } finally {
@@ -2030,7 +2040,7 @@ function Editor({
       };
     });
 
-  /** Hide from captions only — keeps audio length so the take stays one fluid piece. */
+  /** Hide from captions only - keeps audio length so the take stays one fluid piece. */
   const toggleCaptionHide = (i: number) =>
     apply((d) => {
       const hide = d.captionHide ?? [];
@@ -2097,18 +2107,23 @@ function Editor({
               My Saves
             </Link>
           </div>
-          <h1 className="flex items-center gap-2 text-xl tracking-tight sm:text-2xl">
-            <Clapperboard className="size-5 opacity-70" aria-hidden />
-            Editor
+          <h1 className="flex flex-wrap items-baseline gap-2 text-xl tracking-tight sm:text-2xl">
+            <Clapperboard className="size-5 shrink-0 translate-y-[0.15em] opacity-70" aria-hidden />
+            <span>Editor</span>
+            <span className="pb-px font-mono text-[11px] font-normal tracking-normal text-muted-foreground tabular-nums sm:text-xs">
+              {outDur.toFixed(1)}s ·{" "}
+              {doc.output.height === 3840
+                ? "4K"
+                : doc.output.height === 2560
+                  ? "1440p"
+                  : "1080p"}
+            </span>
+            {setupReady === false ? (
+              <span className="text-[10px] font-medium tracking-wide text-amber-600 uppercase dark:text-amber-400">
+                Setup incomplete
+              </span>
+            ) : null}
           </h1>
-          <p className="text-xs text-muted-foreground">
-            {outDur.toFixed(1)}s ·{" "}
-            {doc.output.height === 3840 ? "4K" : doc.output.height === 2560 ? "1440p" : "1080p"}
-            {" · "}
-            {STYLE_TEMPLATES.find((t) => t.id === matchingStyleTemplate(doc))?.label ??
-              "Custom style"}
-            {setupReady === false ? " · setup incomplete" : ""}
-          </p>
         </div>
         <div className="-mx-1 flex max-w-full items-center gap-1.5 overflow-x-auto overscroll-x-contain px-1 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <button
@@ -2136,7 +2151,7 @@ function Editor({
             onClick={doSplit}
             className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground"
             aria-label="Clip at playhead"
-            title="Clip at playhead (⌘B) — then drag the edges"
+            title="Clip at playhead (⌘B) - then drag the edges"
           >
             <Scissors className="size-4" />
           </button>
@@ -2216,7 +2231,7 @@ function Editor({
             onClick={() => void reloadLocal()}
             disabled={reloading || saving}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border px-2.5 py-2 text-xs font-medium text-muted-foreground hover:bg-muted/40 hover:text-foreground disabled:opacity-50 sm:px-3"
-            title="Reload the last local Save from disk (full edit — cuts, graphics, B-roll)"
+            title="Reload the last local Save from disk (full edit - cuts, graphics, B-roll)"
           >
             {reloading ? (
               <Loader2 className="size-3.5 animate-spin" aria-hidden />
@@ -2227,23 +2242,15 @@ function Editor({
           </button>
           <button
             type="button"
-            onClick={saveVersion}
-            className="hidden shrink-0 rounded-full border border-border px-3 py-2 text-xs font-medium hover:bg-muted/40 sm:inline-flex"
-            title="Save named checkpoint in this session"
-          >
-            Version
-          </button>
-          <button
-            type="button"
             onClick={() => void runAiOptimal()}
-            disabled={aiOptimal || exporting || partExporting}
+            disabled={aiOptimal || exporting}
             className={cn(
               "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-2 text-xs font-medium disabled:opacity-40 sm:px-3",
               aiOptimal
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-border hover:bg-muted/40",
             )}
-            title="Claude rebuilds the cut + graphics for the strongest take, then renders. Current edit is saved as a version first."
+            title="AI rebuilds the cut + graphics for the strongest take, then renders. Current edit is saved as a version first."
           >
             {aiOptimal ? (
               <Loader2 className="size-3.5 animate-spin" aria-hidden />
@@ -2254,50 +2261,25 @@ function Editor({
           </button>
           <button
             type="button"
-            onClick={() => void runExport({ part: true })}
-            disabled={partExporting || exporting || aiOptimal}
-            className="hidden shrink-0 rounded-full border border-border px-3 py-2 text-xs font-medium hover:bg-muted/40 disabled:opacity-40 sm:inline-flex"
-            title="Render a 5s check from the playhead (separate file — does not replace the full draft)"
-          >
-            {partExporting ? "Rendering part…" : "Render part"}
-          </button>
-          {session.exportedPart ? (
-            <a
-              href={downloadHref(session.exportedPart.videoUrl)}
-              className="hidden shrink-0 rounded-full border border-border px-3 py-2 text-xs font-medium hover:bg-muted/40 sm:inline-flex"
-              title="Download the last 5s part check"
-              onClick={() => setExportFocus("part")}
-            >
-              <Download className="mr-1 inline size-3.5" aria-hidden />
-              Part MP4
-            </a>
-          ) : null}
-          {/* Always keep full export visible — never swap it away for Download-only after a part check. */}
-          <button
-            type="button"
             onClick={() => void runExport()}
-            disabled={exporting || partExporting || aiOptimal}
-            className={cn(buttonVariants({ size: "sm" }), "hidden shrink-0 rounded-full md:inline-flex")}
-            title="Render the full take to MP4"
+            disabled={exporting || aiOptimal}
+            className={cn(
+              buttonVariants({ size: "sm" }),
+              "inline-flex shrink-0 rounded-full",
+            )}
+            title="Render the full take to MP4 and download when ready"
           >
             {exporting ? (
               <Loader2 className="size-3.5 animate-spin" aria-hidden />
             ) : (
               <Clapperboard className="size-3.5" aria-hidden />
             )}
-            {exporting ? "Exporting…" : dirty || !session.exported ? "Render full" : "Re-render full"}
+            {exporting
+              ? `Rendering… ${renderProgress ?? 0}%`
+              : dirty || !session.exported
+                ? "Render"
+                : "Render again"}
           </button>
-          {session.exported ? (
-            <a
-              href={downloadHref(session.exported.videoUrl)}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border px-2.5 py-2 text-xs font-medium hover:bg-muted/40 sm:px-3"
-              title="Download the last full draft MP4"
-              onClick={() => setExportFocus("full")}
-            >
-              <Download className="size-3.5" aria-hidden />
-              <span className="hidden min-[400px]:inline">Full MP4</span>
-            </a>
-          ) : null}
         </div>
       </div>
 
@@ -2319,7 +2301,7 @@ function Editor({
 
       {dirty && session.exported ? (
         <p className="text-xs text-amber-600 dark:text-amber-400">
-          Changes are not in the full MP4 yet. Hit <span className="font-medium">Render full</span> to update it.
+          Edits since last download - hit <span className="font-medium">Render</span> for a fresh MP4.
           {hasBehindCallouts(doc) ? " Behind-head callouts make export slower." : ""}
         </p>
       ) : null}
@@ -2347,21 +2329,10 @@ function Editor({
             videoRef={videoRef}
             transportRef={transportRef}
             previewUrl={session.previewUrl}
-            exported={
-              exportFocus === "part" && session.exportedPart
-                ? session.exportedPart
-                : session.exported ?? session.exportedPart
-            }
-            exportLabel={
-              exportFocus === "part" && session.exportedPart
-                ? "Part · 5s"
-                : session.exported
-                  ? "Full draft"
-                  : session.exportedPart
-                    ? "Part · 5s"
-                    : undefined
-            }
-            canViewExport={Boolean(session.exported || session.exportedPart)}
+            exported={session.exported}
+            exportLabel={session.exported ? "Full draft" : undefined}
+            canViewExport={Boolean(session.exported)}
+            renderProgress={renderProgress}
             view={view}
             onView={setView}
             onActiveWord={setActiveWord}
@@ -2504,7 +2475,6 @@ function Editor({
               <StylesPanel
                 doc={doc}
                 apply={apply}
-                seek={seek}
                 jobId={session.jobId}
                 previewUrl={session.previewUrl}
               />
@@ -2558,7 +2528,7 @@ function Editor({
                       <SmallBtn
                         active={(doc.captionHide ?? []).includes(selected)}
                         onClick={() => toggleCaptionHide(selected)}
-                        title="Hide from captions — keeps length and audio"
+                        title="Hide from captions - keeps length and audio"
                       >
                         <EyeOff className="size-3" />{" "}
                         {(doc.captionHide ?? []).includes(selected) ? "Show Caption" : "Hide Caption"}
@@ -2628,7 +2598,7 @@ function Editor({
 
             {panel === "timing" ? (
               <div className="space-y-4">
-                <SectionTitle hint="Only long dead air, false starts, and useless head/tail — not breath pauses.">
+                <SectionTitle hint="Only long dead air, false starts, and useless head/tail - not breath pauses.">
                   Cuts
                 </SectionTitle>
                 <div className="flex flex-wrap gap-1.5">
@@ -2753,7 +2723,7 @@ function Editor({
         selection · magnet snaps to words
       </p>
 
-      {/* Mobile primary actions — always in thumb reach */}
+      {/* Mobile primary actions - always in thumb reach */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-3 pt-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))] backdrop-blur touch-manipulation md:hidden">
         <div className="mx-auto flex max-w-lg items-center gap-2">
           <button
@@ -2785,7 +2755,7 @@ function Editor({
           <button
             type="button"
             onClick={() => void runExport()}
-            disabled={exporting || partExporting || aiOptimal}
+            disabled={exporting || aiOptimal}
             className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-emerald-600 px-3 text-sm font-medium text-white disabled:opacity-40"
           >
             {exporting ? (
@@ -2793,7 +2763,11 @@ function Editor({
             ) : (
               <Clapperboard className="size-3.5" aria-hidden />
             )}
-            {exporting ? "Exporting…" : session.exported ? "Re-render" : "Render"}
+            {exporting
+              ? `${renderProgress ?? 0}%`
+              : dirty || !session.exported
+                ? "Render"
+                : "Render again"}
           </button>
         </div>
       </div>

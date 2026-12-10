@@ -70,7 +70,7 @@ export function MockupGenerationAgentPanel({
   completedCount?: number;
   /**
    * Real pipeline percent from the server (0–100). Only pass when milestones
-   * are known — omit or null to hide % rather than invent progress.
+   * are known - omit or null to hide % rather than invent progress.
    */
   progressPercent?: number | null;
   /** Optional live status under the percent bar. */

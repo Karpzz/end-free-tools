@@ -1,35 +1,29 @@
 import { Suspense } from "react";
 
 import { ClipGenTool } from "@/components/clip-gen-tool";
+import { PageShell } from "@/components/page-shell";
 
 export const metadata = {
-  title: "Clip Content Machine",
+  title: "Clip Generator",
   description:
     "Goal-driven clip machine: import Viral Scripts, let Claude build a visual queue with per-clip length, then batch-render sticky mid-text 9:16 clips.",
 };
 
 export default function ClipGeneratorPage() {
   return (
-    <div className="relative flex flex-1 flex-col bg-background">
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(ellipse 65% 55% at 8% 0%, rgba(255,255,255,0.4), transparent 70%), radial-gradient(ellipse 50% 45% at 92% 8%, rgba(255,255,255,0.22), transparent 65%)",
-        }}
-      />
-      <div className="relative mx-auto w-full max-w-7xl flex-1 px-3 py-6 sm:px-4 sm:py-8 md:px-6">
+    <PageShell className="clip-gen-workspace min-h-0">
+      <div className="relative flex min-h-0 w-full flex-1 flex-col px-0 py-0 md:px-4 md:py-2">
         <Suspense
           fallback={
-            <div className="overflow-hidden rounded-2xl border border-border">
-              <div className="h-24 animate-pulse border-b border-border bg-muted/40" />
-              <div className="h-80 animate-pulse bg-muted/20" />
+            <div className="h-[calc(100dvh-3.5rem)] overflow-hidden border-border md:h-[calc(100dvh-3.5rem-1rem)] md:rounded-xl md:border">
+              <div className="h-14 animate-pulse border-b border-border bg-muted/40" />
+              <div className="h-full animate-pulse bg-muted/20" />
             </div>
           }
         >
           <ClipGenTool />
         </Suspense>
       </div>
-    </div>
+    </PageShell>
   );
 }

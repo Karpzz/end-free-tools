@@ -1,17 +1,17 @@
-# Engage captions — style north star
+# Engage captions - style north star
 
-Source: Instagram reel by Shaan Johari (`viashaan`) — raw take vs kinetic edit.
+Source: Instagram reel by Shaan Johari (`viashaan`) - raw take vs kinetic edit.
 Files: `engage-captions.mp4`, `engage-captions.jpg`
 
 ## What “engaged” means here
 
 Not boring word-by-word karaoke. Captions are **edited for attention**:
 
-1. **Hierarchy** — small clean sans lead line + one oversized italic/serif punch word (`buttons`, `10x`, `edits`).
-2. **Motion** — punch pops in; optional HUD / face track / ribbon / behind-head type on climax beats.
-3. **Placement** — clear of Reels chrome (right rail + bottom); often mid or upper-left stack.
-4. **Grade** — punchy contrast so white type reads without heavy outline.
-5. **Sparse but sharp** — fewer on-screen words, more intentional emphasis + graphics.
+1. **Hierarchy** - small clean sans lead line + one oversized italic/serif punch word (`buttons`, `10x`, `edits`).
+2. **Motion** - punch pops in; optional HUD / face track / ribbon / behind-head type on climax beats.
+3. **Placement** - clear of Reels chrome (right rail + bottom); often mid or upper-left stack.
+4. **Grade** - punchy contrast so white type reads without heavy outline.
+5. **Sparse but sharp** - fewer on-screen words, more intentional emphasis + graphics.
 
 ## Product mapping
 
@@ -22,7 +22,7 @@ Not boring word-by-word karaoke. Captions are **edited for attention**:
 - Jump cuts: `silenceCuts` (~0.32s breath gaps) + `repeatStumbleCuts` (false-starts / stuck repeats like “will reply”)
 - B-roll: local `@mr.iliquid` pack under `public/style-refs/mriliquid/` (143 reels/posts), preferred in stock search + **Browse @mr.iliquid Pack** (style-ref kinetic pack still at `public/style-refs/viashaan/`)
 
-## Graphics sync (user-perfected reference — job `038bdf…`)
+## Graphics sync (user-perfected reference - job `038bdf…`)
 
 Land graphics on the **spoken punch / action**, not the lead-in. Early by ~0.3–1s feels off.
 
@@ -35,7 +35,7 @@ Land graphics on the **spoken punch / action**, not the lead-in. Early by ~0.3�
 | Luxury niches | On “you choose a niche…” (after the list, not during) |
 | 50 audits panel | On “film 50 audits / one client every two days” |
 | Send-everywhere chips | On the channel list (email / phone / WhatsApp…) |
-| 20 replies panel | **After** the clean “will reply” take — never over a stumble |
+| 20 replies panel | **After** the clean “will reply” take - never over a stumble |
 
 ## Cut doctrine (watched takes)
 

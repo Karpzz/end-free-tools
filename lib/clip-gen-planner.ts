@@ -123,8 +123,8 @@ export async function planClipGenQueue(
     skillMarkdown,
     systemExtra: [
       "You are END Software's clip content machine director.",
-      "Plan sticky mid-screen B-roll captions only — not talking-head ASR karaoke.",
-      "Caption style: soft multi-line centered mid text like lifestyle reels — 8 to 18 words total, about 3 to 5 words per line, even line lengths, never leave a single word alone on its own line, conversational.",
+      "Plan sticky mid-screen B-roll captions only - not talking-head ASR karaoke.",
+      "Caption style: soft multi-line centered mid text like lifestyle reels - 8 to 18 words total, about 3 to 5 words per line, even line lengths, never leave a single word alone on its own line, conversational.",
       "Never put Hook:/Beats:/CTA: labels on screen. Distill coverText and hooks into stickyText.",
       "Dissect source into the most useful captions for the stated goal.",
       `Return exactly ${clipCount} clips when the source supports it; invent tight variations only when needed to hit the count without repeating the same stickyText.`,

@@ -113,7 +113,10 @@ export function nichePackToPromptContext(
     .join("; ");
   const feel = pack.brandStyle?.websiteFeel?.join(", ");
   const must = pack.finalNotes?.mustInclude?.join("; ");
-  const avoid = pack.finalNotes?.mustAvoid?.join("; ");
+  const avoidNotes = pack.finalNotes as
+    | { mustAvoid?: string[]; avoid?: string[] }
+    | undefined;
+  const avoid = (avoidNotes?.mustAvoid ?? avoidNotes?.avoid)?.join("; ");
 
   return [
     `Matched niche pack: ${slug}`,

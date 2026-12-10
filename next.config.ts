@@ -2,8 +2,10 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // got-scraping is ESM + native TLS impersonation - keep it external.
+  serverExternalPackages: ["got-scraping", "got", "http2-wrapper"],
   // Dynamic fs reads (job videos, local packs) otherwise trace the whole
-  // project into the Netlify function — tmp + style-refs made a 5GB zip.
+  // project into the Netlify function - tmp + style-refs made a 5GB zip.
   outputFileTracingExcludes: {
     "/*": [
       "./tmp/**/*",

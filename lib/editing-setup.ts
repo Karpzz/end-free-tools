@@ -1,7 +1,7 @@
 /**
  * Local toolchain check for the Editing tool.
  * One pipeline: ffmpeg + OpenAI Whisper (word timings) + sharp SVG overlays.
- * Playwright / HyperFrames are not required — preview and export share svgForState.
+ * Playwright / HyperFrames are not required - preview and export share svgForState.
  */
 
 import { execFile } from "child_process";
@@ -96,11 +96,11 @@ export async function checkEditingSetup(): Promise<{
     },
     {
       id: "claude",
-      label: "Director (Claude)",
+      label: "Director (AI)",
       ok: anthropicKey,
       detail: anthropicKey
-        ? "ANTHROPIC_API_KEY set — vision graphics / B-roll ranking"
-        : "Optional — heuristic graphics without it",
+        ? "ANTHROPIC_API_KEY set - vision graphics / B-roll ranking"
+        : "Optional - heuristic graphics without it",
       required: false,
     },
     {
@@ -108,15 +108,15 @@ export async function checkEditingSetup(): Promise<{
       label: "Python",
       ok: Boolean(pythonPath),
       detail: pythonVer
-        ? `${pythonVer} (optional — not used by this pipeline)`
-        : "Optional — not required",
+        ? `${pythonVer} (optional - not used by this pipeline)`
+        : "Optional - not required",
       required: false,
     },
     {
       id: "playwright",
       label: "Playwright / HyperFrames",
       ok: true,
-      detail: "Not needed — one SVG pipeline for preview + export",
+      detail: "Not needed - one SVG pipeline for preview + export",
       required: false,
     },
   ];

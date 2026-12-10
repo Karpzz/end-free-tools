@@ -133,7 +133,7 @@ export async function POST(req: Request) {
               return null;
             })
         : Promise.resolve(null),
-      // Common-sense cuts only — Claude rejects breath / micro jump-cuts.
+      // Common-sense cuts only - Claude rejects breath / micro jump-cuts.
       ensurePreviewProxy(sourcePath, jobVideoPath(jobId, "preview"))
         .then(() => buildSmartCuts({ jobId, analysis, input }))
         .catch((err) => {
@@ -216,7 +216,7 @@ export async function POST(req: Request) {
       ideas,
       stylePick,
       partial: partial === true,
-      // Live player uses the original upload — re-encoded proxies shifted HDR colour.
+      // Live player uses the original upload - re-encoded proxies shifted HDR colour.
       previewUrl: videoUrl(jobId, "source", now),
     });
   } catch (err) {

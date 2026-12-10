@@ -14,7 +14,7 @@ export type DropdownOption<T extends string = string> = {
   style?: CSSProperties;
 };
 
-/** Custom listbox — replaces native `<select>` so styling matches the app. */
+/** Custom listbox - replaces native `<select>` so styling matches the app. */
 export function Dropdown<T extends string>({
   value,
   onChange,

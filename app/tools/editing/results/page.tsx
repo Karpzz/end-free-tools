@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { EditingEditor } from "@/components/editing-editor";
+import { PageShell } from "@/components/page-shell";
 
 export const metadata = {
   title: "Editor",
@@ -10,7 +11,7 @@ export const metadata = {
 
 export default function EditingResultsPage() {
   return (
-    <div className="relative flex flex-1 flex-col bg-background">
+    <PageShell>
       <div className="mx-auto w-full max-w-[1400px] flex-1 px-3 py-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-4 sm:py-6 sm:pb-16 md:px-6 md:py-10 lg:px-8">
         <Suspense
           fallback={
@@ -22,6 +23,6 @@ export default function EditingResultsPage() {
           <EditingEditor />
         </Suspense>
       </div>
-    </div>
+    </PageShell>
   );
 }

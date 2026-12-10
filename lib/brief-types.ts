@@ -1,4 +1,4 @@
-/** Session key — hero chat writes here before navigating to `/brief`. */
+/** Session key - hero chat writes here before navigating to `/brief`. */
 export const BRIEF_IDEA_STORAGE_KEY = "end-brief-idea";
 
 /** Full clarifying-brief payload before mockup generation (`/brief/mockups`). */

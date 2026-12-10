@@ -2,11 +2,13 @@
 
 import { usePathname } from "next/navigation";
 
+import { Footer } from "@/components/footer";
 import { SiteHeader } from "@/components/site-header";
 
 export function AppChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const hideMarketingChrome = pathname.startsWith("/admin");
+  const showFooter = pathname === "/";
 
   return (
     <>
@@ -20,6 +22,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
         </>
       ) : null}
       {children}
+      {showFooter ? <Footer /> : null}
     </>
   );
 }

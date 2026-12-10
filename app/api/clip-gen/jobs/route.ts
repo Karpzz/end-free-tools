@@ -25,6 +25,7 @@ export async function GET(req: Request) {
     status: meta.status,
     style: meta.style,
     music: meta.music,
+    customMusicName: meta.customMusicName,
     durationSec: meta.durationSec,
     goal: meta.goal,
     strategyNote: meta.strategyNote,
@@ -58,6 +59,23 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Job not found." }, { status: 404 });
   }
   try {
+    // If another request already holds the render lock, return current meta
+    // so the progress UI can keep polling without a 500.
+    const existing = await readClipGenMeta(jobId!);
+    if (existing?.status === "rendering") {
+      return NextResponse.json({
+        jobId,
+        status: existing.status,
+        videos: existing.videos.map((v) => ({
+          ...v,
+          url:
+            v.status === "ready"
+              ? `/api/clip-gen/video/${jobId}?file=${encodeURIComponent(v.outFile || `${v.scriptId}.mp4`)}`
+              : null,
+        })),
+        error: existing.error,
+      });
+    }
     const done = await renderClipGenJob(jobId!);
     return NextResponse.json({
       jobId,

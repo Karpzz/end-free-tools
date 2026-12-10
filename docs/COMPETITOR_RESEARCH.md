@@ -1,4 +1,4 @@
-# Competitor Research — Agent Brain & Product Blueprint
+# Competitor Research - Agent Brain & Product Blueprint
 
 > Canonical spec for END Free Tools → Competitor Research.  
 > Path: `/Users/karpz/Downloads/AstryxWebsites/END-FreeTools`  
@@ -54,7 +54,7 @@ v0.1 is a **credible strategy PDF generator** scaled by intake + niche packs. It
 | Embedding search over stored clips | `text-embedding-3` / Voyage | Retrieval, not chat |
 | Live tool-use orchestration (skill) | Claude + tools | Fits “Claude skill” workflow |
 
-**Recommendation:** treat Claude as the **analyst** (skill brain). Keep scraping/APIs deterministic. Keep generation (scripts/landers) as a separate step that *consumes* Claude’s structured intel — do not ask one chat call to invent competitors without data.
+**Recommendation:** treat Claude as the **analyst** (skill brain). Keep scraping/APIs deterministic. Keep generation (scripts/landers) as a separate step that *consumes* Claude’s structured intel - do not ask one chat call to invent competitors without data.
 
 ---
 
@@ -85,13 +85,13 @@ v0.1 is a **credible strategy PDF generator** scaled by intake + niche packs. It
 - **International:** category leaders, paid social creatives libraries (where licensed), YouTube search by niche keywords.
 - **Output entity:** `CompetitorAccount { platform, handle, url, geo, followerCount?, nicheTags[] }`
 
-### 4.2 Ingestion (scraping / APIs) — yes, you need this
+### 4.2 Ingestion (scraping / APIs) - yes, you need this
 
 Without ingestion, the tool cannot meet the objective. Prefer **official APIs first**, scrapers as fallback with ToS/legal review.
 
 | Source | Approach | Notes |
 | --- | --- | --- |
-| YouTube | Data API v3 | Search, videos.list, statistics — cleanest path |
+| YouTube | Data API v3 | Search, videos.list, statistics - cleanest path |
 | TikTok | Official Research / Marketing APIs if eligible; else Apify/Bright Data actors | Unofficial scrapers break often; rate-limit + proxy |
 | Instagram | Meta Graph (Business accounts); else third-party actors | Personal scraping is fragile and ToS-heavy |
 | X / LinkedIn | Official APIs where possible | Lower priority for short-form video intel |
@@ -174,14 +174,14 @@ User (or pipeline) has a niche brief **and** a batch of `ContentReference` recor
 
 ### Required output sections
 
-1. Executive brief — 2 short director-voice paragraphs (diagnosis → 30-day move); ban AI filler  
+1. Executive brief - 2 short director-voice paragraphs (diagnosis → 30-day move); ban AI filler  
 2. Competitor map (local + international)  
 3. Top outperformers table  
 4. Hook / topic / format / story pattern clusters  
 5. Editing / duration / pacing / CTA patterns  
 6. Why-it-worked hypotheses per top video  
 7. Market gaps  
-8. Recommended original angles (with funnel stage) — explicitly derived from patterns, not vibes  
+8. Recommended original angles (with funnel stage) - explicitly derived from patterns, not vibes  
 9. Open questions / next scrape jobs  
 
 ### Tooling the skill may call (when wired)
@@ -210,7 +210,7 @@ Report must feel like an **operating artifact**, not a chat dump:
 
 ## 7. Implementation roadmap
 
-### Phase A — Soft intel (now → near)
+### Phase A - Soft intel (now → near)
 
 - Improve report UX (icons, charts from derived stats, PDF)  
 - Competitor marks via favicon / initials (not video thumbs yet)  
@@ -226,14 +226,14 @@ Report must feel like an **operating artifact**, not a chat dump:
 | Video / Reel thumbnails | Phase B | YouTube thumbnails, TikTok/IG cover frames via ingest |
 | Storyboard frames | Phase C | Sampled frames for edit/pace analysis |
 
-### Phase B — Grounded discovery
+### Phase B - Grounded discovery
 
 - YouTube Data API competitor + video ingest  
 - Store refs in DB  
 - Claude analyst skill over real batches  
 - Outperform scoring
 
-### Phase C — Multi-platform + Content Room
+### Phase C - Multi-platform + Content Room
 
 - TikTok/IG via approved vendors  
 - Pattern DB + search UI  

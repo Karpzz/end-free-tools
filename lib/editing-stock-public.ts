@@ -1,10 +1,10 @@
 /**
  * Client-safe stock thumb helpers (no Node builtins).
- * Openverse/Flickr block browser hotlinks — always use the same-origin proxy.
+ * Openverse/Flickr block browser hotlinks - always use the same-origin proxy.
  */
 
 /**
- * Local @mr.iliquid / @Luxury / @viashaan packs — development only.
+ * Local @mr.iliquid / @Luxury / @viashaan packs - development only.
  * Safe for client + server (Next inlines NODE_ENV at build).
  */
 export function localPacksEnabled(): boolean {

@@ -1,5 +1,5 @@
 /**
- * Claude cut director — keeps only common-sense removals (head/tail fluff,
+ * Claude cut director - keeps only common-sense removals (head/tail fluff,
  * long dead air, false starts). Rejects breath pauses and micro jump-cuts.
  */
 
@@ -47,7 +47,7 @@ function mergeCuts(cuts: EditRange[], durationSec: number): EditRange[] {
   return out;
 }
 
-/** Heuristic candidates — already conservative. */
+/** Heuristic candidates - already conservative. */
 export function proposeCuts(args: {
   words: EditWord[];
   durationSec: number;
@@ -172,7 +172,7 @@ export async function refineCutsWithClaude(args: {
   }
 }
 
-/** Build final cuts for a first render — heuristic, then Claude refine when possible. */
+/** Build final cuts for a first render - heuristic, then Claude refine when possible. */
 export async function buildSmartCuts(args: {
   jobId: string;
   analysis: VideoAnalysis;

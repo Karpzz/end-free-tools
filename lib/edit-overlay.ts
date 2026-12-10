@@ -210,7 +210,7 @@ export type EditInsert = {
   motion?: MotionTiming;
   /**
    * Still-photo B-roll (Ken Burns). Preview/export zoom once across the
-   * full slot — never loop the push-in.
+   * full slot - never loop the push-in.
    */
   kind?: "still" | "video";
 };
@@ -256,7 +256,7 @@ export type CaptionFontId = string;
 
 export type CaptionSizeId = "sm" | "md" | "lg" | "xl";
 
-/** How captions sit on footage — stroke is optional, not required. */
+/** How captions sit on footage - stroke is optional, not required. */
 export type CaptionEffectId = "stroke" | "shadow" | "glow" | "none" | "box" | "glass";
 
 export type CaptionTemplateId =
@@ -288,7 +288,7 @@ export type CaptionLook = {
   /** Pill/box fill when effect === "box" (e.g. pink karaoke). */
   boxColor: string;
   /**
-   * Optional second font for the active / emphasised word —
+   * Optional second font for the active / emphasised word -
    * e.g. bold sans + handwriting punch.
    */
   mixFont: CaptionFontId | "";
@@ -363,13 +363,13 @@ export type EditDoc = {
   audioCleanup: boolean;
   /**
    * Mix a curated viral BG bed under the voice (live + export).
-   * Off by default — opt in from the Music tab.
+   * Off by default - opt in from the Music tab.
    */
   bgMusic: boolean;
   /** `"auto"` lets AI pick; otherwise a catalog bed id. */
   bgMusicBed: BgMusicBedChoice;
   /**
-   * Face band from analysis — used when applying templates so burn-ins
+   * Face band from analysis - used when applying templates so burn-ins
    * sit mid / lower / above-head instead of covering the speaker.
    */
   captionLayout?: CaptionLayoutHint | null;
@@ -395,7 +395,7 @@ export const CAPTION_FONTS: {
   kind: "display" | "sans" | "serif" | "script" | "mono";
 }[] = [
   // Brand / site (downloaded into /public/caption-fonts).
-  // Use single quotes around multi-word names — SVG attrs are double-quoted.
+  // Use single quotes around multi-word names - SVG attrs are double-quoted.
   { id: "area", label: "Area Normal", family: "'Area Normal', Helvetica, Arial, sans-serif", weight: 600, charW: 0.56, kind: "display" },
   { id: "neue-haas", label: "Neue Haas", family: "'Neue Haas Grotesk', 'Helvetica Neue', Helvetica, sans-serif", weight: 400, charW: 0.54, kind: "sans" },
   { id: "raleway", label: "Raleway", family: "Raleway, Helvetica, Arial, sans-serif", weight: 700, charW: 0.56, kind: "sans" },
@@ -1027,7 +1027,7 @@ export function overlayHiddenByCut(cuts: EditRange[], start: number, end: number
 /** Turn overlay copy into speech tokens (incl. money → hundred / thousand). */
 function expandOverlayHintTokens(hint: string): string[] {
   const lower = hint.toLowerCase();
-  // Skip weak tokens — matching "you"/"day"/"a" was yanking graphics to the intro.
+  // Skip weak tokens - matching "you"/"day"/"a" was yanking graphics to the intro.
   const stop = new Set([
     "the", "and", "for", "with", "your", "this", "that", "from", "you", "are",
     "was", "will", "can", "have", "has", "had", "not", "but", "all", "any",
@@ -1065,7 +1065,7 @@ export function rescueRangeFromCuts(
   if (!kept.length) return { start: round2(start), end: round2(end) };
 
   const mid = (start + end) / 2;
-  // Default: nearest keep window to the original midpoint — never leap to intro.
+  // Default: nearest keep window to the original midpoint - never leap to intro.
   const after = kept.find((r) => r.end > mid) ?? kept[kept.length - 1]!;
   let targetStart = Math.max(after.start, Math.min(after.end - 0.8, mid));
 
@@ -1091,7 +1091,7 @@ export function rescueRangeFromCuts(
         best = i;
       }
     }
-    // Require a real match near the original beat (≤12s) — ignore distant false hits.
+    // Require a real match near the original beat (≤12s) - ignore distant false hits.
     if (best >= 0 && bestScore > 0 && bestDist <= 12) {
       targetStart = Math.max(kept[0]!.start, words[best]!.start - 0.15);
     }
@@ -1150,7 +1150,7 @@ function normCutWord(w: string): string {
 
 /**
  * False-start / stuck-line cuts: same 5–8 word phrase restarts within ~6s
- * (e.g. "I promise you 20 people will reply" said twice — keep the clean take).
+ * (e.g. "I promise you 20 people will reply" said twice - keep the clean take).
  */
 export function repeatStumbleCuts(words: EditWord[]): EditRange[] {
   if (words.length < 10) return [];
@@ -1178,7 +1178,7 @@ export function repeatStumbleCuts(words: EditWord[]): EditRange[] {
     }
   }
 
-  // Note: do not auto-trim elongated short words here — those micro-cuts were
+  // Note: do not auto-trim elongated short words here - those micro-cuts were
   // often wrong and rescueOverlaysFromCuts then dumped graphics to the intro.
   return raw;
 }
@@ -1189,10 +1189,10 @@ export type CutPacingId = "tight-jump-cut" | "documentary" | "smooth";
 export type SilenceCutOpts = {
   /**
    * Only cut gaps longer than this (seconds). Breaths / brief hesitations stay.
-   * Default ~1.0s — real dead air / mistakes, not micro jump-cuts.
+   * Default ~1.0s - real dead air / mistakes, not micro jump-cuts.
    */
   maxGap?: number;
-  /** Drop proposed cuts shorter than this — tiny fragments look like glitches. */
+  /** Drop proposed cuts shorter than this - tiny fragments look like glitches. */
   minCut?: number;
   /** Lead-in: trim silence before first word if longer than this. */
   headIdle?: number;
@@ -1202,13 +1202,13 @@ export type SilenceCutOpts = {
   breathPad?: number;
   /**
    * Only bridge keep-windows shorter than this into neighbouring cuts.
-   * Must stay tiny — never swallow real spoken fragments.
+   * Must stay tiny - never swallow real spoken fragments.
    */
   absorbKeepUnder?: number;
   audioSilences?: EditRange[];
 };
 
-/** Conservative defaults — seamless talking-head, not Hormozi stutter-cut. */
+/** Conservative defaults - seamless talking-head, not Hormozi stutter-cut. */
 export const DEFAULT_SILENCE_CUT_OPTS: Required<
   Omit<SilenceCutOpts, "audioSilences">
 > = {
@@ -1235,7 +1235,7 @@ export function cutOptsForPacing(pacing?: CutPacingId | string | null): SilenceC
 /**
  * Common-sense cuts only:
  * - Useless lead-in / trailing dead air
- * - Real pauses (longer than a breath) — not brief hesitations
+ * - Real pauses (longer than a breath) - not brief hesitations
  * - False-start / repeated stuck lines
  *
  * Never micro-cut for “energy”. Prefer fewer, longer, seamless removals.
@@ -1290,7 +1290,7 @@ export function silenceCuts(
     }
   }
 
-  // Snap confirmed ffmpeg silences — only long ones that land in word gaps.
+  // Snap confirmed ffmpeg silences - only long ones that land in word gaps.
   if (audioSilences?.length) {
     for (const s of audioSilences) {
       if (s.end - s.start < Math.max(0.7, maxGap * 0.85)) continue;
@@ -1307,7 +1307,7 @@ export function silenceCuts(
     }
   }
 
-  // Stuck / repeated lines (e.g. full phrase said twice) — real mistakes.
+  // Stuck / repeated lines (e.g. full phrase said twice) - real mistakes.
   for (const c of repeatStumbleCuts(words)) {
     if (c.end - c.start >= minCut) raw.push(c);
   }
@@ -1324,7 +1324,7 @@ export function silenceCuts(
   const merged: EditRange[] = [];
   for (const c of raw) {
     const prev = merged[merged.length - 1];
-    // Merge only when cuts nearly touch — don't glue across real speech.
+    // Merge only when cuts nearly touch - don't glue across real speech.
     if (prev && c.start <= prev.end + 0.08) {
       prev.end = Math.max(prev.end, c.end);
     } else {
@@ -1332,7 +1332,7 @@ export function silenceCuts(
     }
   }
 
-  // Absorb only sub-frame keep crumbs (noise between two cuts) — never short phrases.
+  // Absorb only sub-frame keep crumbs (noise between two cuts) - never short phrases.
   const cleaned: EditRange[] = [];
   for (let i = 0; i < merged.length; i++) {
     const c = merged[i]!;
@@ -1374,7 +1374,7 @@ export function mapToOutput(kept: EditRange[], t: number): number {
   return acc;
 }
 
-/** Inverse of mapToOutput — output (cut) time → source time. */
+/** Inverse of mapToOutput - output (cut) time → source time. */
 export function mapFromOutput(kept: EditRange[], outputT: number): number {
   if (!kept.length) return Math.max(0, outputT);
   let acc = 0;
@@ -1501,7 +1501,7 @@ export function chunkWords(doc: EditDoc): Chunk[] {
     cur.push(i);
     chars += len;
     if (!hidden) {
-      // Flat Illiquid captions keep the phrase together — don't break on emphasis.
+      // Flat Illiquid captions keep the phrase together - don't break on emphasis.
       if (!flatCaptions && emphSet.has(i) && cur.length >= 2) flush();
       else if (/[.!?,;:]$/.test(w.word.trim())) flush();
     }
@@ -1513,7 +1513,7 @@ export function chunkWords(doc: EditDoc): Chunk[] {
     const c = chunks[i]!;
     const allHidden = chunkAllHidden(c.wordIdx);
     const nextHidden = next ? chunkAllHidden(next.wordIdx) : false;
-    // Hidden chunks stay tight to spoken bounds — no dwell bleed.
+    // Hidden chunks stay tight to spoken bounds - no dwell bleed.
     if (allHidden) {
       c.end = words[c.wordIdx[c.wordIdx.length - 1]!]!.end;
       continue;
@@ -1536,7 +1536,7 @@ export type FrameCallout = {
   color: string;
   /** Degrees applied in SVG (user rotate). */
   tilt: number;
-  /** @deprecated — use motion pose; kept false when anim is off. */
+  /** @deprecated - use motion pose; kept false when anim is off. */
   pop: boolean;
   depth: CalloutDepth;
   shape: CalloutShape;
@@ -1554,17 +1554,17 @@ export type FrameCallout = {
 export type FrameState = {
   chunk: { words: string[]; active: number; emphasis: boolean[] } | null;
   chunkPop: boolean;
-  /** @deprecated prefer `callouts` — first active callout for older callers */
+  /** @deprecated prefer `callouts` - first active callout for older callers */
   callout: FrameCallout | null;
   /** Concurrent callouts (duplicate/overlay). Cap ~4. */
   callouts: FrameCallout[];
-  /** @deprecated prefer `popups` — kept as the primary graphic for older callers */
+  /** @deprecated prefer `popups` - kept as the primary graphic for older callers */
   popup: FramePopup | null;
   /** Up to 3 concurrent motion-graphic layers. */
   popups: FramePopup[];
   hook: string | null;
   hookLines: string[];
-  /** dual-pill white context plate — one entry per newline. */
+  /** dual-pill white context plate - one entry per newline. */
   hookSecondaryLines: string[];
   hookTemplate: HookTemplateId;
   hookLook: HookLook;
@@ -1822,7 +1822,7 @@ export function frameStateAt(doc: EditDoc, plan: OverlayPlan, t: number): FrameS
         : [],
     hookTemplate: isHookTemplateId(doc.hookTemplate) ? doc.hookTemplate : "bar",
     hookLook,
-    // Sticky cinema hook: no timed exit — stay fully on for the whole take.
+    // Sticky cinema hook: no timed exit - stay fully on for the whole take.
     hookEnter: stickyHook ? 1 : hookOn ? q2(hookAge / Math.max(0.05, hookEnterSec)) : 1,
     hookExit: stickyHook ? 0 : hookOn ? q2((hookAge - (hookDur - hookExitSec)) / Math.max(0.05, hookExitSec)) : 0,
     letterbox: doc.layers.letterbox === true,
@@ -1874,7 +1874,7 @@ export function zoomAt(doc: EditDoc, t: number): number {
   if (!z) return 1;
   const dur = Math.max(0.05, z.end - z.start);
   const p = Math.max(0, Math.min(1, (t - z.start) / dur));
-  // Sine punch — eases in and out instead of a hard scale snap.
+  // Sine punch - eases in and out instead of a hard scale snap.
   const ease = Math.sin(Math.PI * p);
   return 1 + (z.scale - 1) * ease;
 }
@@ -1908,7 +1908,7 @@ function esc(s: string): string {
     .replace(/"/g, "&quot;");
 }
 
-/** Attribute values — quoted font stacks like `"Arial Rounded MT Bold"` must be escaped. */
+/** Attribute values - quoted font stacks like `"Arial Rounded MT Bold"` must be escaped. */
 function escAttr(s: string): string {
   return esc(s).replace(/'/g, "&apos;").replace(/"/g, "&quot;");
 }
@@ -1931,7 +1931,7 @@ function fitSize(
 
 /**
  * Split a caption phrase into up to two centered rows.
- * `force` (Karaoke Lines) stacks 4+ word beats even when they fit one line —
+ * `force` (Karaoke Lines) stacks 4+ word beats even when they fit one line -
  * short beats (1–3 words) stay single-line so the edit mixes both.
  */
 function wrapCaptionRows(
@@ -1968,7 +1968,7 @@ function wrapCaptionRows(
   return [idxs.slice(0, bestSplit), idxs.slice(bestSplit)];
 }
 
-/** Impact advances (em) from Chromium canvas — keeps pink plates glued to glyphs. */
+/** Impact advances (em) from Chromium canvas - keeps pink plates glued to glyphs. */
 const IMPACT_ADVANCE: Record<string, number> = {
   " ": 0.176,
   "'": 0.185,
@@ -2036,7 +2036,7 @@ function measureCaptionWidth(
     }
   }
   // Server / no-canvas: Impact advances as a base table. Soft lowercase Helvetica
-  // (Soft Lower) is narrower than Impact caps — don't over-estimate or captions shrink.
+  // (Soft Lower) is narrower than Impact caps - don't over-estimate or captions shrink.
   const impactFace = /impact|haettenschweiler|arial black/i.test(family);
   const lowerHeavy =
     /[a-z]/.test(text) && text === text.toLocaleLowerCase("en-US");
@@ -2148,7 +2148,7 @@ export function svgForState(
     const calloutColor = safeColor(color, "#FFE600");
     const lookScale = Math.max(0.55, Math.min(1.85, co.scale || 1));
     const longest = lines.reduce((a, b) => (a.length >= b.length ? a : b));
-    // Prefer a stable type size — grow the box with the text; only shrink if it would clip the frame.
+    // Prefer a stable type size - grow the box with the text; only shrink if it would clip the frame.
     const preferred = Math.round(132 * lookScale);
     const maxBoxW = W - 80;
     const padX = Math.round(preferred * 0.72);
@@ -2202,7 +2202,7 @@ export function svgForState(
     const activeIdx = state.chunk.active;
     const punchIdx = emphIdx >= 0 ? emphIdx : -1;
     // Engage layout: lead phrase above, one oversized italic/mix punch word,
-    // optional trail — matches kinetic caption refs (not flat karaoke).
+    // optional trail - matches kinetic caption refs (not flat karaoke).
     const stackEngage =
       isCaptions && Boolean(look.mixFont) && punchIdx > 0 && words.length >= 3;
     const leadWords = stackEngage ? words.slice(0, punchIdx) : words;
@@ -2212,7 +2212,7 @@ export function svgForState(
     const base = isCaptions ? sizePreset.captions : sizePreset.motion;
     // Glass Block / Impact punches need headroom past 1.85 to match ref glyph size.
     const lookScale = Math.max(0.55, Math.min(2.4, Number.isFinite(look.scale) ? look.scale : 1));
-    // One locked type size for the whole edit — never shrink/grow per phrase or word.
+    // One locked type size for the whole edit - never shrink/grow per phrase or word.
     const preferred = Math.round(base * lookScale);
     const size = preferred;
     // Soft flat burn-ins (Soft Lower) run ~71–74% frame wide in the ref; karaoke keeps a
@@ -2253,7 +2253,7 @@ export function svgForState(
 
     const wordFill = (i: number, forShadow: boolean) => {
       if (forShadow) return shadowColor;
-      // Pink-pill: every word stays white — the plate is the highlight, not the fill.
+      // Pink-pill: every word stays white - the plate is the highlight, not the fill.
       if (effect === "box" || flatCaptions) return textColor;
       if (i === activeIdx) return activeColor;
       if (state.chunk!.emphasis[i]) return emphasisColor;
@@ -2268,7 +2268,7 @@ export function svgForState(
           const emph = Boolean(state.chunk!.emphasis[i]);
           const punch = !flatCaptions && effect !== "box" && (active || emph);
           const fill = wordFill(i, forShadow);
-          // No per-word size bump — active/emphasis use colour only so type stays one size.
+          // No per-word size bump - active/emphasis use colour only so type stays one size.
           const bump = "";
           const mixAttr =
             mix && punch && !stackEngage
@@ -2307,7 +2307,7 @@ export function svgForState(
           `<g transform="translate(${dx} ${dy})" opacity="${op}">${textOpen(` fill="#000000"`, fontSize, y)}${esc(lineText)}</text></g>`,
         );
       }
-      // Single fill pass — opacity in the gradient lets video show through (RGBA overlay).
+      // Single fill pass - opacity in the gradient lets video show through (RGBA overlay).
       captionParts.push(
         `${textOpen(` fill="url(#${gid})"`, fontSize, y)}${esc(lineText)}</text>`,
       );
@@ -2404,7 +2404,7 @@ export function svgForState(
           `${textOpen(` stroke="${strokeColor}" stroke-width="${Math.max(5, Math.round(fontSize * 0.1))}" stroke-linejoin="round" paint-order="stroke fill"`, fontSize, y, fontOverride)}${body()}</text>`,
         );
       } else if (effect === "glow") {
-        // Soft bloom via blur — halo around the glyph, not duplicated hard letters.
+        // Soft bloom via blur - halo around the glyph, not duplicated hard letters.
         const fid = `cg${Math.round(fontSize)}_${idxs[0] ?? 0}_${Math.round(y + 80)}`;
         const darkBloom = /^#0{3,8}$/i.test(shadowColor) || /^#1[0-9a-f]{2}$/i.test(shadowColor);
         // Light/grey blooms (Glow Lower ref) need a wider, softer halo than dark bloom.
@@ -2447,7 +2447,7 @@ export function svgForState(
       const punchY = trailWords.length ? Math.round(leadSize * 0.15) : Math.round(stackGap * 0.55);
       const trailY = Math.round(stackGap * 0.55);
       paintLine(leadIdxs, leadSize, leadY);
-      // No scale-pop on the punch — color/weight carry emphasis without zoom.
+      // No scale-pop on the punch - color/weight carry emphasis without zoom.
       paintLine([punchIdx], punchSize, punchY, { mixItalic: true });
       if (trailIdxs.length) paintLine(trailIdxs, trailSize, trailY);
     } else {
@@ -2513,7 +2513,7 @@ export function previewPersonMaskSvg(): string {
 
 /** CSS preview of the grade. Export uses the exact ffmpeg chain in edit-grade. */
 export function cssGradeFilter(grade: GradeLookId, _styleId: EditStyleId, adjust?: GradeAdjust): string {
-  // Neutral = off. No default motion punch — live must match an untouched export.
+  // Neutral = off. No default motion punch - live must match an untouched export.
   return cssGrade(grade, adjust).filter;
 }
 

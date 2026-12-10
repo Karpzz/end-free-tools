@@ -122,7 +122,7 @@ export default function AdminLeadDetailPage() {
             Lead detail
           </p>
           <h1 className="flex flex-wrap items-center gap-2 font-light text-2xl tracking-tight md:text-3xl">
-            <span className="truncate">{p.businessName || "—"}</span>
+            <span className="truncate">{p.businessName || "-"}</span>
             {lead.demo ? (
               <span className="shrink-0 rounded-full border border-border bg-muted/80 px-2 py-0.5 font-normal text-[10px] text-muted-foreground uppercase tracking-wide">
                 Sample
@@ -130,7 +130,7 @@ export default function AdminLeadDetailPage() {
             ) : null}
           </h1>
           <p className="text-muted-foreground text-sm">
-            {p.industry || "—"}
+            {p.industry || "-"}
             {p.contactEmail?.trim() ? ` · ${p.contactEmail.trim()}` : ""}
           </p>
         </div>

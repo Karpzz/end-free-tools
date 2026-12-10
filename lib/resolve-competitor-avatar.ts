@@ -54,7 +54,7 @@ async function headOk(url: string): Promise<boolean> {
     });
     if (!res.ok) return false;
     const ct = res.headers.get("content-type") || "";
-    // Unavatar sometimes returns SVG placeholder — still usable.
+    // Unavatar sometimes returns SVG placeholder - still usable.
     return ct.startsWith("image/") || ct.includes("octet-stream");
   } catch {
     return false;

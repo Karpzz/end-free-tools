@@ -94,7 +94,7 @@ export async function POST(req: Request) {
         percent: 18,
         label: nicheContext
           ? "Niche pack linked"
-          : "No niche pack — using brief only",
+          : "No niche pack - using brief only",
         stepIndex: 0,
         completedCount: 1,
       });
@@ -140,7 +140,7 @@ export async function POST(req: Request) {
         percent: 58,
         label: snapshots.length
           ? `Public scan done (${snapshots.filter((s) => s.ok).length}/${snapshots.length} ok)`
-          : "No public URLs — drafting from brief",
+          : "No public URLs - drafting from brief",
         stepIndex: 1,
         completedCount: 2,
       });
@@ -167,10 +167,10 @@ export async function POST(req: Request) {
         "",
         "Draft offer & audience intake fields for a content strategy tool.",
         "Be specific to this business and market - not generic agency filler.",
-        "Write like a sharp operator brief — short, concrete, no AI filler words.",
+        "Write like a sharp operator brief - short, concrete, no AI filler words.",
         publicEvidence
           ? "Prefer facts, voice, and offers visible in the fetched public content. Do not contradict clear on-page claims."
-          : "No public pages were fetched — infer carefully from niche + location without inventing fake credentials.",
+          : "No public pages were fetched - infer carefully from niche + location without inventing fake credentials.",
         "primaryOffer: what they sell / book (1–3 sentences).",
         "idealCustomer: who buys and their situation.",
         "customerProblem: the pain that drives scroll / DM / booking.",

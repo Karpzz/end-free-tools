@@ -1,5 +1,5 @@
 /**
- * Clip blast pack — mass export from Viral Scripts (+ optional Competitor Research)
+ * Clip blast pack - mass export from Viral Scripts (+ optional Competitor Research)
  * for Clip Content Machine / external AI.
  */
 

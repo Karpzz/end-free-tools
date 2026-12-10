@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -31,6 +31,7 @@ type JobPayload = {
   durationSec?: number;
   style?: string;
   music?: string;
+  customMusicName?: string;
   goal?: string;
   strategyNote?: string;
   videos: VideoRow[];
@@ -44,6 +45,7 @@ export function ClipGenResults() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [active, setActive] = useState(0);
+  const renderKickRef = useRef(false);
 
   const load = useCallback(async () => {
     if (!jobId) return;
@@ -62,6 +64,34 @@ export function ClipGenResults() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // If create returned before ffmpeg started, kick render once.
+  useEffect(() => {
+    renderKickRef.current = false;
+  }, [jobId]);
+
+  useEffect(() => {
+    if (!jobId || !job || job.status !== "queued" || renderKickRef.current) {
+      return;
+    }
+    renderKickRef.current = true;
+    let cancelled = false;
+    void (async () => {
+      try {
+        await fetch("/api/clip-gen/jobs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ jobId }),
+        });
+      } catch {
+        /* poll will surface */
+      }
+      if (!cancelled) void load();
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [jobId, job, load]);
 
   useEffect(() => {
     if (!job) return;
@@ -125,6 +155,21 @@ export function ClipGenResults() {
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-4 pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-10">
+      {downloadAllHref ? (
+        <div className="sticky top-14 z-30 -mx-1 px-1 md:top-16">
+          <a
+            href={downloadAllHref}
+            className={cn(
+              buttonVariants(),
+              "flex min-h-11 w-full items-center justify-center gap-2 rounded-full shadow-sm",
+            )}
+          >
+            <Download className="size-4" />
+            Download all ({readyCount})
+          </a>
+        </div>
+      ) : null}
+
       <div className="overflow-hidden rounded-2xl border border-border bg-background shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-5 py-4 md:px-6">
           <div className="space-y-1">
@@ -141,7 +186,11 @@ export function ClipGenResults() {
             <p className="text-xs text-muted-foreground">
               {readyCount}/{videos.length} ready
               {job?.style ? ` · ${job.style}` : ""}
-              {job?.music ? ` · ${job.music}` : ""}
+              {job?.music === "custom" && job.customMusicName
+                ? ` · ${job.customMusicName}`
+                : job?.music
+                  ? ` · ${job.music}`
+                  : ""}
               {job?.goal ? ` · ${job.goal}` : ""}
             </p>
             {job?.strategyNote ? (

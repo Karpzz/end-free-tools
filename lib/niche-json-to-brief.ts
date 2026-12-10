@@ -243,7 +243,7 @@ export function nichePrefillToBriefForm(
 
   const ideaLead =
     existingIdea?.trim() ||
-    `${bi.businessName} — ${bi.industry}. ${bi.businessDescription}`;
+    `${bi.businessName} - ${bi.industry}. ${bi.businessDescription}`;
 
   const pages = mapPages(j.pages?.recommendedPages);
   const siteStructure: BriefFormState["siteStructure"] =

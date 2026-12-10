@@ -14,7 +14,7 @@ import type { VideoAnalysis } from "@/lib/editing";
 
 /** Unsaved / abandoned uploads. */
 export const EDITING_JOB_TTL_MS = 24 * 60 * 60 * 1000;
-/** After Save or Export — reopen for weeks. */
+/** After Save or Export - reopen for weeks. */
 export const EDITING_JOB_KEPT_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 const JOB_ID_RE = /^[a-f0-9]{24}$/;
@@ -252,7 +252,7 @@ export function isJobVideoKind(v: unknown): v is JobVideoKind {
 
 /**
  * `edit` = full draft MP4 (`out.mp4`)
- * `part` = 5s “Render this part” check (`out-part.mp4`) — never overwrites full export
+ * `part` = 5s “Render this part” check (`out-part.mp4`) - never overwrites full export
  * `preview` = light editor proxy
  */
 export function jobVideoPath(jobId: string, kind: JobVideoKind): string {
@@ -322,7 +322,7 @@ async function writeTimingsLock(jobId: string, doc: EditDoc): Promise<void> {
   };
 
   const md = [
-    `# Edit timings LOCK — job \`${jobId}\``,
+    `# Edit timings LOCK - job \`${jobId}\``,
     "",
     `- Locked at: **${stamp}** (user Save)`,
     `- Frozen full doc: \`edit.LOCKED.json\``,
@@ -382,7 +382,7 @@ async function writeTimingsLock(jobId: string, doc: EditDoc): Promise<void> {
 export async function saveJobEdit(jobId: string, doc: EditDoc): Promise<void> {
   const dir = jobDir(jobId);
   await fs.writeFile(path.join(dir, "edit.json"), JSON.stringify(doc));
-  // Best-effort lock snapshot for surgical agent edits — never block save.
+  // Best-effort lock snapshot for surgical agent edits - never block save.
   await writeTimingsLock(jobId, doc).catch(() => undefined);
   const label =
     doc.hookTitle?.trim() ||

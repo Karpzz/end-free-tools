@@ -1,0 +1,45 @@
+{
+  "businessInfo": {
+    "businessName": "Connor · Astryx",
+    "industry": "Software founder personal brand",
+    "businessDescription": "Connor's personal brand - software-owner POV pushing Astryx. Builder who ships sites, apps, and AI systems. Not a content coach.",
+    "location": "International",
+    "serviceArea": "International / Online",
+    "website": "https://astryx.vip",
+    "socialMedia": []
+  },
+  "websiteGoal": {
+    "mainGoal": "Build authority and pipeline into Astryx discovery calls",
+    "secondaryGoal": "Attract founders who respect builders",
+    "primaryAction": "Book strategy call",
+    "ctaText": "DM / Book the call"
+  },
+  "targetAudience": {
+    "idealCustomer": "Founders and operators who respect builders - want AI systems and software, not content coaches.",
+    "ageRange": "22–45",
+    "gender": "All",
+    "customerType": "Founders and operators",
+    "problem": "They own a job disguised as a company. Income dies when they sleep. They need systems and a studio that ships - not guru content.",
+    "whyChooseYou": "Dev who ships beats guru who posts. Receipts over lifestyle. Astryx is the vehicle; personal brand is distribution."
+  },
+  "brandStyle": {
+    "hasLogo": false,
+    "brandColors": ["Black", "White"],
+    "websiteFeel": ["Bold", "Modern", "Direct", "Premium"]
+  },
+  "services": [
+    { "name": "Web & apps via Astryx", "description": "Sites, apps, and product builds for founders.", "price": null },
+    { "name": "AI automations", "description": "Agents for leads, outreach, and delivery.", "price": null },
+    { "name": "Founder advisory", "description": "Systems thinking for operators who ship.", "price": null }
+  ],
+  "highlightedService": "Web & apps via Astryx",
+  "pages": {
+    "type": "Multi-page",
+    "recommendedPages": ["Home", "Work", "About", "Contact"]
+  },
+  "features": ["Case studies", "Lead capture form", "Calendar booking"],
+  "contactSetup": {
+    "methods": ["Email", "Form", "Calendar booking", "DM"],
+    "formFields": ["Name", "Email", "What you're building", "Budget range"]
+  }
+}

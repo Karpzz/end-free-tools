@@ -87,7 +87,7 @@ export const GRADE_LOOKS: {
     hint: "Teal shadows, warm skin",
     ffmpeg:
       "colorbalance=rs=-0.07:bs=0.08:rm=0.03:bm=-0.02:rh=0.08:bh=-0.09,eq=contrast=1.1:saturation=1.06",
-    // Was heavy sepia — export is teal/warm balance, not orange wash.
+    // Was heavy sepia - export is teal/warm balance, not orange wash.
     css: "saturate(1.06) contrast(1.1) hue-rotate(8deg) brightness(0.99)",
   },
   {
@@ -109,7 +109,7 @@ export const GRADE_LOOKS: {
     id: "vivid",
     label: "Vivid",
     hint: "Colour pop",
-    // vibrance≠saturate — keep the CSS bump mild so live doesn't blow past export.
+    // vibrance≠saturate - keep the CSS bump mild so live doesn't blow past export.
     ffmpeg: "vibrance=intensity=0.4,eq=contrast=1.07",
     css: "saturate(1.16) contrast(1.07)",
   },
@@ -207,7 +207,7 @@ export function ffmpegGradeFilters(look: GradeLookId, adjust?: GradeAdjust): str
 }
 
 /**
- * CSS preview of the grade — keep slider math aligned with `ffmpegGradeFilters`
+ * CSS preview of the grade - keep slider math aligned with `ffmpegGradeFilters`
  * so live playback tracks export instead of overshooting (old exposure used ×0.22
  * vs ffmpeg ×0.08; warmth used a soft-light wash that never matched colorbalance).
  */
@@ -245,7 +245,7 @@ export function cssGrade(
     a.vignette > 0.01
       ? `radial-gradient(ellipse at center, transparent 48%, rgba(0,0,0,${f(a.vignette * 0.55)}) 100%)`
       : null;
-  // tint retired — kept in the return shape so callers stay compatible.
+  // tint retired - kept in the return shape so callers stay compatible.
   return { filter: parts.length ? parts.join(" ") : "none", tint: null, vignette };
 }
 

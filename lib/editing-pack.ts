@@ -1,10 +1,10 @@
 /**
- * Local B-roll packs — footage under public/style-refs/<pack>/.
+ * Local B-roll packs - footage under public/style-refs/<pack>/.
  * Dev-only (see localPacksEnabled).
  *
- * - @mr.iliquid — lifestyle / cars / jets
- * - @Luxury — luxury lifestyle dump (Clip Machine)
- * - @viashaan — kinetic edit style refs
+ * - @mr.iliquid - lifestyle / cars / jets
+ * - @Luxury - luxury lifestyle dump (Clip Machine)
+ * - @viashaan - kinetic edit style refs
  */
 
 import fs from "fs/promises";
@@ -51,7 +51,7 @@ const CODE_RE = /^[A-Za-z0-9_-]{5,24}$/;
 /** Parse Instagram post/reel URLs (or bare shortcodes) for pack lookup. */
 export function parseInstagramPackRef(raw: string): {
   shortcode: string | null;
-  /** 1-based carousel index from ?img_index= — null if absent. */
+  /** 1-based carousel index from ?img_index= - null if absent. */
   imgIndex: number | null;
 } {
   const text = raw.trim();
@@ -142,7 +142,7 @@ export async function listPackClips(pack: LocalPackId = DEFAULT_LOCAL_PACK): Pro
     if (kind === "photo" && !isJpg) continue;
     if (kind === "video" && !isMp4) continue;
 
-    // Videos: caption-free B-roll only — no burned-in text / pills / OCR hits.
+    // Videos: caption-free B-roll only - no burned-in text / pills / OCR hits.
     // Photos/carousels: include every slide (user picks in Editing).
     // Luxury dump is pre-filtered B-roll (cleanBroll stamped at ingest).
     if (

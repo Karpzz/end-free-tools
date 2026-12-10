@@ -1,0 +1,45 @@
+{
+  "businessInfo": {
+    "businessName": "Astryx",
+    "industry": "Software studio / product design",
+    "businessDescription": "Boutique studio that builds brand-grade websites, web apps, and SaaS - clear UX, maintainable code, outcomes you can measure. No agency bloat.",
+    "location": "International",
+    "serviceArea": "International / Online",
+    "website": "https://astryx.vip",
+    "socialMedia": []
+  },
+  "websiteGoal": {
+    "mainGoal": "Generate discovery calls",
+    "secondaryGoal": "Showcase portfolio proof and product builds",
+    "primaryAction": "Book strategy call",
+    "ctaText": "Book a discovery call"
+  },
+  "targetAudience": {
+    "idealCustomer": "Founders who want brand-grade digital products without agency bloat.",
+    "ageRange": "25–50",
+    "gender": "All",
+    "customerType": "Founders and product owners",
+    "problem": "They need a studio that ships - sites, apps, SaaS - with taste and a real deadline, not a twelve-person retainer theatre.",
+    "whyChooseYou": "Portfolio is the close. Fast websites, web apps, AI automations. Boutique product team. Proof over pitch decks."
+  },
+  "brandStyle": {
+    "hasLogo": true,
+    "brandColors": ["Black", "White", "Neutral"],
+    "websiteFeel": ["Modern", "Minimal", "Premium", "Bold"]
+  },
+  "services": [
+    { "name": "Brand websites", "description": "Fast, brand-grade sites that convert.", "price": null },
+    { "name": "Web apps & SaaS", "description": "Product builds with clear UX and maintainable code.", "price": null },
+    { "name": "AI automations", "description": "Operating systems for sales, ops, and delivery.", "price": null }
+  ],
+  "highlightedService": "Brand websites",
+  "pages": {
+    "type": "Multi-page",
+    "recommendedPages": ["Home", "Work", "Services", "About", "Contact"]
+  },
+  "features": ["Case studies", "Lead capture form", "Calendar booking", "Portfolio grid"],
+  "contactSetup": {
+    "methods": ["Email", "Form", "Calendar booking"],
+    "formFields": ["Name", "Email", "Company", "What you need built", "Timeline"]
+  }
+}

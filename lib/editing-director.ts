@@ -113,7 +113,7 @@ export async function jobFrame(args: {
 
   const preview = jobVideoPath(args.jobId, "preview");
   const source = await findSourceVideo(args.jobId);
-  // Hi-res requests (thumbnail export) must read the source — the 720 preview
+  // Hi-res requests (thumbnail export) must read the source - the 720 preview
   // proxy was being upscaled and looked muddy / over-filtered.
   const hiRes = width >= 720;
   const input = hiRes
@@ -187,7 +187,7 @@ const KIND_GUIDE = [
   "underline: one punchy word or two with a growing underline. text only.",
   "stack: 2-3 stacked short lines revealed in order. items = the lines.",
   "arrow: pointer label aimed at something visible in the frame. text only.",
-  "CLONE KINDS (ported from BYQ Supply / 21st.dev / Aura / Dribbble — prefer at least 1 per part when type energy fits):",
+  "CLONE KINDS (ported from BYQ Supply / 21st.dev / Aura / Dribbble - prefer at least 1 per part when type energy fits):",
   "rotate: BYQ text-rotate. title = lead-in (\"Make it\"), items = cycling punch words, text = first punch, color = #C5EF57. Dwell 3.5-5s.",
   "focus: BYQ focus-frame. items = words to tour with brackets (2-5 words), text = full line, color = lime. Dwell 4-6s.",
   "flip: BYQ flip-word. text = FROM word, title = TO word (same length when possible). Dwell 3-4s.",
@@ -216,7 +216,7 @@ function chunkPrompt(args: {
     `Style pack: ${theme.label}. ${theme.directorNotes}`,
     `Palette (use these hex colours): ${theme.colors.join(", ")}`,
     `Kinds this pack leans on (put them first when they fit): ${theme.popupKinds.join(", ")}`,
-    "Prefer clone kinds (rotate, focus, flip, wall, glass, marker) for at least one idea in each part when the line is a phrase, claim, or reframe — not only charts.",
+    "Prefer clone kinds (rotate, focus, flip, wall, glass, marker) for at least one idea in each part when the line is a phrase, claim, or reframe - not only charts.",
     input.businessName ? `Business: ${input.businessName}` : null,
     input.niche ? `Niche: ${input.niche}` : null,
     analysis.visualBrief ? `Earlier visual read: ${analysis.visualBrief}` : null,
@@ -233,7 +233,7 @@ function chunkPrompt(args: {
       : "- PLACEMENT: x and y are the graphic's centre as 0-1 fractions. Assume a centred speaker: use x 0.27 or 0.73 and y 0.2-0.32.",
     "- TIMING: start (seconds) is when the speaker begins that idea, inside the part. end is 2.2-4.5s later (tier/panel 5-8s; focus/rotate/wall 3.5-5.5s). Kinetic type (underline, stack, arrow, marker) can be 1.2-2.5s. Prompt-cards: pair prompt then result ~1s later.",
     "- art svg: only <g>, <path>, <rect>, <circle>, <ellipse>, <line>, <polyline>, <polygon>, <text>. Flat fills and strokes with palette colours plus #FFFFFF. No gradients, filters, images or scripts. 4-14 elements, bold simple shapes that read at small size, centred in the 400x400 box, transparent background. Include at least one art idea in roughly every other part, when a concrete object or metaphor fits.",
-    "- label: 3-6 word name for the idea. why: one short sentence on why it helps the viewer here — mention BYQ/21st/Aura when using a clone kind.",
+    "- label: 3-6 word name for the idea. why: one short sentence on why it helps the viewer here - mention BYQ/21st/Aura when using a clone kind.",
     "- broll: for each part, a concrete 3-6 word stock footage search for a cutaway that shows what is being talked about (objects, places, actions; no abstract words), or \"\" if staying on the speaker is better.",
     wantGrade
       ? `- grade: ${withFrames ? "judge the footage in the frames (exposure, colour cast, flatness, noise)" : "suggest a safe default"} and suggest a look from [${GRADE_LOOKS.map((g) => g.id).join(", ")}] plus adjust values: exposure, contrast, saturation, temperature (each -1..1, usually within ±0.4), vignette, sharpen, denoise (each 0..1). reason: one sentence on what you saw.`
@@ -368,7 +368,7 @@ function heuristicIdeas(beat: RawBeat & { id: string }, durationSec: number, col
     });
     raw.push({
       label: "BYQ text rotate",
-      why: "Cloned from BYQ text-rotate — lime chip cycles the punch.",
+      why: "Cloned from BYQ text-rotate - lime chip cycles the punch.",
       kind: "rotate",
       title: "Make it",
       text: strong[0].slice(0, 14),
@@ -381,7 +381,7 @@ function heuristicIdeas(beat: RawBeat & { id: string }, durationSec: number, col
     });
     raw.push({
       label: "BYQ focus frame",
-      why: "Cloned from BYQ focus-frame — brackets tour the phrase.",
+      why: "Cloned from BYQ focus-frame - brackets tour the phrase.",
       kind: "focus",
       text: strong.slice(0, 4).join(" "),
       items: strong.slice(0, 4),
@@ -393,7 +393,7 @@ function heuristicIdeas(beat: RawBeat & { id: string }, durationSec: number, col
     });
     raw.push({
       label: "21st marker highlight",
-      why: "Cloned from 21st text-highlight — marker under the punch.",
+      why: "Cloned from 21st text-highlight - marker under the punch.",
       kind: "marker",
       title: strong.slice(0, 2).join(" ").slice(0, 22) || "The point",
       text: strong[0].slice(0, 18),

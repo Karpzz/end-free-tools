@@ -1,5 +1,5 @@
 /**
- * Curated caption/hook style packs — extracted from reference reels + @mr.iliquid.
+ * Curated caption/hook style packs - extracted from reference reels + @mr.iliquid.
  * Motion-graphics / Ideas catalogs stay in git for reuse; this is the lean editor surface.
  */
 
@@ -44,7 +44,7 @@ export type StyleTemplate = {
   captionLook: Partial<CaptionLook>;
 };
 
-/** Shared Illiquid hook type — sharp sans, bold, no outline gimmicks. */
+/** Shared Illiquid hook type - sharp sans, bold, no outline gimmicks. */
 const ILLIQUID_HOOK: Partial<HookLook> = {
   font: "clean",
   size: "md",
@@ -88,11 +88,37 @@ const CAPTION_SOFT_LOWER: Partial<CaptionLook> = {
   rotate: 0,
 };
 
+/** Default packs shown first (editing homepage + Clip Machine). */
+export const FEATURED_STYLE_TEMPLATE_IDS: StyleTemplateId[] = [
+  "letterbox-serif",
+  "aspire-upper",
+  "soft-lower",
+  "dual-pill",
+];
+
+export const FEATURED_STYLE_TEMPLATE_ID_SET = new Set(
+  FEATURED_STYLE_TEMPLATE_IDS,
+);
+
+/** Lean “Simplified Workflow” packs only. */
+export const SIMPLE_STYLE_TEMPLATE_IDS: StyleTemplateId[] = [
+  "aspire-upper",
+  "soft-lower",
+  "dual-pill",
+  "glow-lower",
+];
+
+export const SIMPLE_STYLE_TEMPLATE_ID_SET = new Set(SIMPLE_STYLE_TEMPLATE_IDS);
+
+export function simpleStyleTemplates(): StyleTemplate[] {
+  return SIMPLE_STYLE_TEMPLATE_IDS.map((id) => getStyleTemplate(id));
+}
+
 export const STYLE_TEMPLATES: StyleTemplate[] = [
   {
     id: "dual-pill",
     label: "Dual Pill",
-    hint: "Black bar + white context · soft drop",
+    hint: "Black bar + white context, soft drop",
     summary: "Contrast plates up top; captions match the ref: italic white + soft black drop.",
     previewImage: "/editing/templates/Dgk4GTfu3fQ.jpg",
     previewVideo: "/editing/templates/Dgk4GTfu3fQ.mp4",
@@ -160,7 +186,7 @@ export const STYLE_TEMPLATES: StyleTemplate[] = [
   {
     id: "soft-lower",
     label: "Soft Lower",
-    hint: "lowercase · soft shadow · no box",
+    hint: "Lowercase, soft shadow, no box",
     summary: "Exact mid captions: all lowercase, white Helvetica, soft shadow, bare.",
     previewImage: "/editing/templates/soft-lower.jpg",
     previewVideo: "/editing/templates/soft-lower.mp4",
@@ -179,13 +205,13 @@ export const STYLE_TEMPLATES: StyleTemplate[] = [
       scale: 1.1,
     },
     // Caption size/Y locked to soft-lower.mp4 (mid-frame Helvetica).
-    // sm×1.1 ≈ 79px — matches measured glyph height; 4-word pace like the ref line.
+    // sm×1.1 ≈ 79px - matches measured glyph height; 4-word pace like the ref line.
     captionLook: { ...CAPTION_SOFT_LOWER, y: 0.5, scale: 1.1, wordsPerChunk: 4 },
   },
   {
     id: "aspire-upper",
     label: "Aspire Upper",
-    hint: "UPPERCASE · bare · compact",
+    hint: "Uppercase, bare type, compact",
     summary: "Aspire-style: modest caps (~half-frame), Helvetica, no shadow/stroke/box. bare white type.",
     previewImage: "/editing/templates/aspire-upper.jpg",
     previewVideo: "/editing/templates/aspire-upper.mp4",
@@ -196,7 +222,7 @@ export const STYLE_TEMPLATES: StyleTemplate[] = [
       textColor: "#FFFFFF",
       accentColor: "#FFFFFF",
       boxColor: "#0B0B0B",
-      // Ref: bare caps — no drop shadow or outline.
+      // Ref: bare caps - no drop shadow or outline.
       effect: "none",
       strokeOn: false,
       uppercase: true,
@@ -280,7 +306,7 @@ export const STYLE_TEMPLATES: StyleTemplate[] = [
     summary: "Solid white brutal slug up top (multi-line OK); one-word cream→white frosted glass captions.",
     previewImage: "/editing/templates/glass-block.jpg",
     previewVideo: "/editing/templates/glass-block.mp4",
-    // Opaque hard plate — opposite of the frosted glass captions.
+    // Opaque hard plate - opposite of the frosted glass captions.
     hookTemplate: "brutal",
     hookLook: {
       ...ILLIQUID_HOOK,
@@ -293,7 +319,7 @@ export const STYLE_TEMPLATES: StyleTemplate[] = [
       y: 0.16,
       size: "md",
     },
-    // Ref glass-block.jpg "ONCE" fills ~70% frame — xl×2.05 ≈ 287px @1080.
+    // Ref glass-block.jpg "ONCE" fills ~70% frame - xl×2.05 ≈ 287px @1080.
     captionLook: {
       font: "futura",
       mixFont: "",
@@ -321,7 +347,7 @@ export const STYLE_TEMPLATES: StyleTemplate[] = [
   {
     id: "glow-lower",
     label: "Glow Lower",
-    hint: "lowercase · soft grey bloom · bare",
+    hint: "Lowercase, soft grey bloom, bare",
     summary: "Inter lowercase mid captions with soft greyish glow. 2-word pace (ref Video-23220).",
     previewImage: "/editing/templates/glow-lower.jpg",
     previewVideo: "/editing/templates/glow-lower.mp4",
@@ -340,7 +366,7 @@ export const STYLE_TEMPLATES: StyleTemplate[] = [
       y: 0.16,
       size: "sm",
     },
-    // Ref Video-23220: "newsflash any" / "be rich again" — bold Inter, all
+    // Ref Video-23220: "newsflash any" / "be rich again" - bold Inter, all
     // lowercase, white fill + soft grey bloom (not black), bare, mid-chest, ~2 words.
     captionLook: {
       font: "inter",
@@ -516,7 +542,7 @@ export const STYLE_TEMPLATES: StyleTemplate[] = [
       y: 0.1,
       scale: 1,
     },
-    // Ref: "work gives me money" — bold serif, lowercase, soft shadow, dead-center of the letterboxed plate.
+    // Ref: "work gives me money" - bold serif, lowercase, soft shadow, dead-center of the letterboxed plate.
     captionLook: {
       font: "serif",
       mixFont: "",
@@ -543,6 +569,46 @@ export const STYLE_TEMPLATES: StyleTemplate[] = [
     },
   },
 ];
+
+export function featuredStyleTemplates(): StyleTemplate[] {
+  return FEATURED_STYLE_TEMPLATE_IDS.flatMap((id) => {
+    const t = STYLE_TEMPLATES.find((x) => x.id === id);
+    return t ? [t] : [];
+  });
+}
+
+export function moreStyleTemplates(): StyleTemplate[] {
+  return STYLE_TEMPLATES.filter(
+    (t) => !FEATURED_STYLE_TEMPLATE_ID_SET.has(t.id),
+  );
+}
+
+/** Relative luminance 0–1 for a #RRGGBB colour. */
+export function captionLuminance(hex: string): number {
+  const n = hex.replace("#", "").trim();
+  if (n.length < 6) return 1;
+  const r = Number.parseInt(n.slice(0, 2), 16) / 255;
+  const g = Number.parseInt(n.slice(2, 4), 16) / 255;
+  const b = Number.parseInt(n.slice(4, 6), 16) / 255;
+  if (![r, g, b].every((c) => Number.isFinite(c))) return 1;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/**
+ * Soft bloom behind captions (Glow Lower). Light fills keep the grey ref bloom;
+ * dark fills flip to soft white so the halo still reads.
+ */
+export function glowBloomForCaption(hex: string): string {
+  return captionLuminance(hex) >= 0.55 ? "#C8C8C8" : "#F4F4F4";
+}
+
+/**
+ * Soft drop shadow behind captions (Soft Lower). Light fills keep black drop;
+ * dark fills flip to soft white.
+ */
+export function softShadowForCaption(hex: string): string {
+  return captionLuminance(hex) >= 0.55 ? "#000000" : "#F4F4F4";
+}
 
 export function isStyleTemplateId(v: unknown): v is StyleTemplateId {
   return STYLE_TEMPLATES.some((t) => t.id === v);

@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  Check,
+  ChevronDown,
   Clapperboard,
   Dices,
   Film,
@@ -9,6 +11,7 @@ import {
   Loader2,
   Minus,
   Music2,
+  Play,
   Plus,
   Search,
   Sparkles,
@@ -24,12 +27,15 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type DragEvent,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Dropdown } from "@/components/ui/dropdown";
 import {
   blastPackToClipGenImport,
   tryParseClipBlastPack,
@@ -37,11 +43,13 @@ import {
 } from "@/lib/clip-blast-pack";
 import {
   CLIP_GEN_BATCH_MAX,
+  CLIP_GEN_BATCH_PRESET_MAX,
   CLIP_GEN_BATCH_PRESETS,
   CLIP_GEN_BROLL_MAX,
   CLIP_GEN_STYLES,
   clampClipCount,
   clampClipDuration,
+  isClipGenBatchPreset,
   clearClipGenImport,
   formatViralPostsForClipGen,
   loadClipGenImport,
@@ -56,10 +64,28 @@ import {
   type ClipGenStyleMode,
 } from "@/lib/clip-gen-shared";
 import {
+  FEATURED_STYLE_TEMPLATE_IDS,
+  FEATURED_STYLE_TEMPLATE_ID_SET,
+  STYLE_TEMPLATES,
+} from "@/lib/edit-style-templates";
+import {
   buildStickyScriptSvg,
+  captionDesignFromStyle,
+  clampStickyScale,
+  clampStickyX,
+  clampStickyY,
   CLIP_GEN_PREVIEW_STICKY,
+  stickyTransformForPreview,
 } from "@/lib/clip-gen-sticky-svg";
-import { VIRAL_BEDS, type BgMusicBedChoice } from "@/lib/edit-music-catalog";
+import {
+  CLIP_GEN_NICHE_PRESETS,
+  type ClipGenNichePreset,
+} from "@/lib/clip-gen-niches";
+import { VIRAL_BEDS } from "@/lib/edit-music-catalog";
+import {
+  nicheIconForLabel,
+  nicheMarkUrlForLabel,
+} from "@/lib/niche-icons";
 import {
   normalizeViralScriptsResult,
   VIRAL_SCRIPTS_RESULT_KEY,
@@ -69,26 +95,40 @@ import { cn } from "@/lib/utils";
 
 const isDev = process.env.NODE_ENV === "development";
 
-const DEV_SAMPLE_SOURCE = [
-  "One business means broke in 5 years",
-  "If you only have one business, you will be broke in 5 years.",
-  "Business one pays rent. Business two builds equity you never touch.",
-  "",
-  "---",
-  "",
-  "Stop selling time",
-  "If your income dies when you sleep, you do not own a business. You own a job with extra risk.",
-  "",
-  "---",
-  "",
-  "Proof over flex",
-  "Show the receipt, not the lifestyle. Operators buy systems. Tourists buy vibes.",
-  "",
-  "---",
-  "",
-  "Telegram is the close",
-  "The feed is for attention. The chat is for money. Send them somewhere you can answer.",
-].join("\n");
+/** Default visible caption templates - rest behind “View more”. */
+const CLIP_GEN_FEATURED_STYLE_IDS = FEATURED_STYLE_TEMPLATE_IDS;
+const CLIP_GEN_FEATURED_STYLE_ID_SET = FEATURED_STYLE_TEMPLATE_ID_SET;
+
+type CustomMusicTrack = { id: string; name: string; file: File };
+
+const CUSTOM_MUSIC_ACCEPT =
+  "audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/aac,audio/x-m4a,audio/ogg,audio/webm,.mp3,.wav,.m4a,.aac,.ogg,.webm";
+const CUSTOM_MUSIC_MAX_BYTES = 40 * 1024 * 1024;
+
+function isAudioFile(file: File): boolean {
+  const type = (file.type || "").toLowerCase();
+  if (type.startsWith("audio/")) return true;
+  return /\.(mp3|wav|m4a|aac|ogg|webm)$/i.test(file.name);
+}
+
+function customMusicValue(id: string): string {
+  return `custom:${id}`;
+}
+
+function parseCustomMusicId(value: string): string | null {
+  return value.startsWith("custom:") ? value.slice("custom:".length) : null;
+}
+
+function astryxMusicValue(id: string): string {
+  return `astryx:${id}`;
+}
+
+function parseAstryxMusicId(value: string): string | null {
+  if (value === "astryx") return null;
+  return value.startsWith("astryx:") ? value.slice("astryx:".length) : null;
+}
+
+type AstryxTrackOption = { id: string; name: string };
 
 type PackSource = "upload" | "mriliquid" | "luxury" | "found";
 type MachineStep = "brief" | "queue";
@@ -110,8 +150,11 @@ const LOCAL_PACK_BUTTONS: {
   { id: "luxury", label: "Pack · @Luxury" },
 ];
 
-/** Collapsed pack / upload thumb grid — expand with View all. */
-const PACK_PREVIEW_COLLAPSED = 12;
+/** Collapsed pack / upload thumbs; 8th slot is the View all card. */
+const PACK_PREVIEW_COLLAPSED = 7;
+
+const BROLL_THUMB_GRID =
+  "grid grid-cols-3 gap-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4";
 
 const JOB_LABEL: Record<ClipGenJobTag, string> = {
   reach: "Reach",
@@ -182,6 +225,120 @@ const PLAN_STAGES = [
   { at: 88, label: "Assembling visual queue" },
 ] as const;
 
+const BUILDING_QUEUE_IMAGES = [
+  "/assets/building-queue/building-queue-01.jpg",
+  "/assets/building-queue/building-queue-02.jpg",
+  "/assets/building-queue/building-queue-03.jpg",
+  "/assets/building-queue/building-queue-04.jpg",
+  "/assets/building-queue/building-queue-05.jpg",
+] as const;
+
+type BuildingQueueImage = (typeof BUILDING_QUEUE_IMAGES)[number];
+
+const QUEUE_FADE_MS = 1100;
+const QUEUE_HOLD_MS = 4200;
+
+const shuffleQueueImages = <T,>(items: readonly T[]): T[] => {
+  const next = [...items];
+  for (let i = next.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [next[i], next[j]] = [next[j], next[i]];
+  }
+  return next;
+};
+
+const queueSequencesEqual = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((item, i) => item === b[i]);
+
+const nextBuildingQueueSequence = (
+  previous: readonly string[],
+  lastShown: string | null,
+): BuildingQueueImage[] => {
+  for (let attempt = 0; attempt < 24; attempt += 1) {
+    const candidate = shuffleQueueImages(BUILDING_QUEUE_IMAGES);
+    const sameOrder = queueSequencesEqual(candidate, previous);
+    const seamsSame = lastShown !== null && candidate[0] === lastShown;
+    if (!sameOrder && !seamsSame) return candidate;
+  }
+  const rotated: BuildingQueueImage[] = [
+    ...BUILDING_QUEUE_IMAGES.slice(1),
+    BUILDING_QUEUE_IMAGES[0],
+  ];
+  if (lastShown && rotated[0] === lastShown) {
+    return [...rotated.slice(1), rotated[0]];
+  }
+  return rotated;
+};
+
+/** Right-rail atmosphere while the queue plans - reshuffles after each full pass. */
+function BuildingQueueVisual({ className }: { className?: string }) {
+  const [playlist, setPlaylist] = useState(() => ({
+    sequence: shuffleQueueImages(BUILDING_QUEUE_IMAGES),
+    step: 0,
+  }));
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setPlaylist((prev) => {
+        if (prev.step + 1 < prev.sequence.length) {
+          return { ...prev, step: prev.step + 1 };
+        }
+        const lastShown = prev.sequence[prev.sequence.length - 1] ?? null;
+        return {
+          sequence: nextBuildingQueueSequence(prev.sequence, lastShown),
+          step: 0,
+        };
+      });
+    }, QUEUE_HOLD_MS);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const current = playlist.sequence[playlist.step] ?? BUILDING_QUEUE_IMAGES[0];
+
+  return (
+    <div
+      className={cn("relative isolate overflow-hidden bg-black", className)}
+      aria-hidden
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={current}
+        alt=""
+        className="block h-full w-full object-cover opacity-0"
+      />
+      {BUILDING_QUEUE_IMAGES.map((src) => {
+        const active = src === current;
+        return (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={src}
+            src={src}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover transition-opacity ease-in-out"
+            style={{
+              opacity: active ? 1 : 0,
+              transitionDuration: `${QUEUE_FADE_MS}ms`,
+              zIndex: active ? 2 : 1,
+            }}
+          />
+        );
+      })}
+      <div className="pointer-events-none absolute inset-0 z-[3] bg-gradient-to-t from-black/50 via-transparent to-black/25" />
+      <div className="absolute bottom-5 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
+        {playlist.sequence.map((src, i) => (
+          <span
+            key={`${src}-${i}`}
+            className={cn(
+              "h-1.5 rounded-full transition-all duration-500",
+              i === playlist.step ? "w-5 bg-white" : "w-1.5 bg-white/35",
+            )}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function PlanProgressScreen({
   clipCount,
   goal,
@@ -196,20 +353,9 @@ function PlanProgressScreen({
   const pct = Math.min(100, Math.max(4, Math.round(progress)));
 
   return (
-    <div className="relative flex min-h-[min(70vh,640px)] flex-col items-center justify-center overflow-hidden px-6 py-16 text-center">
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "linear-gradient(180deg, color-mix(in oklab, var(--muted) 40%, transparent), transparent)",
-        }}
-      />
-      {/* Fixed circle — % ellipses stretch tacky on the wide page */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute top-[12%] left-1/2 size-[min(420px,70vw)] -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.55)_0%,transparent_68%)] blur-2xl dark:bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.14)_0%,transparent_68%)]"
-      />
-      <div className="relative w-full max-w-md space-y-8">
+    <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden lg:grid-cols-[minmax(320px,420px)_minmax(0,1fr)]">
+      {/* Left: status */}
+      <div className="relative flex flex-col justify-center gap-8 overflow-y-auto border-b border-border px-6 py-10 sm:px-8 lg:border-r lg:border-b-0 lg:px-10">
         <div className="space-y-3">
           <p className="inline-flex items-center gap-1.5 rounded-full border border-black/8 bg-white/80 px-2.5 py-1 text-[11px] font-medium tracking-[0.16em] text-muted-foreground uppercase shadow-sm dark:border-white/10 dark:bg-white/10">
             <GalleryVerticalEnd className="size-3 opacity-70" aria-hidden />
@@ -218,7 +364,7 @@ function PlanProgressScreen({
           <h2 className="text-2xl font-light tracking-tight md:text-3xl">
             Planning {clipCount} piece{clipCount === 1 ? "" : "s"} of content
           </h2>
-          <p className="mx-auto max-w-sm text-sm text-muted-foreground">
+          <p className="max-w-sm text-sm text-muted-foreground">
             {goal.trim()
               ? goal.trim().slice(0, 120)
               : "Claude is dissecting your source into sticky mid-screen punches."}
@@ -230,15 +376,15 @@ function PlanProgressScreen({
             <span>{stage.label}</span>
             <span className="font-mono normal-case tabular-nums">{pct}%</span>
           </div>
-          <div className="h-2.5 overflow-hidden rounded-full bg-muted/80 ring-1 ring-black/5 dark:ring-white/10">
+          <div className="h-2.5 overflow-hidden rounded-full bg-muted/80 ring-1 ring-border/80">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-zinc-700 via-zinc-900 to-zinc-600 transition-[width] duration-500 ease-out dark:from-zinc-200 dark:via-white dark:to-zinc-300"
+              className="h-full rounded-full bg-gradient-to-r from-primary via-foreground to-primary/80 transition-[width] duration-500 ease-out"
               style={{ width: `${pct}%` }}
             />
           </div>
         </div>
 
-        <ul className="space-y-2 text-left">
+        <ul className="space-y-2">
           {PLAN_STAGES.map((s) => {
             const done = progress > s.at + 12;
             const active = stage.at === s.at;
@@ -246,7 +392,7 @@ function PlanProgressScreen({
               <li
                 key={s.label}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-sm transition",
+                  "flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-sm transition",
                   active
                     ? "border-primary/25 bg-primary text-primary-foreground"
                     : done
@@ -256,7 +402,7 @@ function PlanProgressScreen({
               >
                 <span
                   className={cn(
-                    "flex size-5 shrink-0 items-center justify-center rounded-full border text-[10px] font-mono",
+                    "flex size-5 shrink-0 items-center justify-center rounded-full border font-mono text-[10px]",
                     active
                       ? "border-background/30"
                       : done
@@ -276,21 +422,241 @@ function PlanProgressScreen({
           Keep this tab open · usually under a minute
         </p>
       </div>
+
+      {/* Right: crossfading atmosphere */}
+      <BuildingQueueVisual className="min-h-[240px] lg:min-h-0" />
     </div>
   );
 }
 
-/** Mid sticky caption paint — Clip Machine has no hooks. */
+type RenderClipStatus = "pending" | "rendering" | "ready" | "error";
+
+type RenderProgressClip = {
+  id: string;
+  title: string;
+  stickyText?: string;
+  status: RenderClipStatus;
+  styleId?: ClipGenStyleId;
+};
+
+const RENDER_STAGES = [
+  { id: "upload", label: "Uploading assets" },
+  { id: "compose", label: "Composing clips" },
+  { id: "export", label: "Exporting MP4s" },
+  { id: "finish", label: "Finishing batch" },
+] as const;
+
+/** Full-screen wait state while ffmpeg renders clips one by one. */
+function RenderProgressScreen({
+  clips,
+  phase,
+  fallbackStyleId,
+}: {
+  clips: RenderProgressClip[];
+  phase: "uploading" | "rendering";
+  fallbackStyleId: ClipGenStyleId;
+}) {
+  const total = Math.max(1, clips.length);
+  const done = clips.filter(
+    (c) => c.status === "ready" || c.status === "error",
+  ).length;
+  const renderingIdx = clips.findIndex((c) => c.status === "rendering");
+  const activeIndex =
+    renderingIdx >= 0 ? renderingIdx : Math.min(done, total - 1);
+  const pct =
+    phase === "uploading"
+      ? 6
+      : Math.min(99, Math.max(8, Math.round((done / total) * 100)));
+  const stageId =
+    phase === "uploading"
+      ? "upload"
+      : done >= total
+        ? "finish"
+        : done === 0
+          ? "compose"
+          : "export";
+
+  return (
+    <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden lg:grid-cols-[minmax(320px,420px)_minmax(0,1fr)]">
+      <div className="relative flex flex-col justify-center gap-8 overflow-y-auto border-b border-border px-6 py-10 sm:px-8 lg:border-r lg:border-b-0 lg:px-10">
+        <div className="space-y-3">
+          <p className="inline-flex items-center gap-1.5 rounded-full border border-black/8 bg-white/80 px-2.5 py-1 text-[11px] font-medium tracking-[0.16em] text-muted-foreground uppercase shadow-sm dark:border-white/10 dark:bg-white/10">
+            <Clapperboard className="size-3 opacity-70" aria-hidden />
+            Rendering batch
+          </p>
+          <h2 className="text-2xl font-light tracking-tight md:text-3xl">
+            {phase === "uploading"
+              ? "Uploading your pack…"
+              : `Rendering clip ${Math.min(done + 1, total)} of ${total}`}
+          </h2>
+          <p className="max-w-sm text-sm text-muted-foreground">
+            Clips appear one by one as ffmpeg finishes each export. Keep this
+            tab open.
+          </p>
+        </div>
+
+        <div className="space-y-3">
+          <div className="flex items-center justify-between text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+            <span>
+              {RENDER_STAGES.find((s) => s.id === stageId)?.label ??
+                "Rendering"}
+            </span>
+            <span className="font-mono normal-case tabular-nums">
+              {done}/{total} · {pct}%
+            </span>
+          </div>
+          <div className="h-2.5 overflow-hidden rounded-full bg-muted/80 ring-1 ring-border/80">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-primary via-foreground to-primary/80 transition-[width] duration-700 ease-out"
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+        </div>
+
+        <ul className="space-y-2">
+          {RENDER_STAGES.map((s) => {
+            const order = RENDER_STAGES.findIndex((x) => x.id === s.id);
+            const activeOrder = RENDER_STAGES.findIndex((x) => x.id === stageId);
+            const doneStage = order < activeOrder;
+            const active = s.id === stageId;
+            return (
+              <li
+                key={s.id}
+                className={cn(
+                  "flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-sm transition",
+                  active
+                    ? "border-primary/25 bg-primary text-primary-foreground"
+                    : doneStage
+                      ? "border-border bg-muted/30 text-foreground"
+                      : "border-transparent text-muted-foreground",
+                )}
+              >
+                <span
+                  className={cn(
+                    "flex size-5 shrink-0 items-center justify-center rounded-full border font-mono text-[10px]",
+                    active
+                      ? "border-background/30"
+                      : doneStage
+                        ? "border-primary/20 bg-primary text-primary-foreground"
+                        : "border-border",
+                  )}
+                >
+                  {doneStage && !active ? (
+                    <Check className="size-3" aria-hidden />
+                  ) : active ? (
+                    <Loader2 className="size-3 animate-spin" aria-hidden />
+                  ) : (
+                    ""
+                  )}
+                </span>
+                {s.label}
+              </li>
+            );
+          })}
+        </ul>
+
+        <p className="text-[11px] text-muted-foreground">
+          Larger batches take longer · usually ~10–20s per clip
+        </p>
+      </div>
+
+      <div className="min-h-[280px] overflow-y-auto bg-muted/20 p-4 sm:p-6 lg:min-h-0">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <p className="text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase">
+            Live board
+          </p>
+          <p className="font-mono text-[11px] text-muted-foreground tabular-nums">
+            {done} ready
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+          {clips.map((clip, i) => {
+            const isReady = clip.status === "ready";
+            const isRendering = clip.status === "rendering";
+            const isError = clip.status === "error";
+            const isNext = i === activeIndex && phase === "rendering";
+            return (
+              <div
+                key={clip.id}
+                className={cn(
+                  "relative aspect-[9/16] overflow-hidden rounded-xl border bg-background transition-all duration-500",
+                  isReady
+                    ? "border-emerald-500/40 shadow-sm"
+                    : isRendering || isNext
+                      ? "border-primary/40 ring-2 ring-primary/20"
+                      : isError
+                        ? "border-destructive/40"
+                        : "border-border opacity-55",
+                )}
+              >
+                <div className="absolute inset-0 bg-gradient-to-b from-muted to-secondary" />
+                <StyleCaptionPreview
+                  styleId={clip.styleId || fallbackStyleId}
+                  text={
+                    clip.stickyText?.trim() ||
+                    clip.title?.trim() ||
+                    `Clip ${i + 1}`
+                  }
+                  className="z-[1]"
+                />
+                <div className="absolute inset-x-0 bottom-0 z-[2] flex items-center justify-between gap-2 bg-gradient-to-t from-black/70 to-transparent px-2.5 pb-2.5 pt-8 text-[10px] text-white">
+                  <span className="truncate font-medium">
+                    {clip.title || `Clip ${i + 1}`}
+                  </span>
+                  <span className="shrink-0 font-mono tabular-nums opacity-80">
+                    {i + 1}
+                  </span>
+                </div>
+                <div className="absolute top-2 right-2 z-[2]">
+                  {isReady ? (
+                    <span className="flex size-6 items-center justify-center rounded-full bg-emerald-500 text-white shadow">
+                      <Check className="size-3.5" aria-hidden />
+                    </span>
+                  ) : isRendering ? (
+                    <span className="flex size-6 items-center justify-center rounded-full bg-black/55 text-white shadow backdrop-blur-sm">
+                      <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                    </span>
+                  ) : isError ? (
+                    <span className="flex size-6 items-center justify-center rounded-full bg-destructive text-white shadow">
+                      <X className="size-3.5" aria-hidden />
+                    </span>
+                  ) : (
+                    <span className="flex size-6 items-center justify-center rounded-full bg-black/35 text-white/70">
+                      <Film className="size-3" aria-hidden />
+                    </span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type StickyTransformPatch = {
+  x?: number;
+  y?: number;
+  sizeScale?: number;
+};
+
+/** Mid sticky caption paint - Clip Machine has no hooks. */
 function StyleCaptionPreview({
   styleId,
   text,
   design,
   className,
+  editable,
+  onTransformChange,
 }: {
   styleId: ClipGenStyleId;
   text?: string;
   design?: ClipGenCaptionDesign | null;
   className?: string;
+  /** Move + corner-resize the sticky text box (queue cards). */
+  editable?: boolean;
+  onTransformChange?: (patch: StickyTransformPatch) => void;
 }) {
   const overlay = useMemo(
     () =>
@@ -301,24 +667,220 @@ function StyleCaptionPreview({
       ),
     [styleId, text, design],
   );
+  const transform = stickyTransformForPreview(styleId, design);
+  const canEdit = Boolean(editable && onTransformChange && !transform.letterbox);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{
+    mode: "move" | "scale";
+    startX: number;
+    startY: number;
+    originX: number;
+    originY: number;
+    originScale: number;
+  } | null>(null);
+  /** Resizer chrome is off until the user clicks the caption to activate it. */
+  const [editing, setEditing] = useState(false);
+  const [mode, setMode] = useState<"move" | "scale" | null>(null);
+
+  const boxW = Math.min(88, Math.max(36, 48 * transform.scale));
+  const boxH = Math.min(42, Math.max(14, 16 * transform.scale));
+
+  useEffect(() => {
+    if (!editing) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setEditing(false);
+        setMode(null);
+        drag.current = null;
+      }
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) {
+        setEditing(false);
+        setMode(null);
+        drag.current = null;
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [editing]);
+
+  const begin = (e: ReactPointerEvent, nextMode: "move" | "scale") => {
+    if (!editing) return;
+    e.preventDefault();
+    e.stopPropagation();
+    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    setMode(nextMode);
+    drag.current = {
+      mode: nextMode,
+      startX: e.clientX,
+      startY: e.clientY,
+      originX: transform.x,
+      originY: transform.y,
+      originScale: transform.scale,
+    };
+  };
+
+  const onMove = (e: ReactPointerEvent) => {
+    const d = drag.current;
+    const root = rootRef.current;
+    if (!d || !root || e.buttons !== 1) return;
+    const r = root.getBoundingClientRect();
+    const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+    if (d.mode === "move") {
+      let x = clampStickyX(d.originX + dx / r.width);
+      let y = clampStickyY(d.originY + dy / r.height);
+      if (Math.abs(x - 0.5) < 0.028) x = 0.5;
+      if (Math.abs(y - 0.5) < 0.028) y = 0.5;
+      onTransformChange?.({ x, y });
+      return;
+    }
+    const delta = (dx + -dy) / Math.min(r.width, r.height);
+    onTransformChange?.({
+      sizeScale: clampStickyScale(d.originScale + delta * 1.8),
+    });
+  };
+
+  const end = () => {
+    drag.current = null;
+    setMode(null);
+  };
+
   return (
-    <div className={cn("pointer-events-none absolute inset-0", className)}>
+    <div
+      ref={rootRef}
+      className={cn("pointer-events-none absolute inset-0", className)}
+    >
       <div
         className="absolute inset-0 [&>svg]:absolute [&>svg]:inset-0 [&>svg]:size-full"
         dangerouslySetInnerHTML={{ __html: overlay }}
       />
+      {canEdit ? (
+        <div className="pointer-events-none absolute inset-0 z-20 touch-none">
+          {editing ? (
+            <>
+              <span
+                className={cn(
+                  "pointer-events-none absolute top-0 bottom-0 left-1/2 w-px -translate-x-1/2",
+                  Math.abs(transform.x - 0.5) < 0.001
+                    ? "bg-sky-400"
+                    : "bg-sky-400/30",
+                )}
+              />
+              <span
+                className={cn(
+                  "pointer-events-none absolute right-0 left-0 top-1/2 h-px -translate-y-1/2",
+                  Math.abs(transform.y - 0.5) < 0.001
+                    ? "bg-sky-400"
+                    : "bg-sky-400/30",
+                )}
+              />
+            </>
+          ) : null}
+          <div
+            role="button"
+            tabIndex={0}
+            aria-label={
+              editing
+                ? "Move or resize caption"
+                : "Activate caption resizer"
+            }
+            title={
+              editing
+                ? "Drag to move · corners resize · double-click centers · Esc exits"
+                : "Click to edit caption size and position"
+            }
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (!editing) setEditing(true);
+            }}
+            onDoubleClick={(e) => {
+              if (!editing) return;
+              e.preventDefault();
+              e.stopPropagation();
+              onTransformChange?.({ x: 0.5, y: 0.5, sizeScale: 1 });
+            }}
+            onPointerDown={(e) => {
+              if (!editing) {
+                e.stopPropagation();
+                return;
+              }
+              begin(e, "move");
+            }}
+            onPointerMove={onMove}
+            onPointerUp={end}
+            onPointerCancel={end}
+            className={cn(
+              "pointer-events-auto absolute",
+              editing ? "cursor-grab active:cursor-grabbing" : "cursor-pointer",
+            )}
+            style={{
+              left: `${transform.x * 100}%`,
+              top: `${transform.y * 100}%`,
+              width: `${boxW}%`,
+              height: `${boxH}%`,
+              transform: "translate(-50%, -50%)",
+            }}
+          >
+            {editing ? (
+              <>
+                <div className="absolute inset-0 rounded-md border-2 border-sky-400 bg-sky-400/15 shadow-[0_0_0_1px_rgba(0,0,0,0.35)]" />
+                {(
+                  [
+                    ["-top-1 -left-1", "nwse-resize"],
+                    ["-top-1 -right-1", "nesw-resize"],
+                    ["-bottom-1 -left-1", "nesw-resize"],
+                    ["-bottom-1 -right-1", "nwse-resize"],
+                  ] as const
+                ).map(([pos, cursor], i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    aria-label="Resize caption"
+                    title="Resize"
+                    onPointerDown={(e) => begin(e, "scale")}
+                    onPointerMove={onMove}
+                    onPointerUp={end}
+                    onPointerCancel={end}
+                    className={cn(
+                      "absolute size-3.5 rounded-sm border-2 border-white bg-sky-500 shadow",
+                      pos,
+                    )}
+                    style={{ cursor }}
+                  />
+                ))}
+                <span className="pointer-events-none absolute inset-x-0 -bottom-5 text-center text-[9px] font-medium tracking-wide text-white drop-shadow">
+                  {mode ? `${Math.round(transform.scale * 100)}%` : "Editing · Esc"}
+                </span>
+              </>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
 
-function PhonePreview({ styleId }: { styleId: ClipGenStyleId }) {
+function PhonePreview({
+  styleId,
+  className,
+}: {
+  styleId: ClipGenStyleId;
+  className?: string;
+}) {
   return (
-    <div className="relative mx-auto w-[132px] shrink-0 sm:w-[148px]">
-      <div className="absolute -inset-3 rounded-[2rem] bg-[radial-gradient(circle_at_40%_10%,rgba(255,255,255,0.28),transparent_65%),radial-gradient(circle_at_90%_90%,rgba(255,255,255,0.1),transparent_60%)] blur-2xl dark:bg-[radial-gradient(circle_at_40%_10%,rgba(255,255,255,0.1),transparent_65%)]" />
-      <div className="relative overflow-hidden rounded-[1.35rem] border border-black/10 bg-black shadow-[0_20px_50px_-18px_rgba(0,0,0,0.45)] ring-1 ring-white/40 dark:border-white/15 dark:ring-white/10">
+    <div className={cn("relative mx-auto w-[112px] shrink-0 sm:w-[128px]", className)}>
+      <div className="absolute -inset-4 rounded-[2rem] bg-[radial-gradient(circle_at_40%_10%,rgba(255,255,255,0.14),transparent_70%),radial-gradient(circle_at_90%_90%,rgba(255,255,255,0.06),transparent_65%)] blur-3xl dark:bg-[radial-gradient(circle_at_40%_10%,rgba(255,255,255,0.06),transparent_70%)]" />
+      <div className="relative overflow-hidden rounded-[1.2rem] border border-black/10 bg-black shadow-[0_20px_50px_-18px_rgba(0,0,0,0.45)] ring-1 ring-white/40 dark:border-white/15 dark:ring-white/10">
         <div className="relative aspect-[9/16] bg-black">
           <StyleCaptionPreview styleId={styleId} />
-          <div className="absolute inset-x-0 bottom-2.5 flex items-center justify-between px-2.5">
+          <div className="absolute inset-x-0 bottom-2 flex items-center justify-between px-2">
             <span className="rounded-full bg-white/90 px-1.5 py-0.5 text-[8px] font-semibold tracking-wide text-zinc-900 shadow-sm">
               9:16
             </span>
@@ -332,11 +894,768 @@ function PhonePreview({ styleId }: { styleId: ClipGenStyleId }) {
   );
 }
 
+function BriefCollapsible({
+  title,
+  summary,
+  open,
+  onOpenChange,
+  badge,
+  children,
+}: {
+  title: string;
+  summary?: string;
+  open: boolean;
+  onOpenChange: (next: boolean) => void;
+  badge?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="clip-gen-panel overflow-hidden rounded-xl border border-border bg-card">
+      <button
+        type="button"
+        onClick={() => onOpenChange(!open)}
+        className="flex min-h-12 w-full items-center gap-2 px-3.5 py-3 text-left transition hover:bg-muted/40 active:bg-muted/50 md:min-h-0 md:py-2 md:px-3"
+        aria-expanded={open}
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block text-[13px] font-medium leading-tight">
+            {title}
+          </span>
+          {!open && summary ? (
+            <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
+              {summary}
+            </span>
+          ) : null}
+        </span>
+        {badge ? (
+          <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-muted-foreground">
+            {badge}
+          </span>
+        ) : null}
+        <ChevronDown
+          className={cn(
+            "size-3.5 shrink-0 text-muted-foreground transition-transform",
+            open && "rotate-180",
+          )}
+          aria-hidden
+        />
+      </button>
+      {open ? (
+        <div className="space-y-2.5 border-t border-border/70 px-3 py-2.5">
+          {children}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function ReadyStep({
+  ok,
+  category,
+  last,
+}: {
+  ok: boolean;
+  category: string;
+  last?: boolean;
+}) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <div
+        className={cn(
+          "inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.08em]",
+          ok
+            ? "text-foreground"
+            : "text-muted-foreground",
+        )}
+      >
+        <span
+          className={cn(
+            "inline-flex size-3.5 shrink-0 items-center justify-center rounded-full",
+            ok
+              ? "bg-primary text-primary-foreground"
+              : "border border-border/80",
+          )}
+          aria-hidden
+        >
+          {ok ? <Check className="size-2.5 stroke-[2.5]" /> : null}
+        </span>
+        {category}
+      </div>
+      {!last ? (
+        <span className="hidden h-px w-2.5 shrink-0 bg-border sm:block" aria-hidden />
+      ) : null}
+    </div>
+  );
+}
+
+function NicheAutofillModal({
+  open,
+  onClose,
+  onPick,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onPick: (preset: ClipGenNichePreset) => void;
+}) {
+  const [q, setQ] = useState("");
+  const [active, setActive] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  const results = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    if (!needle) return CLIP_GEN_NICHE_PRESETS;
+    return CLIP_GEN_NICHE_PRESETS.filter((n) =>
+      `${n.label} ${n.hint} ${n.niche} ${n.group}`.toLowerCase().includes(needle),
+    );
+  }, [q]);
+
+  useEffect(() => {
+    if (!open) return;
+    setQ("");
+    setActive(0);
+    const t = window.setTimeout(() => inputRef.current?.focus(), 20);
+    return () => window.clearTimeout(t);
+  }, [open]);
+
+  useEffect(() => {
+    setActive(0);
+  }, [q]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  useEffect(() => {
+    listRef.current
+      ?.querySelector<HTMLElement>(`[data-niche-idx="${active}"]`)
+      ?.scrollIntoView({ block: "nearest" });
+  }, [active]);
+
+  if (!open || typeof document === "undefined") return null;
+
+  const pick = (i: number) => {
+    const item = results[i];
+    if (!item) return;
+    onClose();
+    onPick(item);
+  };
+
+  const featured = results.filter((n) => n.group === "featured");
+  const verticals = results.filter((n) => n.group === "vertical");
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[80] flex items-end justify-center bg-black/45 backdrop-blur-[2px] sm:items-start sm:px-3 sm:pt-[12vh]"
+      onClick={onClose}
+      role="presentation"
+    >
+      <div
+        className="clip-gen-safe-bottom flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border border-border bg-background shadow-[0_28px_80px_-28px_rgba(0,0,0,0.55)] sm:rounded-xl"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-label="Auto-fill niche"
+      >
+        <div className="flex justify-center pt-2 sm:hidden" aria-hidden>
+          <span className="h-1 w-10 rounded-full bg-muted-foreground/30" />
+        </div>
+        <div className="flex items-center gap-2 border-b border-border px-3.5 py-3">
+          <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <input
+            ref={inputRef}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search niches, Astryx, Connor…"
+            className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground sm:text-sm"
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown") {
+                e.preventDefault();
+                setActive((a) => Math.min(results.length - 1, a + 1));
+              } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                setActive((a) => Math.max(0, a - 1));
+              } else if (e.key === "Enter") {
+                e.preventDefault();
+                pick(active);
+              }
+            }}
+          />
+          <kbd className="rounded border border-border bg-muted/50 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+            ESC
+          </kbd>
+        </div>
+        <div
+          ref={listRef}
+          className="max-h-[min(52vh,420px)] overflow-y-auto overscroll-contain p-1.5"
+        >
+          {results.length === 0 ? (
+            <p className="px-3 py-8 text-center text-sm text-muted-foreground">
+              Nothing matches.
+            </p>
+          ) : (
+            <>
+              {verticals.length ? (
+                <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+                  Verticals
+                </p>
+              ) : null}
+              {verticals.map((n) => {
+                const i = results.indexOf(n);
+                const BrandIcon =
+                  n.id === "of-creators" || /of\s*creators?/i.test(n.label)
+                    ? nicheIconForLabel(n.label, n.id)
+                    : null;
+                return (
+                  <button
+                    key={n.id}
+                    type="button"
+                    data-niche-idx={i}
+                    className={cn(
+                      "flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition",
+                      i === active ? "bg-primary text-primary-foreground" : "hover:bg-muted/60",
+                    )}
+                    onMouseEnter={() => setActive(i)}
+                    onClick={() => pick(i)}
+                  >
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      {BrandIcon ? (
+                        <span
+                          className={cn(
+                            "inline-flex size-7 shrink-0 items-center justify-center rounded-md border",
+                            i === active
+                              ? "border-primary-foreground/20 bg-primary-foreground/10 text-primary-foreground"
+                              : "border-border bg-background text-muted-foreground",
+                          )}
+                        >
+                          <BrandIcon className="size-3.5" aria-hidden />
+                        </span>
+                      ) : null}
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-medium">
+                          {n.label}
+                        </span>
+                        <span
+                          className={cn(
+                            "block truncate text-[11px]",
+                            i === active
+                              ? "text-primary-foreground/70"
+                              : "text-muted-foreground",
+                          )}
+                        >
+                          {n.hint}
+                        </span>
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+              {featured.length ? (
+                <p className="px-2.5 pb-1 pt-2 text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+                  Brands
+                </p>
+              ) : null}
+              {featured.map((n) => {
+                const i = results.indexOf(n);
+                const markUrl = nicheMarkUrlForLabel(n.label, n.id);
+                return (
+                  <button
+                    key={n.id}
+                    type="button"
+                    data-niche-idx={i}
+                    className={cn(
+                      "flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition",
+                      i === active ? "bg-primary text-primary-foreground" : "hover:bg-muted/60",
+                    )}
+                    onMouseEnter={() => setActive(i)}
+                    onClick={() => pick(i)}
+                  >
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      {markUrl ? (
+                        <span
+                          className={cn(
+                            "inline-flex size-7 shrink-0 items-center justify-center rounded-md border",
+                            i === active
+                              ? "border-primary-foreground/20 bg-primary-foreground/10 text-primary-foreground"
+                              : "border-border bg-background text-muted-foreground",
+                          )}
+                        >
+                          <span
+                            aria-hidden
+                            className="size-3.5 bg-current"
+                            style={{
+                              WebkitMaskImage: `url(${markUrl})`,
+                              maskImage: `url(${markUrl})`,
+                              WebkitMaskSize: "contain",
+                              maskSize: "contain",
+                              WebkitMaskRepeat: "no-repeat",
+                              maskRepeat: "no-repeat",
+                              WebkitMaskPosition: "center",
+                              maskPosition: "center",
+                            }}
+                          />
+                        </span>
+                      ) : null}
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-medium">
+                          {n.label}
+                        </span>
+                        <span
+                          className={cn(
+                            "block truncate text-[11px]",
+                            i === active
+                              ? "text-primary-foreground/70"
+                              : "text-muted-foreground",
+                          )}
+                        >
+                          {n.hint}
+                        </span>
+                      </span>
+                    </span>
+                    <span
+                      className={cn(
+                        "shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[10px]",
+                        i === active
+                          ? "bg-primary-foreground/15"
+                          : "bg-muted text-muted-foreground",
+                      )}
+                    >
+                      brand
+                    </span>
+                  </button>
+                );
+              })}
+            </>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-3 border-t border-border px-3.5 py-2 text-[10px] text-muted-foreground">
+          <span>↑↓ Navigate</span>
+          <span>↵ Fill brief</span>
+          <span>Esc Close</span>
+          <span className="ml-auto font-mono tabular-nums">
+            {results.length}/{CLIP_GEN_NICHE_PRESETS.length}
+          </span>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+type MusicOption = { value: string; label: string; hint: string; group: string };
+
+function MusicPickerModal({
+  open,
+  onClose,
+  value,
+  onChange,
+  options,
+  customCount,
+  onUpload,
+  onClearCatalogue,
+  onRemoveTrack,
+}: {
+  open: boolean;
+  onClose: () => void;
+  value: string;
+  onChange: (next: string) => void;
+  options: MusicOption[];
+  customCount: number;
+  onUpload: (files: FileList | null) => void;
+  onClearCatalogue: () => void;
+  onRemoveTrack: (id: string) => void;
+}) {
+  const [q, setQ] = useState("");
+  const [active, setActive] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  const results = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    if (!needle) return options;
+    return options.filter((o) =>
+      `${o.label} ${o.hint} ${o.group}`.toLowerCase().includes(needle),
+    );
+  }, [options, q]);
+
+  useEffect(() => {
+    if (!open) return;
+    setQ("");
+    const idx = Math.max(
+      0,
+      options.findIndex((o) => o.value === value),
+    );
+    setActive(idx);
+    const t = window.setTimeout(() => inputRef.current?.focus(), 20);
+    return () => window.clearTimeout(t);
+  }, [open, options, value]);
+
+  useEffect(() => {
+    setActive(0);
+  }, [q]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  useEffect(() => {
+    listRef.current
+      ?.querySelector<HTMLElement>(`[data-music-idx="${active}"]`)
+      ?.scrollIntoView({ block: "nearest" });
+  }, [active]);
+
+  if (!open || typeof document === "undefined") return null;
+
+  const pick = (i: number) => {
+    const item = results[i];
+    if (!item) return;
+    onChange(item.value);
+    onClose();
+  };
+
+  const groups = [
+    { id: "astryx", label: "ASTRYX library" },
+    { id: "yours", label: "Your catalogue" },
+    { id: "beds", label: "Built-in beds" },
+  ] as const;
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[80] flex items-end justify-center bg-black/45 backdrop-blur-[2px] sm:items-start sm:px-3 sm:pt-[12vh]"
+      onClick={onClose}
+      role="presentation"
+    >
+      <div
+        className="clip-gen-safe-bottom flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border border-border bg-background shadow-[0_28px_80px_-28px_rgba(0,0,0,0.55)] sm:rounded-xl"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-label="Background music"
+      >
+        <div className="flex justify-center pt-2 sm:hidden" aria-hidden>
+          <span className="h-1 w-10 rounded-full bg-muted-foreground/30" />
+        </div>
+        <div className="flex items-center gap-2 border-b border-border px-3.5 py-3">
+          <Music2 className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <input
+            ref={inputRef}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search ASTRYX, beds, catalogue…"
+            className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground sm:text-sm"
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown") {
+                e.preventDefault();
+                setActive((a) => Math.min(results.length - 1, a + 1));
+              } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                setActive((a) => Math.max(0, a - 1));
+              } else if (e.key === "Enter") {
+                e.preventDefault();
+                pick(active);
+              }
+            }}
+          />
+          <kbd className="rounded border border-border bg-muted/50 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+            ESC
+          </kbd>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-border px-3 py-2">
+          <label
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "h-7 cursor-pointer gap-1 px-2 text-[11px] font-normal",
+            )}
+          >
+            <Upload className="size-3" aria-hidden />
+            Upload audio
+            <input
+              type="file"
+              accept={CUSTOM_MUSIC_ACCEPT}
+              multiple
+              className="sr-only"
+              onChange={(e) => {
+                onUpload(e.target.files);
+                e.target.value = "";
+              }}
+            />
+          </label>
+          {customCount ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-7 px-2 text-[11px] font-normal text-muted-foreground"
+              onClick={onClearCatalogue}
+            >
+              Clear catalogue ({customCount})
+            </Button>
+          ) : (
+            <span className="text-[11px] text-muted-foreground">
+              MP3 / WAV / M4A · mix across clips
+            </span>
+          )}
+        </div>
+
+        <div
+          ref={listRef}
+          className="max-h-[min(52vh,420px)] overflow-y-auto overscroll-contain p-1.5"
+        >
+          {results.length === 0 ? (
+            <p className="px-3 py-8 text-center text-sm text-muted-foreground">
+              Nothing matches.
+            </p>
+          ) : (
+            groups.map((g) => {
+              const rows = results.filter((o) => o.group === g.id);
+              if (!rows.length) return null;
+              return (
+                <div key={g.id}>
+                  <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+                    {g.label}
+                  </p>
+                  {rows.map((o) => {
+                    const i = results.indexOf(o);
+                    const selected = o.value === value;
+                    const customId = parseCustomMusicId(o.value);
+                    return (
+                      <div
+                        key={o.value}
+                        className={cn(
+                          "flex items-center gap-1 rounded-lg",
+                          i === active && "bg-primary text-primary-foreground",
+                          selected && i !== active && "bg-primary/8",
+                        )}
+                      >
+                        <button
+                          type="button"
+                          data-music-idx={i}
+                          className="min-w-0 flex-1 px-3 py-2 text-left transition"
+                          onMouseEnter={() => setActive(i)}
+                          onClick={() => pick(i)}
+                        >
+                          <span className="block truncate text-sm font-medium">
+                            {o.label}
+                          </span>
+                          <span
+                            className={cn(
+                              "block truncate text-[11px]",
+                              i === active
+                                ? "text-primary-foreground/70"
+                                : "text-muted-foreground",
+                            )}
+                          >
+                            {o.hint}
+                          </span>
+                        </button>
+                        {customId ? (
+                          <button
+                            type="button"
+                            className={cn(
+                              "mr-1.5 inline-flex size-7 shrink-0 items-center justify-center rounded-md",
+                              i === active
+                                ? "text-primary-foreground/80 hover:bg-primary-foreground/15"
+                                : "text-muted-foreground hover:bg-muted",
+                            )}
+                            aria-label={`Remove ${o.label}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onRemoveTrack(customId);
+                            }}
+                          >
+                            <X className="size-3.5" aria-hidden />
+                          </button>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })
+          )}
+        </div>
+        <div className="flex flex-wrap gap-3 border-t border-border px-3.5 py-2 text-[10px] text-muted-foreground">
+          <span>↑↓ Navigate</span>
+          <span>↵ Select</span>
+          <span>Esc Close</span>
+          <span className="ml-auto font-mono tabular-nums">
+            {results.length} options
+          </span>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 type QueueMedia = {
   kind: "video" | "image";
   src: string;
   poster?: string | null;
 };
+
+/** Load media only once the tile scrolls near the viewport. */
+function LazyBrollThumb({
+  kind,
+  src,
+  poster,
+  className,
+  sizes = "120px",
+}: {
+  kind: "video" | "image";
+  src: string;
+  poster?: string | null;
+  className?: string;
+  sizes?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [hoverPlay, setHoverPlay] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setVisible(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "160px 0px", threshold: 0.01 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className={cn("absolute inset-0 bg-muted", className)}
+      onMouseEnter={() => setHoverPlay(true)}
+      onMouseLeave={() => setHoverPlay(false)}
+    >
+      {!visible ? (
+        <div className="flex size-full items-center justify-center">
+          <Film className="size-4 opacity-30" aria-hidden />
+        </div>
+      ) : kind === "image" || (kind === "video" && poster && !hoverPlay) ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={poster || src}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="size-full object-cover"
+        />
+      ) : kind === "video" ? (
+        <video
+          src={src}
+          poster={poster || undefined}
+          muted
+          playsInline
+          preload="metadata"
+          autoPlay={hoverPlay}
+          loop
+          className="size-full object-cover"
+        />
+      ) : (
+        <Image
+          src={src}
+          alt=""
+          fill
+          className="object-cover"
+          sizes={sizes}
+          unoptimized
+        />
+      )}
+    </div>
+  );
+}
+
+function QueueClipPreviewModal({
+  title,
+  media,
+  onClose,
+}: {
+  title: string;
+  media: QueueMedia;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
+
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Preview ${title}`}
+      onClick={onClose}
+    >
+      <div
+        className="relative flex max-h-[90vh] w-full max-w-[420px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-black shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+          <p className="truncate text-sm font-medium text-white">{title}</p>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-full bg-white/10 p-1.5 text-white hover:bg-white/20"
+            aria-label="Close preview"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+        <div className="relative aspect-[9/16] w-full bg-black">
+          {media.kind === "video" ? (
+            <video
+              key={media.src}
+              src={media.src}
+              poster={media.poster || undefined}
+              controls
+              autoPlay
+              playsInline
+              className="absolute inset-0 size-full object-contain"
+            />
+          ) : (
+            <Image
+              src={media.src}
+              alt=""
+              fill
+              className="object-contain"
+              sizes="420px"
+              unoptimized
+            />
+          )}
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
 
 function QueueCard({
   clip,
@@ -354,43 +1673,66 @@ function QueueCard({
   const sid = clip.styleId || styleId;
   const styleLabel =
     CLIP_GEN_STYLES.find((s) => s.id === sid)?.label ?? sid;
-  const hasMedia = Boolean(media?.src || media?.kind === "video");
+  const hasMedia = Boolean(media?.src);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const stillSrc =
+    media?.kind === "image"
+      ? media.src
+      : media?.poster || null;
   return (
-    <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-background shadow-sm">
-      <div className="relative aspect-[9/16] bg-black">
-        {media?.kind === "video" ? (
-          <video
-            key={media.src}
-            src={media.src}
-            poster={media.poster || undefined}
-            muted
-            playsInline
-            autoPlay
-            loop
-            className="absolute inset-0 size-full object-cover"
-          />
-        ) : media?.src ? (
-          <Image
-            src={media.src}
-            alt=""
-            fill
-            className="object-cover opacity-90"
+    <div className="flex flex-col overflow-hidden rounded-lg border border-border bg-background shadow-sm">
+      <div className="group/clip relative aspect-[9/16] bg-black">
+        {stillSrc ? (
+          <LazyBrollThumb
+            kind="image"
+            src={stillSrc}
             sizes="200px"
-            unoptimized
+          />
+        ) : media?.kind === "video" && media.src ? (
+          <LazyBrollThumb
+            kind="video"
+            src={media.src}
+            poster={media.poster}
+            sizes="200px"
           />
         ) : (
           <div className="absolute inset-0 bg-black" />
         )}
         {hasMedia ? (
-          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/20" />
+          <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-black/55 via-transparent to-black/20" />
         ) : null}
-        {/* Always paint real sticky style so "each different" is visible */}
+        {hasMedia && media ? (
+          <button
+            type="button"
+            onClick={() => setPreviewOpen(true)}
+            className="absolute inset-0 z-10 flex items-center justify-center bg-black/0 transition hover:bg-black/25"
+            aria-label={`Preview ${clip.title || "clip"}`}
+          >
+            <span className="flex size-12 items-center justify-center rounded-full bg-white/90 text-zinc-900 opacity-0 shadow-lg transition group-hover/clip:opacity-100">
+              <Play className="ml-0.5 size-5 fill-current" />
+            </span>
+          </button>
+        ) : null}
+        {/* Caption paint; resizer only after click-to-activate */}
         <StyleCaptionPreview
           styleId={sid}
           text={clip.stickyText || clip.title}
           design={clip.captionDesign}
+          editable
+          onTransformChange={(patch) => {
+            const base =
+              clip.captionDesign ?? captionDesignFromStyle(sid);
+            onChange({
+              ...clip,
+              captionDesign: {
+                ...base,
+                ...patch,
+                letterbox: false,
+              },
+            });
+          }}
         />
-        <div className="absolute inset-x-2 top-2 flex items-center justify-between gap-1">
+        <div className="pointer-events-none absolute inset-x-2 top-2 z-30 flex items-center justify-between gap-1">
           <span className="rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-medium text-zinc-900">
             {JOB_LABEL[clip.job]}
           </span>
@@ -412,12 +1754,19 @@ function QueueCard({
         <button
           type="button"
           onClick={onRemove}
-          className="absolute right-2 bottom-2 rounded-full bg-black/50 p-1.5 text-white/90 hover:bg-black/70"
+          className="absolute right-2 bottom-2 z-30 rounded-full bg-black/50 p-1.5 text-white/90 hover:bg-black/70"
           aria-label="Remove clip"
         >
           <Trash2 className="size-3.5" />
         </button>
       </div>
+      {previewOpen && media?.src ? (
+        <QueueClipPreviewModal
+          title={clip.title || "Clip preview"}
+          media={media}
+          onClose={() => setPreviewOpen(false)}
+        />
+      ) : null}
       <div className="space-y-2 border-t border-border p-3">
         <input
           value={clip.title}
@@ -482,39 +1831,195 @@ export function ClipGenTool() {
   const [packBusy, setPackBusy] = useState(false);
   const [style, setStyle] = useState<ClipGenStyleId>("soft-lower");
   const [styleMode, setStyleMode] = useState<ClipGenStyleMode>("pick");
-  const [music, setMusic] = useState<BgMusicBedChoice>("auto");
+  const [stylesExpanded, setStylesExpanded] = useState(false);
+  const [batchCustomOpen, setBatchCustomOpen] = useState(false);
+  /** Only one brief accordion section open at a time. */
+  const [briefSection, setBriefSection] = useState<
+    "batch" | "length" | "audience" | null
+  >(null);
+  const setBriefSectionOpen = useCallback(
+    (id: "batch" | "length" | "audience") => (next: boolean) => {
+      setBriefSection(next ? id : null);
+    },
+    [],
+  );
+  const batchCustomInputRef = useRef<HTMLInputElement>(null);
+  const [autofillOpen, setAutofillOpen] = useState(false);
+  const [musicOpen, setMusicOpen] = useState(false);
+  const [music, setMusic] = useState<string>("astryx");
+  const [astryxTracks, setAstryxTracks] = useState<AstryxTrackOption[]>([]);
+  const [astryxReady, setAstryxReady] = useState(false);
+  const [customMusicTracks, setCustomMusicTracks] = useState<CustomMusicTrack[]>(
+    [],
+  );
   const [defaultDurationSec, setDefaultDurationSec] = useState(12);
   const [brollMode, setBrollMode] = useState<ClipGenBrollMode>("cuts");
   const [plan, setPlan] = useState<ClipGenPlannedClip[]>([]);
   const [strategyNote, setStrategyNote] = useState("");
+  /** Apply one featured text style to every card in the queue. */
+  const [bulkStyleId, setBulkStyleId] = useState<ClipGenStyleId | "">(
+    "soft-lower",
+  );
   const [planBusy, setPlanBusy] = useState(false);
   const [planProgress, setPlanProgress] = useState(0);
   const [designBusy, setDesignBusy] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [renderPhase, setRenderPhase] = useState<"uploading" | "rendering">(
+    "uploading",
+  );
+  const [renderClips, setRenderClips] = useState<RenderProgressClip[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
 
-  const musicOptions = useMemo(
-    () => [
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch("/api/clip-gen/astryx-music");
+        const json = (await res.json()) as {
+          available?: boolean;
+          tracks?: AstryxTrackOption[];
+        };
+        if (cancelled) return;
+        const tracks = Array.isArray(json.tracks) ? json.tracks : [];
+        setAstryxTracks(tracks);
+        setAstryxReady(Boolean(json.available && tracks.length));
+        if (!json.available || !tracks.length) {
+          setMusic((cur) => (cur === "astryx" || cur.startsWith("astryx:") ? "auto" : cur));
+        }
+      } catch {
+        if (!cancelled) {
+          setAstryxReady(false);
+          setMusic((cur) => (cur === "astryx" || cur.startsWith("astryx:") ? "auto" : cur));
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const musicOptions = useMemo((): MusicOption[] => {
+    const astryx: MusicOption[] = astryxReady
+      ? [
+          {
+            value: "astryx",
+            label: `ASTRYX mix (${astryxTracks.length})`,
+            hint: "Default · shuffle library across clips",
+            group: "astryx",
+          },
+          ...astryxTracks.map((t) => ({
+            value: astryxMusicValue(t.id),
+            label: t.name.replace(/\.[^.]+$/, "") || t.name,
+            hint: "Lock this ASTRYX track on every clip",
+            group: "astryx",
+          })),
+        ]
+      : [];
+    const yours: MusicOption[] = [
       {
-        value: "auto" as BgMusicBedChoice,
+        value: "auto",
         label: "Auto",
         hint: "Best fit for style + length",
+        group: "yours",
       },
+      {
+        value: "original",
+        label: "Original audio",
+        hint: "Keep sound from your B-roll clips",
+        group: "yours",
+      },
+    ];
+    if (customMusicTracks.length) {
+      yours.push({
+        value: "catalogue",
+        label: `My catalogue (${customMusicTracks.length})`,
+        hint: "Mix your uploads across clips",
+        group: "yours",
+      });
+      for (const t of customMusicTracks) {
+        yours.push({
+          value: customMusicValue(t.id),
+          label: t.name.replace(/\.[^.]+$/, "") || t.name,
+          hint: "Lock this track on every clip",
+          group: "yours",
+        });
+      }
+    }
+    return [
+      ...astryx,
+      ...yours,
       ...VIRAL_BEDS.map((b) => ({
-        value: b.id as BgMusicBedChoice,
+        value: b.id,
         label: b.label,
         hint: `${b.mood} · ${b.hint}`,
+        group: "beds",
       })),
-    ],
-    [],
-  );
+    ];
+  }, [astryxReady, astryxTracks, customMusicTracks]);
+
+  const addCustomMusicFiles = useCallback((list: FileList | File[] | null) => {
+    if (!list?.length) return;
+    const incoming = Array.from(list);
+    const audio = incoming.filter(isAudioFile);
+    if (!audio.length) {
+      setError("Use MP3, WAV, M4A, AAC, or OGG for your music catalogue.");
+      return;
+    }
+    const oversized = audio.filter((f) => f.size > CUSTOM_MUSIC_MAX_BYTES);
+    const ok = audio.filter((f) => f.size <= CUSTOM_MUSIC_MAX_BYTES);
+    if (!ok.length) {
+      setError(
+        `Each track must be under ${Math.floor(CUSTOM_MUSIC_MAX_BYTES / 1e6)}MB.`,
+      );
+      return;
+    }
+    setError(
+      oversized.length
+        ? `Added ${ok.length}; skipped ${oversized.length} over ${Math.floor(CUSTOM_MUSIC_MAX_BYTES / 1e6)}MB.`
+        : null,
+    );
+    setCustomMusicTracks((prev) => {
+      const next = [...prev];
+      for (const file of ok) {
+        const id =
+          typeof crypto !== "undefined" && "randomUUID" in crypto
+            ? crypto.randomUUID()
+            : `m${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        next.push({ id, name: file.name.slice(0, 160), file });
+      }
+      return next;
+    });
+    setMusicOpen(true);
+    setMusic((cur) =>
+      cur === "auto" || !cur
+        ? "catalogue"
+        : cur.startsWith("custom:")
+          ? cur
+          : "catalogue",
+    );
+  }, []);
+
+  const removeCustomMusicTrack = useCallback((id: string) => {
+    setCustomMusicTracks((prev) => {
+      const next = prev.filter((t) => t.id !== id);
+      setMusic((cur) => {
+        if (parseCustomMusicId(cur) === id) {
+          return next.length ? "catalogue" : "auto";
+        }
+        if (cur === "catalogue" && !next.length) return "auto";
+        return cur;
+      });
+      return next;
+    });
+  }, []);
   const hasPack =
     packSource === "mriliquid" ||
     packSource === "luxury" ||
     (packSource === "found" && Boolean(packPreview?.findId) && (packPreview?.total ?? 0) > 0) ||
     files.length > 0;
   const hasSource = Boolean(sourceText.trim()) || importPosts.length > 0;
+  // Prefer still thumbs in the queue (no autoplay storm). Unique slot per card.
   const queueMediaList = useMemo((): (QueueMedia | null)[] => {
     if (
       (packSource === "mriliquid" ||
@@ -523,14 +2028,14 @@ export function ClipGenTool() {
       packPreview?.sample?.length
     ) {
       return packPreview.sample.map((c) =>
-        c.video
-          ? {
-              kind: "video" as const,
-              src: c.video,
-              poster: c.thumb,
-            }
-          : c.thumb
-            ? { kind: "image" as const, src: c.thumb }
+        c.thumb
+          ? { kind: "image" as const, src: c.thumb }
+          : c.video
+            ? {
+                kind: "video" as const,
+                src: c.video,
+                poster: c.thumb,
+              }
             : null,
       );
     }
@@ -742,45 +2247,39 @@ export function ClipGenTool() {
     const hit = loadViralScriptsFallback();
     if (!hit) {
       setError(
-        "No Viral Script & Ideation result in this browser. Generate one first, then open Clip Machine from results — or paste source here.",
+        "No Viral Script & Ideation result in this browser. Generate one first, then open Clip Machine from results - or paste source here.",
       );
       return;
     }
     applyImport(hit);
   };
 
-  const autofillDevBrief = async () => {
-    if (!isDev) return;
+  const applyNicheAutofill = async (preset: ClipGenNichePreset) => {
     setError(null);
     setStep("brief");
-    setGoal("Book discovery calls from operators who want a content system");
-    setNiche("agency / software operators");
-    setAudience("founders doing 10k–50k/mo who post but do not convert");
-    setBusinessName("END Software");
-    setClipCount(12);
-    setDefaultDurationSec(10);
-    setStyle("soft-lower");
+    setGoal(preset.goal);
+    setNiche(preset.niche);
+    setAudience(preset.audience);
+    setBusinessName(preset.businessName);
+    setClipCount(clampClipCount(preset.clipCount, 12));
+    setBatchCustomOpen(false);
+    setDefaultDurationSec(clampClipDuration(preset.defaultDurationSec));
+    setStyle(preset.style);
+    setStyleMode("pick");
     setMusic("auto");
     setPlan([]);
     setStrategyNote("");
-
-    const viral = loadViralScriptsFallback();
-    if (viral) {
-      applyImport({
-        ...viral,
-        goal:
-          viral.goal ||
-          viral.contentGoal ||
-          "Book discovery calls from operators who want a content system",
-        clipCount: clampClipCount(viral.clipCount ?? 12, 12),
-      });
-    } else {
-      setImportPosts([]);
-      setImportLabel("Dev sample source");
-      setSourceText(DEV_SAMPLE_SOURCE);
+    setImportPosts([]);
+    setImportLabel(`Auto-fill · ${preset.label}`);
+    setSourceText(preset.sourceText);
+    setBriefSection("audience");
+    if (isDev) {
+      await pullLocalPack(
+        preset.id === "astryx" || preset.id === "astryx-connor"
+          ? "luxury"
+          : "mriliquid",
+      );
     }
-
-    await pullLocalPack("mriliquid");
   };
 
   const onDrop = (e: DragEvent<HTMLLabelElement>) => {
@@ -840,10 +2339,10 @@ export function ClipGenTool() {
   const buildQueue = async () => {
     setError(null);
     if (!goal.trim()) {
-      setError("Add a goal — what these clips should achieve.");
+      setError("Add a goal - what these clips should achieve.");
       return;
     }
-    // Raw blast pack JSON pasted into source — expand before planning.
+    // Raw blast pack JSON pasted into source - expand before planning.
     const pastedPack = tryParseClipBlastPack(sourceText.trim());
     if (pastedPack) {
       applyBlastPack(pastedPack);
@@ -966,7 +2465,7 @@ export function ClipGenTool() {
   const endDecideDesigns = async () => {
     setError(null);
     setStyleMode("end-decide");
-    // Arm mode before a queue exists — buildQueue will auto-run designs.
+    // Arm mode before a queue exists - buildQueue will auto-run designs.
     if (!plan.length) return;
     setDesignBusy(true);
     try {
@@ -989,6 +2488,33 @@ export function ClipGenTool() {
       setError("Upload clips, auto-find from source, or pull a local pack.");
       return;
     }
+    if (music === "catalogue" && !customMusicTracks.length) {
+      setError("Upload audio to your catalogue, or pick Auto / a built-in bed.");
+      return;
+    }
+    if (
+      (music === "astryx" || music.startsWith("astryx:")) &&
+      !astryxReady
+    ) {
+      setError("ASTRYX music library not available on this machine.");
+      return;
+    }
+    const selectedCustomId = parseCustomMusicId(music);
+    if (
+      selectedCustomId &&
+      !customMusicTracks.some((t) => t.id === selectedCustomId)
+    ) {
+      setError("Pick a track from your catalogue, or switch music back to Auto.");
+      return;
+    }
+    const selectedAstryxId = parseAstryxMusicId(music);
+    if (
+      selectedAstryxId &&
+      !astryxTracks.some((t) => t.id === selectedAstryxId)
+    ) {
+      setError("Pick a track from the ASTRYX library, or use ASTRYX mix.");
+      return;
+    }
     if (styleMode === "end-decide" && plan.some((c) => !c.captionDesign)) {
       setError("Run Let END decide before rendering, or pick a template.");
       return;
@@ -1004,6 +2530,16 @@ export function ClipGenTool() {
       }));
       setPlan(renderPlan);
     }
+    setRenderPhase("uploading");
+    setRenderClips(
+      renderPlan.map((c) => ({
+        id: c.id,
+        title: c.title,
+        stickyText: c.stickyText,
+        status: "pending" as const,
+        styleId: c.styleId || style,
+      })),
+    );
     setBusy(true);
     try {
       const form = new FormData();
@@ -1011,7 +2547,41 @@ export function ClipGenTool() {
       form.set("strategyNote", strategyNote);
       form.set("style", style);
       form.set("styleMode", styleMode);
-      form.set("music", music);
+      const customMusicId = parseCustomMusicId(music);
+      const customTrack = customMusicId
+        ? customMusicTracks.find((t) => t.id === customMusicId)
+        : null;
+      const astryxTrackId = parseAstryxMusicId(music);
+      if (music === "catalogue" && customMusicTracks.length) {
+        // Shuffle catalogue, assign one track per clip; only upload unique files used.
+        const pool = [...customMusicTracks];
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j]!, pool[i]!];
+        }
+        const used: CustomMusicTrack[] = [];
+        const assign: Record<string, number> = {};
+        for (let i = 0; i < renderPlan.length; i++) {
+          const track = pool[i % pool.length]!;
+          let idx = used.findIndex((t) => t.id === track.id);
+          if (idx < 0) {
+            used.push(track);
+            idx = used.length - 1;
+          }
+          assign[renderPlan[i]!.id] = idx;
+        }
+        form.set("music", "catalogue");
+        form.set("musicAssign", JSON.stringify(assign));
+        for (const t of used) form.append("musicFiles", t.file, t.name);
+      } else if (customTrack) {
+        form.set("music", "custom");
+        form.set("musicFile", customTrack.file, customTrack.name);
+      } else if (music === "astryx" || astryxTrackId) {
+        form.set("music", "astryx");
+        if (astryxTrackId) form.set("astryxTrack", astryxTrackId);
+      } else {
+        form.set("music", music);
+      }
       form.set("durationSec", String(defaultDurationSec));
       form.set("brollMode", brollMode);
       form.set(
@@ -1044,24 +2614,148 @@ export function ClipGenTool() {
       const json = (await res.json()) as {
         jobId?: string;
         error?: string;
+        videos?: Array<{
+          scriptId: string;
+          title?: string;
+          status?: RenderClipStatus;
+        }>;
       };
       if (!res.ok || !json.jobId) {
         throw new Error(json.error || "Could not generate videos.");
       }
+
+      const jobId = json.jobId;
+      setRenderPhase("rendering");
+      if (json.videos?.length) {
+        setRenderClips((prev) =>
+          prev.map((c) => {
+            const row = json.videos?.find((v) => v.scriptId === c.id);
+            return row?.status ? { ...c, status: row.status } : c;
+          }),
+        );
+      }
+
+      // Start render in the background; poll status so the board fills in live.
+      void fetch("/api/clip-gen/jobs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jobId }),
+      }).catch(() => {
+        /* poll loop surfaces failures */
+      });
+
+      const pollUntilDone = async () => {
+        const deadline = Date.now() + 15 * 60 * 1000;
+        while (Date.now() < deadline) {
+          await new Promise((r) => window.setTimeout(r, 900));
+          const poll = await fetch(
+            `/api/clip-gen/jobs?jobId=${encodeURIComponent(jobId)}`,
+          );
+          const payload = (await poll.json()) as {
+            status?: string;
+            error?: string;
+            videos?: Array<{
+              scriptId: string;
+              title?: string;
+              status?: RenderClipStatus;
+            }>;
+          };
+          if (!poll.ok) {
+            throw new Error(payload.error || "Lost render job.");
+          }
+          if (payload.videos?.length) {
+            setRenderClips((prev) => {
+              const byId = new Map(
+                payload.videos!.map((v) => [v.scriptId, v] as const),
+              );
+              return prev.map((c) => {
+                const row = byId.get(c.id);
+                if (!row?.status) return c;
+                return {
+                  ...c,
+                  title: row.title || c.title,
+                  status: row.status,
+                };
+              });
+            });
+          }
+          const videos = payload.videos ?? [];
+          const pending = videos.some(
+            (v) => v.status === "pending" || v.status === "rendering",
+          );
+          const jobDone =
+            payload.status === "ready" ||
+            payload.status === "error" ||
+            (videos.length > 0 && !pending && payload.status !== "queued");
+          if (jobDone) {
+            if (
+              payload.status === "error" &&
+              videos.every((v) => v.status === "error")
+            ) {
+              throw new Error(payload.error || "All renders failed.");
+            }
+            return;
+          }
+        }
+        throw new Error("Render timed out. Open results to check status.");
+      };
+
+      await pollUntilDone();
       router.push(
-        `/tools/clip-generator/results?jobId=${encodeURIComponent(json.jobId)}`,
+        `/tools/clip-generator/results?jobId=${encodeURIComponent(jobId)}`,
       );
     } catch (e) {
       setError(e instanceof Error ? e.message : "Generate failed.");
-    } finally {
       setBusy(false);
     }
   };
 
+  const musicSummary = (() => {
+    if (music === "astryx") {
+      return astryxReady
+        ? `ASTRYX mix · ${astryxTracks.length}`
+        : "ASTRYX library";
+    }
+    const astryxId = parseAstryxMusicId(music);
+    if (astryxId) {
+      return (
+        astryxTracks.find((t) => t.id === astryxId)?.name.replace(
+          /\.[^.]+$/,
+          "",
+        ) || "ASTRYX track"
+      );
+    }
+    if (music === "catalogue") {
+      return `${customMusicTracks.length} track${customMusicTracks.length === 1 ? "" : "s"} · mix`;
+    }
+    const customId = parseCustomMusicId(music);
+    if (customId) {
+      return (
+        customMusicTracks.find((t) => t.id === customId)?.name.replace(
+          /\.[^.]+$/,
+          "",
+        ) || "Custom track"
+      );
+    }
+    if (music === "auto") return "Auto bed";
+    if (music === "original") return "Original audio";
+    return VIRAL_BEDS.find((b) => b.id === music)?.label ?? music;
+  })();
+  const styleSummary =
+    CLIP_GEN_STYLES.find((s) => s.id === style)?.label ?? style;
+  const packSummary =
+    packSource === "found" ||
+    packSource === "mriliquid" ||
+    packSource === "luxury"
+      ? `${packPreview?.total ?? 0} clips · ${packPreview?.label ?? packSource}`
+      : files.length
+        ? `${files.length} upload${files.length === 1 ? "" : "s"}`
+        : "No B-roll yet";
+
   if (planBusy) {
     return (
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 pb-8">
-        <div className="overflow-hidden rounded-2xl border border-border bg-background shadow-[0_24px_60px_-40px_rgba(0,0,0,0.45)]">
+      <div className="mx-auto flex h-[calc(100dvh-3.5rem)] w-full max-w-[1600px] flex-col md:h-[calc(100dvh-3.5rem-1rem)]">
+        <div className="clip-gen-shell app-surface flex min-h-0 flex-1 overflow-hidden border-border bg-card md:rounded-xl md:border">
           <PlanProgressScreen
             clipCount={clipCount}
             goal={goal}
@@ -1072,104 +2766,119 @@ export function ClipGenTool() {
     );
   }
 
-  return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 pb-8">
-      <div className="overflow-hidden rounded-2xl border border-border bg-background shadow-[0_24px_60px_-40px_rgba(0,0,0,0.45)]">
-        <div className="relative overflow-hidden border-b border-border">
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(ellipse 80% 130% at 0% 0%, rgba(255,255,255,0.42), transparent 68%), radial-gradient(ellipse 55% 90% at 100% 0%, rgba(255,255,255,0.22), transparent 62%), linear-gradient(180deg, color-mix(in oklab, var(--muted) 28%, transparent), transparent)",
-            }}
+  if (busy && renderClips.length > 0) {
+    return (
+      <div className="mx-auto flex h-[calc(100dvh-3.5rem)] w-full max-w-[1600px] flex-col md:h-[calc(100dvh-3.5rem-1rem)]">
+        <div className="clip-gen-shell app-surface flex min-h-0 flex-1 overflow-hidden border-border bg-card md:rounded-xl md:border">
+          <RenderProgressScreen
+            clips={renderClips}
+            phase={renderPhase}
+            fallbackStyleId={style}
           />
-          <div className="relative flex flex-col gap-6 px-5 py-6 md:flex-row md:items-center md:justify-between md:px-6">
-            <div className="min-w-0 flex-1 space-y-3">
-              <p className="inline-flex items-center gap-1.5 rounded-full border border-black/8 bg-white/70 px-2.5 py-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-white/10">
-                <span className="size-1.5 rounded-full bg-primary/70" />
-                Free tool · content machine
-              </p>
-              <h1 className="flex items-center gap-2 text-2xl font-light tracking-tight md:text-3xl">
-                <span className="inline-flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-white to-zinc-200 text-zinc-900 shadow-sm ring-1 ring-black/5 dark:from-zinc-100 dark:to-zinc-300">
-                  <GalleryVerticalEnd className="size-4" aria-hidden />
-                </span>
-                Clip Content Machine
-              </h1>
-              <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-                Set a goal, feed scripts from Viral Ideation, then review a
-                visual queue before blasting the batch.
-              </p>
-              <div className="flex flex-wrap items-center gap-2">
-                {isDev ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    className="gap-1.5 bg-primary font-normal text-primary-foreground hover:bg-primary/90"
-                    disabled={busy || packBusy || planBusy}
-                    onClick={() => void autofillDevBrief()}
-                  >
-                    {packBusy ? (
-                      <Loader2 className="size-3.5 animate-spin" aria-hidden />
-                    ) : (
-                      <Sparkles className="size-3.5" aria-hidden />
-                    )}
-                    Auto-fill
-                  </Button>
-                ) : null}
-                <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-                  {(
-                    [
-                      ["brief", "Brief"],
-                      ["queue", "Queue"],
-                      ["render", "Render"],
-                    ] as const
-                  ).map(([id, label], i) => {
-                    const active =
-                      (id === "brief" && step === "brief") ||
-                      (id === "queue" && step === "queue") ||
-                      (id === "render" && step === "queue" && plan.length > 0);
-                    return (
-                      <span key={id} className="inline-flex items-center gap-1.5">
-                        {i > 0 ? (
-                          <span aria-hidden className="opacity-40">
-                            →
-                          </span>
-                        ) : null}
-                        <span
-                          className={cn(
-                            "rounded-md border px-2 py-1",
-                            active
-                              ? "border-primary/30 bg-primary text-primary-foreground"
-                              : "border-black/8 bg-white/80 shadow-sm dark:border-white/10 dark:bg-white/10",
-                          )}
-                        >
-                          {id === "queue" ? (
-                            <span className="inline-flex items-center gap-1">
-                              <Images className="size-3 opacity-70" aria-hidden />
-                              {label}
-                            </span>
-                          ) : (
-                            label
-                          )}
-                        </span>
-                      </span>
-                    );
-                  })}
-                </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={cn(
+        "mx-auto flex w-full max-w-[1600px] flex-col",
+        step === "brief"
+          ? "h-[calc(100dvh-3.5rem)] min-h-0 md:h-[calc(100dvh-3.5rem-1rem)] md:min-h-[620px]"
+          : "min-h-[70vh] pb-6 md:pb-6",
+      )}
+    >
+      <NicheAutofillModal
+        open={autofillOpen}
+        onClose={() => setAutofillOpen(false)}
+        onPick={(preset) => void applyNicheAutofill(preset)}
+      />
+      <MusicPickerModal
+        open={musicOpen}
+        onClose={() => setMusicOpen(false)}
+        value={music}
+        onChange={setMusic}
+        options={musicOptions}
+        customCount={customMusicTracks.length}
+        onUpload={addCustomMusicFiles}
+        onClearCatalogue={() => {
+          setCustomMusicTracks([]);
+          setMusic("auto");
+        }}
+        onRemoveTrack={removeCustomMusicTrack}
+      />
+      <div className="clip-gen-shell app-surface flex min-h-0 flex-1 flex-col overflow-hidden border-border bg-card md:rounded-xl md:border">
+        <header className="clip-gen-divider shrink-0 border-b border-border px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 md:px-5 md:py-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-card to-secondary text-foreground shadow-sm ring-1 ring-border md:size-8 md:rounded-lg">
+                <GalleryVerticalEnd className="size-3.5" aria-hidden />
+              </span>
+              <div className="min-w-0">
+                <h1 className="truncate text-[15px] font-semibold tracking-tight md:text-lg md:font-medium">
+                  Clip Generator
+                </h1>
+                <p className="hidden truncate text-[11px] text-muted-foreground sm:block">
+                  Script → clips → look → queue
+                </p>
               </div>
             </div>
-            <PhonePreview styleId={style} />
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="h-9 shrink-0 gap-1.5 rounded-full px-3 font-normal md:h-8"
+              disabled={busy || packBusy || planBusy}
+              onClick={() => setAutofillOpen(true)}
+            >
+              {packBusy ? (
+                <Loader2 className="size-3.5 animate-spin" aria-hidden />
+              ) : (
+                <Sparkles className="size-3.5" aria-hidden />
+              )}
+              <span className="sm:hidden">Fill</span>
+              <span className="hidden sm:inline">Auto-fill</span>
+            </Button>
           </div>
-        </div>
+          <div className="mt-2.5 flex rounded-full bg-muted/60 p-1 md:mt-2 md:w-fit">
+            {(
+              [
+                ["brief", "Brief"],
+                ["queue", "Queue"],
+                ["render", "Render"],
+              ] as const
+            ).map(([id, label], i) => {
+              const active =
+                (id === "brief" && step === "brief") ||
+                (id === "queue" && step === "queue") ||
+                (id === "render" && step === "queue" && plan.length > 0);
+              return (
+                <span
+                  key={id}
+                  className={cn(
+                    "flex-1 rounded-full px-3 py-1.5 text-center text-[11px] font-semibold tracking-wide md:flex-none",
+                    active
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground",
+                  )}
+                >
+                  <span className="md:hidden">{i + 1}. {label}</span>
+                  <span className="hidden md:inline">
+                    {i + 1} · {label}
+                  </span>
+                </span>
+              );
+            })}
+          </div>
+        </header>
 
         {importLabel ? (
-          <div className="flex items-start justify-between gap-3 border-b border-border bg-gradient-to-r from-white via-white/80 to-transparent px-5 py-2.5 text-sm dark:from-white/10 dark:via-white/5 md:px-6">
-            <div className="min-w-0">
-              <p className="text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
-                Imported source
-              </p>
-              <p className="mt-0.5 truncate font-medium">{importLabel}</p>
-            </div>
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-muted/20 px-4 py-1.5 text-sm md:px-5">
+            <p className="truncate text-[12px]">
+              <span className="text-muted-foreground">Imported · </span>
+              <span className="font-medium">{importLabel}</span>
+            </p>
             <button
               type="button"
               className="shrink-0 text-muted-foreground hover:text-foreground"
@@ -1179,306 +2888,83 @@ export function ClipGenTool() {
               }}
               aria-label="Clear import label"
             >
-              <X className="size-4" />
+              <X className="size-3.5" />
             </button>
           </div>
         ) : null}
 
         {step === "brief" ? (
           <>
-            <div className="grid lg:grid-cols-2">
-              <section className="space-y-4 border-b border-border p-5 lg:border-r lg:border-b-0 md:p-6">
-                <div>
-                  <p className="text-sm font-medium">Goal</p>
-                  <p className="text-xs text-muted-foreground">
-                    What blasting these clips should achieve with the audience
-                  </p>
+            <div className="clip-gen-divider flex min-h-0 flex-1 flex-col overflow-hidden lg:grid lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+              <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-y-contain px-4 py-4 lg:contents lg:space-y-0 lg:overflow-visible lg:px-0 lg:py-0">
+              {/* 1 · Script */}
+              <section className="flex min-h-0 flex-col gap-3 lg:col-span-4 lg:gap-2.5 lg:overflow-y-auto lg:p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+                      1 · Script
+                    </p>
+                    <p className="text-base font-semibold md:text-sm md:font-medium">
+                      What to say
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-9 rounded-full px-3 text-[12px] font-normal md:h-7 md:px-2 md:text-[11px]"
+                      disabled={busy}
+                      onClick={pullViralScripts}
+                    >
+                      Viral
+                    </Button>
+                    <label
+                      className={cn(
+                        buttonVariants({ variant: "outline", size: "sm" }),
+                        "h-9 cursor-pointer rounded-full px-3 text-[12px] font-normal md:h-7 md:px-2 md:text-[11px]",
+                      )}
+                    >
+                      Import
+                      <input
+                        type="file"
+                        accept="application/json,.json"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0] ?? null;
+                          void importBlastPackFile(file);
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                  </div>
                 </div>
-                <textarea
+
+                <input
                   value={goal}
                   onChange={(e) => setGoal(e.target.value)}
-                  rows={3}
-                  placeholder="e.g. Book discovery calls from operators who want a content system"
-                  className="w-full resize-y rounded-xl border border-border bg-gradient-to-b from-white to-muted/20 px-3.5 py-3 text-sm leading-relaxed outline-none focus:border-primary/25 dark:from-white/5"
+                  placeholder="Goal - e.g. book discovery calls"
+                  className="clip-gen-field w-full rounded-xl border border-border bg-background px-3.5 py-3 text-base outline-none focus:border-primary/40 md:rounded-lg md:py-2 md:text-sm"
                 />
 
-                <div className="overflow-hidden rounded-xl border border-black/8 bg-gradient-to-br from-white via-white to-muted/35 dark:border-white/10 dark:from-white/[0.07] dark:via-transparent dark:to-white/[0.03]">
-                  <div className="flex items-end justify-between gap-3 border-b border-black/5 px-3.5 py-3 dark:border-white/10">
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium tracking-tight">
-                        Batch size
-                      </p>
-                      <p className="text-[11px] text-muted-foreground">
-                        Pieces to plan and render in this blast
-                      </p>
-                    </div>
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="font-mono text-3xl leading-none tracking-tight tabular-nums">
-                        {clipCount}
+                <div className="flex min-h-0 flex-col gap-1.5 lg:flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[12px] font-medium">Source scripts</p>
+                    {importPosts.length ? (
+                      <span className="font-mono text-[10px] text-muted-foreground">
+                        {importPosts.length} posts
                       </span>
-                      <span className="text-[11px] text-muted-foreground">
-                        / {CLIP_GEN_BATCH_MAX}
-                      </span>
-                    </div>
+                    ) : null}
                   </div>
-
-                  <div className="space-y-3 p-3.5">
-                    <div
-                      className="grid grid-cols-4 gap-px overflow-hidden rounded-lg border border-border bg-border"
-                      role="group"
-                      aria-label="Batch size presets"
-                    >
-                      {CLIP_GEN_BATCH_PRESETS.map((n) => {
-                        const active = clipCount === n;
-                        return (
-                          <button
-                            key={n}
-                            type="button"
-                            onClick={() => setClipCount(n)}
-                            className={cn(
-                              "relative flex flex-col items-center gap-0.5 bg-background px-2 py-2.5 transition",
-                              active
-                                ? "bg-primary text-primary-foreground"
-                                : "hover:bg-muted/50",
-                            )}
-                          >
-                            <span className="font-mono text-sm tabular-nums leading-none">
-                              {n}
-                            </span>
-                            <span
-                              className={cn(
-                                "text-[9px] tracking-[0.14em] uppercase",
-                                active
-                                  ? "text-primary-foreground/65"
-                                  : "text-muted-foreground",
-                              )}
-                            >
-                              vids
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setClipCount((n) => clampClipCount(n - 1, 1))
-                        }
-                        className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background text-foreground transition hover:border-primary/30"
-                        aria-label="Fewer videos"
-                      >
-                        <Minus className="size-3.5" />
-                      </button>
-                      <div className="relative min-w-0 flex-1">
-                        <input
-                          type="range"
-                          min={1}
-                          max={CLIP_GEN_BATCH_MAX}
-                          value={clipCount}
-                          onChange={(e) =>
-                            setClipCount(clampClipCount(e.target.value, clipCount))
-                          }
-                          className="w-full accent-foreground"
-                          aria-label="Batch size"
-                        />
-                        <div className="mt-1 flex justify-between font-mono text-[10px] text-muted-foreground tabular-nums">
-                          <span>1</span>
-                          <span>exact</span>
-                          <span>{CLIP_GEN_BATCH_MAX}</span>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setClipCount((n) =>
-                            clampClipCount(n + 1, CLIP_GEN_BATCH_MAX),
-                          )
-                        }
-                        className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background text-foreground transition hover:border-primary/30"
-                        aria-label="More videos"
-                      >
-                        <Plus className="size-3.5" />
-                      </button>
-                    </div>
-
-                    <div className="border-t border-black/5 pt-3 dark:border-white/10">
-                      <label className="flex items-center justify-between text-sm font-medium">
-                        <span>Default length</span>
-                        <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                          {defaultDurationSec}s each
-                        </span>
-                      </label>
-                      <input
-                        type="range"
-                        min={6}
-                        max={24}
-                        value={defaultDurationSec}
-                        onChange={(e) =>
-                          setDefaultDurationSec(
-                            clampClipDuration(e.target.value),
-                          )
-                        }
-                        className="mt-2.5 w-full accent-foreground"
-                      />
-                    </div>
-
-                    <div className="space-y-2 border-t border-black/5 pt-3 dark:border-white/10">
-                      <div>
-                        <p className="text-sm font-medium">B-roll edit</p>
-                        <p className="text-[11px] text-muted-foreground">
-                          How pack clips are cut into each video
-                        </p>
-                      </div>
-                      <div className="grid grid-cols-2 gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => setBrollMode("cuts")}
-                          className={cn(
-                            "rounded-lg border px-2.5 py-2 text-left transition",
-                            brollMode === "cuts"
-                              ? "border-primary bg-primary text-primary-foreground"
-                              : "border-border hover:border-primary/35",
-                          )}
-                        >
-                          <p className="text-[12px] font-medium">Multi cuts</p>
-                          <p
-                            className={cn(
-                              "mt-0.5 text-[10px] leading-snug",
-                              brollMode === "cuts"
-                                ? "text-primary-foreground/70"
-                                : "text-muted-foreground",
-                            )}
-                          >
-                            ~3s stitches from several clips
-                          </p>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setBrollMode("single")}
-                          className={cn(
-                            "rounded-lg border px-2.5 py-2 text-left transition",
-                            brollMode === "single"
-                              ? "border-primary bg-primary text-primary-foreground"
-                              : "border-border hover:border-primary/35",
-                          )}
-                        >
-                          <p className="text-[12px] font-medium">One clip</p>
-                          <p
-                            className={cn(
-                              "mt-0.5 text-[10px] leading-snug",
-                              brollMode === "single"
-                                ? "text-primary-foreground/70"
-                                : "text-muted-foreground",
-                            )}
-                          >
-                            Hold a single B-roll for the take
-                          </p>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <input
-                    value={niche}
-                    onChange={(e) => setNiche(e.target.value)}
-                    placeholder="Niche"
-                    className="rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none"
-                  />
-                  <input
-                    value={audience}
-                    onChange={(e) => setAudience(e.target.value)}
-                    placeholder="Audience"
-                    className="rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-medium">Source</p>
-                      <p className="text-xs text-muted-foreground">
-                        Scripts, Viral posts, blast pack JSON
-                        {isDev ? ", or local packs" : ""}
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      {importPosts.length ? (
-                        <span className="rounded-full border border-black/8 bg-white px-2.5 py-1 font-mono text-[11px] shadow-sm dark:border-white/10 dark:bg-white/10">
-                          {importPosts.length} posts
-                        </span>
-                      ) : null}
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="font-normal"
-                        disabled={busy}
-                        onClick={pullViralScripts}
-                      >
-                        Viral Ideation
-                      </Button>
-                      <label
-                        className={cn(
-                          buttonVariants({ variant: "outline", size: "sm" }),
-                          "cursor-pointer gap-1.5 font-normal",
-                        )}
-                      >
-                        <Upload className="size-3.5" aria-hidden />
-                        Import blast pack
-                        <input
-                          type="file"
-                          accept="application/json,.json"
-                          className="hidden"
-                          onChange={(e) => {
-                            const file = e.target.files?.[0] ?? null;
-                            void importBlastPackFile(file);
-                            e.target.value = "";
-                          }}
-                        />
-                      </label>
-                    </div>
-                  </div>
-                  {isDev ? (
-                    <div className="flex flex-wrap gap-1.5">
-                      {LOCAL_PACK_BUTTONS.map((p) => {
-                        const active = packSource === p.id;
-                        return (
-                          <button
-                            key={p.id}
-                            type="button"
-                            disabled={busy || packBusy}
-                            onClick={() => void pullLocalPack(p.id)}
-                            className={cn(
-                              "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition",
-                              active
-                                ? "border-primary bg-primary text-primary-foreground"
-                                : "border-border hover:border-primary/40",
-                            )}
-                          >
-                            {packBusy && active ? (
-                              <Loader2
-                                className="size-3.5 animate-spin"
-                                aria-hidden
-                              />
-                            ) : (
-                              <Film className="size-3.5" aria-hidden />
-                            )}
-                            {p.label.replace(/^Pack · /, "")}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : null}
                   <textarea
                     value={sourceText}
                     onChange={(e) => setSourceText(e.target.value)}
                     onBlur={() => {
                       const text = sourceText.trim();
-                      if (text.startsWith("{") && text.includes("end.clip-blast-pack")) {
+                      if (
+                        text.startsWith("{") &&
+                        text.includes("end.clip-blast-pack")
+                      ) {
                         maybeParsePastedBlastPack(text);
                       }
                     }}
@@ -1494,37 +2980,233 @@ export function ClipGenTool() {
                         }
                       }
                     }}
-                    rows={10}
-                    placeholder={`Paste scripts, or drop a blast pack JSON from Viral Ideation.\n\nStop waiting for motivation\nWork when you don't feel like it\n\n---\n\nNobody is coming\nBuild the system yourself`}
-                    className="min-h-[220px] w-full resize-y rounded-xl border border-border bg-gradient-to-b from-white to-muted/20 px-3.5 py-3 font-mono text-[13px] leading-relaxed outline-none focus:border-primary/25 dark:from-white/5"
+                    placeholder={`Paste scripts or blast-pack JSON\n\nHook line\nBody…\n\n---\n\nNext clip`}
+                    className="clip-gen-field min-h-[160px] w-full resize-none rounded-xl border border-border bg-background px-3.5 py-3 font-mono text-[13px] leading-relaxed outline-none focus:border-primary/40 dark:bg-gradient-to-b dark:from-white/5 dark:to-transparent md:min-h-[140px] md:flex-1 md:rounded-lg md:px-3 md:py-2.5 md:text-[12px]"
                   />
-                  <p className="text-[11px] text-muted-foreground">
-                    Claude will dissect this into soft multi-line sticky captions.
-                    Need ASR captions?{" "}
-                    <Link
-                      href="/tools/editing"
-                      className="underline underline-offset-4 hover:text-foreground"
-                    >
-                      Editing Workflow
-                    </Link>
-                  </p>
                 </div>
+
+                <BriefCollapsible
+                  title="Batch"
+                  summary={`${clipCount} clips${
+                    batchCustomOpen || !isClipGenBatchPreset(clipCount)
+                      ? ` · custom /${CLIP_GEN_BATCH_MAX}`
+                      : ""
+                  }`}
+                  badge={`${clipCount}/${
+                    batchCustomOpen || !isClipGenBatchPreset(clipCount)
+                      ? CLIP_GEN_BATCH_MAX
+                      : CLIP_GEN_BATCH_PRESET_MAX
+                  }`}
+                  open={briefSection === "batch"}
+                  onOpenChange={setBriefSectionOpen("batch")}
+                >
+                  <div className="grid grid-cols-5 gap-1">
+                    {CLIP_GEN_BATCH_PRESETS.map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        onClick={() => {
+                          setBatchCustomOpen(false);
+                          setClipCount(n);
+                        }}
+                        className={cn(
+                          "min-h-11 rounded-md border py-3 font-mono text-[13px] tabular-nums transition",
+                          !batchCustomOpen && clipCount === n
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border bg-background hover:border-primary/35",
+                        )}
+                      >
+                        {n}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBatchCustomOpen(true);
+                        if (isClipGenBatchPreset(clipCount)) {
+                          setClipCount(
+                            Math.min(
+                              CLIP_GEN_BATCH_MAX,
+                              CLIP_GEN_BATCH_PRESET_MAX + 1,
+                            ),
+                          );
+                        }
+                        window.setTimeout(
+                          () => batchCustomInputRef.current?.focus(),
+                          20,
+                        );
+                      }}
+                      className={cn(
+                        "min-h-11 rounded-md border py-3 text-[12px] font-medium transition",
+                        batchCustomOpen || !isClipGenBatchPreset(clipCount)
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-background hover:border-primary/35",
+                      )}
+                      title={`Custom count up to ${CLIP_GEN_BATCH_MAX}`}
+                    >
+                      Custom
+                    </button>
+                  </div>
+                  {batchCustomOpen || !isClipGenBatchPreset(clipCount) ? (
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setClipCount((n) => clampClipCount(n - 1, 1))
+                        }
+                        className="inline-flex size-8 items-center justify-center rounded-md border border-border bg-background"
+                        aria-label="Fewer"
+                      >
+                        <Minus className="size-3" />
+                      </button>
+                      <input
+                        ref={batchCustomInputRef}
+                        type="number"
+                        min={1}
+                        max={CLIP_GEN_BATCH_MAX}
+                        value={clipCount}
+                        onChange={(e) => {
+                          setBatchCustomOpen(true);
+                          if (e.target.value === "") return;
+                          setClipCount(
+                            clampClipCount(e.target.value, clipCount),
+                          );
+                        }}
+                        className="clip-gen-field min-w-0 flex-1 rounded-md border border-border bg-background px-2 py-1.5 text-center font-mono text-sm tabular-nums outline-none focus:border-primary/40"
+                        aria-label="Custom clip count"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setClipCount((n) =>
+                            clampClipCount(n + 1, CLIP_GEN_BATCH_MAX),
+                          )
+                        }
+                        className="inline-flex size-8 items-center justify-center rounded-md border border-border bg-background"
+                        aria-label="More"
+                      >
+                        <Plus className="size-3" />
+                      </button>
+                    </div>
+                  ) : (
+                    <input
+                      type="range"
+                      min={1}
+                      max={CLIP_GEN_BATCH_PRESET_MAX}
+                      value={Math.min(clipCount, CLIP_GEN_BATCH_PRESET_MAX)}
+                      onChange={(e) => {
+                        setBatchCustomOpen(false);
+                        setClipCount(
+                          clampClipCount(e.target.value, clipCount),
+                        );
+                      }}
+                      className="w-full accent-foreground"
+                      aria-label="Batch size"
+                    />
+                  )}
+                  {(batchCustomOpen || !isClipGenBatchPreset(clipCount)) &&
+                  clipCount > CLIP_GEN_BATCH_PRESET_MAX ? (
+                    <p className="text-[10px] text-muted-foreground">
+                      Large batch · up to {CLIP_GEN_BATCH_MAX} · keep the tab
+                      open while it runs
+                    </p>
+                  ) : null}
+                </BriefCollapsible>
+
+                <BriefCollapsible
+                  title="Length & B-roll edit"
+                  summary={`${defaultDurationSec}s · ${brollMode === "cuts" ? "multi cuts" : "one clip"}`}
+                  open={briefSection === "length"}
+                  onOpenChange={setBriefSectionOpen("length")}
+                >
+                  <label className="flex items-center justify-between text-[12px] font-medium">
+                    <span>Default length</span>
+                    <span className="font-mono text-[11px] text-muted-foreground">
+                      {defaultDurationSec}s
+                    </span>
+                  </label>
+                  <input
+                    type="range"
+                    min={6}
+                    max={24}
+                    value={defaultDurationSec}
+                    onChange={(e) =>
+                      setDefaultDurationSec(clampClipDuration(e.target.value))
+                    }
+                    className="w-full accent-foreground"
+                  />
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setBrollMode("cuts")}
+                      className={cn(
+                        "rounded-lg border px-2 py-1.5 text-left text-[11px]",
+                        brollMode === "cuts"
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border",
+                      )}
+                    >
+                      Multi cuts
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setBrollMode("single")}
+                      className={cn(
+                        "rounded-lg border px-2 py-1.5 text-left text-[11px]",
+                        brollMode === "single"
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border",
+                      )}
+                    >
+                      One clip
+                    </button>
+                  </div>
+                </BriefCollapsible>
+
+                <BriefCollapsible
+                  title="Niche & audience"
+                  summary={
+                    [niche, audience].filter(Boolean).join(" · ") || "Optional"
+                  }
+                  open={briefSection === "audience"}
+                  onOpenChange={setBriefSectionOpen("audience")}
+                >
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <input
+                      value={niche}
+                      onChange={(e) => setNiche(e.target.value)}
+                      placeholder="Niche"
+                      className="rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none"
+                    />
+                    <input
+                      value={audience}
+                      onChange={(e) => setAudience(e.target.value)}
+                      placeholder="Audience"
+                      className="rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none"
+                    />
+                  </div>
+                </BriefCollapsible>
               </section>
 
-              <section className="space-y-5 p-5 md:p-6">
-                <div className="flex flex-wrap items-start justify-between gap-2">
+              {/* 2 · Clips */}
+              <section className="flex min-h-0 flex-col gap-3 border-t border-border/70 pt-5 lg:col-span-4 lg:gap-2.5 lg:overflow-y-auto lg:border-t-0 lg:p-4 lg:pt-4">
+                <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-sm font-medium">Clip pack</p>
-                    <p className="text-xs text-muted-foreground">
-                      Caption-free B-roll · up to {CLIP_GEN_BROLL_MAX} clips for a{" "}
-                      {CLIP_GEN_BATCH_MAX}-video batch
+                    <p className="text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+                      2 · Clips
+                    </p>
+                    <p className="text-base font-semibold md:text-sm md:font-medium">
+                      B-roll pack
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {packSummary}
                     </p>
                   </div>
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="gap-1.5 font-normal"
+                    className="h-9 gap-1.5 rounded-full px-3 font-normal md:h-8"
                     disabled={busy || packBusy || planBusy || !hasSource}
                     onClick={() => void autoFindClips()}
                   >
@@ -1533,51 +3215,71 @@ export function ClipGenTool() {
                     ) : (
                       <Search className="size-3.5" aria-hidden />
                     )}
-                    {packBusy ? "Finding clips…" : "Auto find from source"}
+                    Auto find
                   </Button>
                 </div>
+
+                {isDev ? (
+                  <div className="flex flex-wrap gap-1">
+                    {LOCAL_PACK_BUTTONS.map((p) => {
+                      const active = packSource === p.id;
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          disabled={busy || packBusy}
+                          onClick={() => void pullLocalPack(p.id)}
+                          className={cn(
+                            "inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium",
+                            active
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-border hover:border-primary/40",
+                          )}
+                        >
+                          {packBusy && active ? (
+                            <Loader2 className="size-3 animate-spin" />
+                          ) : (
+                            <Film className="size-3" />
+                          )}
+                          {p.label.replace(/^Pack · /, "")}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : null}
 
                 {(packSource === "mriliquid" ||
                   packSource === "luxury" ||
                   packSource === "found") &&
                 packPreview ? (
-                  <div className="space-y-3 overflow-hidden rounded-xl border border-black/8 bg-gradient-to-br from-white via-white to-muted/30 p-3 dark:border-white/10 dark:from-white/10 dark:via-transparent dark:to-white/5">
+                  <div className="clip-gen-panel flex min-h-0 flex-1 flex-col gap-3 overflow-hidden rounded-xl border border-border bg-muted/20 p-3">
                     <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <p className="text-sm font-medium">
-                          {packSource === "found"
-                            ? packPreview.label
-                            : `${packPreview.label} pack · no captions`}
+                      <div className="min-w-0">
+                        <p className="truncate text-[13px] font-medium">
+                          {packPreview.label}
                         </p>
                         <p className="text-[11px] text-muted-foreground">
-                          {packSource === "found"
-                            ? `${packPreview.total} clips matched to your source`
-                            : `${packPreview.total} caption-free clips available`}
+                          {packPreview.total} clip
+                          {packPreview.total === 1 ? "" : "s"} in pack
                         </p>
-                        {packSource === "found" && packPreview.queries?.length ? (
-                          <p className="mt-1 line-clamp-2 text-[10px] text-muted-foreground">
-                            Searched: {packPreview.queries.slice(0, 4).join(" · ")}
-                            {packPreview.queries.length > 4 ? "…" : ""}
-                          </p>
-                        ) : null}
                       </div>
                       <Button
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="font-normal"
+                        className="h-7 shrink-0 px-2 text-[11px] font-normal"
                         onClick={() => {
                           setPackSource("upload");
                           setPackPreview(null);
                           setPackPreviewExpanded(false);
                         }}
                       >
-                        Use uploads
+                        Uploads
                       </Button>
                     </div>
                     <div
                       className={cn(
-                        "grid grid-cols-4 gap-1.5 sm:grid-cols-6",
+                        BROLL_THUMB_GRID,
                         packPreviewExpanded &&
                           "max-h-[min(42dvh,360px)] overflow-y-auto overscroll-contain pr-0.5",
                       )}
@@ -1585,42 +3287,57 @@ export function ClipGenTool() {
                       {(packPreviewExpanded
                         ? packPreview.sample
                         : packPreview.sample.slice(0, PACK_PREVIEW_COLLAPSED)
-                      ).map((c) => (
+                      ).map((c, i) => (
                         <div
                           key={c.code}
-                          className="relative aspect-[9/16] overflow-hidden rounded-md border border-black/5 bg-muted shadow-sm dark:border-white/10"
+                          className="group relative aspect-[9/16] overflow-hidden rounded-xl border border-border/70 bg-muted shadow-sm transition hover:border-primary/40 hover:shadow-md"
                         >
-                          {c.thumb ? (
-                            <Image
-                              src={c.thumb}
-                              alt=""
-                              fill
-                              className="object-cover"
-                              sizes="72px"
-                              unoptimized
+                          {c.thumb || c.video ? (
+                            <LazyBrollThumb
+                              kind={c.thumb ? "image" : "video"}
+                              src={(c.thumb || c.video)!}
+                              poster={c.thumb}
+                              sizes="120px"
                             />
                           ) : (
                             <div className="flex h-full items-center justify-center">
-                              <Film className="size-4 opacity-40" aria-hidden />
+                              <Film className="size-4 opacity-40" />
                             </div>
                           )}
+                          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] bg-gradient-to-t from-black/55 to-transparent px-1.5 pb-1.5 pt-5">
+                            <span className="font-mono text-[9px] tabular-nums text-white/90">
+                              {String(i + 1).padStart(2, "0")}
+                            </span>
+                          </div>
                         </div>
                       ))}
+                      {!packPreviewExpanded &&
+                      packPreview.sample.length > PACK_PREVIEW_COLLAPSED ? (
+                        <button
+                          type="button"
+                          onClick={() => setPackPreviewExpanded(true)}
+                          className="group relative flex aspect-[9/16] flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border border-dashed border-border/80 bg-background/80 text-muted-foreground shadow-sm transition hover:border-primary/40 hover:bg-muted/40 hover:text-foreground"
+                          aria-label={`View all ${packPreview.total} clips`}
+                        >
+                          <Images className="size-5 opacity-70 transition group-hover:opacity-100" />
+                          <span className="px-1 text-center text-[10px] font-medium leading-tight">
+                            View all
+                          </span>
+                          <span className="font-mono text-[9px] tabular-nums opacity-70">
+                            {packPreview.total}
+                          </span>
+                        </button>
+                      ) : null}
                     </div>
-                    {packPreview.sample.length > PACK_PREVIEW_COLLAPSED ? (
-                      <Button
+                    {packPreviewExpanded &&
+                    packPreview.sample.length > PACK_PREVIEW_COLLAPSED ? (
+                      <button
                         type="button"
-                        variant="outline"
-                        size="sm"
-                        className="w-full font-normal"
-                        onClick={() =>
-                          setPackPreviewExpanded((v) => !v)
-                        }
+                        className="self-start rounded-full border border-border bg-background px-3 py-1 text-[11px] font-medium text-muted-foreground transition hover:border-primary/40 hover:text-foreground"
+                        onClick={() => setPackPreviewExpanded(false)}
                       >
-                        {packPreviewExpanded
-                          ? "Show less"
-                          : `View all ${packPreview.total}`}
-                      </Button>
+                        Show less
+                      </button>
                     ) : null}
                   </div>
                 ) : (
@@ -1632,22 +3349,20 @@ export function ClipGenTool() {
                     onDragLeave={() => setDragging(false)}
                     onDrop={onDrop}
                     className={cn(
-                      "relative flex cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border border-dashed px-4 py-10 text-center transition",
+                      "clip-gen-field flex min-h-[140px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed px-3 py-8 text-center transition md:min-h-[120px] md:flex-1 md:rounded-xl md:py-6",
                       dragging
-                        ? "border-primary/40 bg-white"
-                        : "border-border bg-gradient-to-b from-white to-muted/20 hover:border-primary/30 dark:from-white/5",
+                        ? "border-primary/50 bg-white"
+                        : "border-border bg-background hover:border-primary/40 active:bg-muted/30 dark:bg-gradient-to-b dark:from-white/5 dark:to-transparent",
                     )}
                   >
-                    <span className="inline-flex size-11 items-center justify-center rounded-full bg-gradient-to-br from-white to-zinc-200 text-zinc-900 shadow-md ring-1 ring-black/5">
-                      <Upload className="size-4" aria-hidden />
-                    </span>
-                    <span className="text-sm font-medium">
+                    <Upload className="size-5 opacity-70 md:size-4" aria-hidden />
+                    <span className="text-base font-medium md:text-sm">
                       {files.length
-                        ? `${files.length} file${files.length === 1 ? "" : "s"} selected`
-                        : "Drop clips or browse"}
+                        ? `${files.length} file${files.length === 1 ? "" : "s"}`
+                        : "Tap to add B-roll"}
                     </span>
                     <span className="text-[11px] text-muted-foreground">
-                      MP4 / MOV / WebM / JPG / PNG
+                      MP4 / MOV / JPG / PNG
                     </span>
                     <input
                       type="file"
@@ -1660,10 +3375,27 @@ export function ClipGenTool() {
                 )}
 
                 {files.length && packSource === "upload" ? (
-                  <div className="space-y-2">
+                  <div className="clip-gen-panel flex min-h-0 flex-col gap-3 overflow-hidden rounded-xl border border-border bg-muted/20 p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[13px] font-medium">
+                        {files.length} upload{files.length === 1 ? "" : "s"}
+                      </p>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 px-2 text-[11px] font-normal"
+                        onClick={() => {
+                          setFiles([]);
+                          setUploadPreviewExpanded(false);
+                        }}
+                      >
+                        Clear
+                      </Button>
+                    </div>
                     <div
                       className={cn(
-                        "grid grid-cols-4 gap-1.5 sm:grid-cols-6",
+                        BROLL_THUMB_GRID,
                         uploadPreviewExpanded &&
                           "max-h-[min(42dvh,360px)] overflow-y-auto overscroll-contain pr-0.5",
                       )}
@@ -1677,230 +3409,355 @@ export function ClipGenTool() {
                         return (
                           <div
                             key={`${f.name}-${f.size}`}
-                            className="relative aspect-[9/16] overflow-hidden rounded-md border border-border bg-muted"
+                            className="group relative aspect-[9/16] overflow-hidden rounded-xl border border-border/70 bg-muted shadow-sm transition hover:border-primary/40 hover:shadow-md"
                             title={f.name}
                           >
-                            {url && !isVid ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
+                            {url ? (
+                              <LazyBrollThumb
+                                kind={isVid ? "video" : "image"}
                                 src={url}
-                                alt=""
-                                className="size-full object-cover"
-                              />
-                            ) : url && isVid ? (
-                              <video
-                                src={url}
-                                muted
-                                playsInline
-                                className="size-full object-cover"
+                                sizes="120px"
                               />
                             ) : null}
+                            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] flex items-end justify-between bg-gradient-to-t from-black/55 to-transparent px-1.5 pb-1.5 pt-5">
+                              <span className="font-mono text-[9px] tabular-nums text-white/90">
+                                {String(i + 1).padStart(2, "0")}
+                              </span>
+                              {isVid ? (
+                                <span className="rounded bg-black/45 px-1 py-0.5 text-[8px] font-medium tracking-wide text-white/90">
+                                  VID
+                                </span>
+                              ) : null}
+                            </div>
                           </div>
                         );
                       })}
+                      {!uploadPreviewExpanded &&
+                      files.length > PACK_PREVIEW_COLLAPSED ? (
+                        <button
+                          type="button"
+                          onClick={() => setUploadPreviewExpanded(true)}
+                          className="group relative flex aspect-[9/16] flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border border-dashed border-border/80 bg-background/80 text-muted-foreground shadow-sm transition hover:border-primary/40 hover:bg-muted/40 hover:text-foreground"
+                          aria-label={`View all ${files.length} uploads`}
+                        >
+                          <Images className="size-5 opacity-70 transition group-hover:opacity-100" />
+                          <span className="px-1 text-center text-[10px] font-medium leading-tight">
+                            View all
+                          </span>
+                          <span className="font-mono text-[9px] tabular-nums opacity-70">
+                            {files.length}
+                          </span>
+                        </button>
+                      ) : null}
                     </div>
-                    {files.length > PACK_PREVIEW_COLLAPSED ? (
-                      <Button
+                    {uploadPreviewExpanded &&
+                    files.length > PACK_PREVIEW_COLLAPSED ? (
+                      <button
                         type="button"
-                        variant="outline"
-                        size="sm"
-                        className="w-full font-normal"
-                        onClick={() =>
-                          setUploadPreviewExpanded((v) => !v)
-                        }
+                        className="self-start rounded-full border border-border bg-background px-3 py-1 text-[11px] font-medium text-muted-foreground transition hover:border-primary/40 hover:text-foreground"
+                        onClick={() => setUploadPreviewExpanded(false)}
                       >
-                        {uploadPreviewExpanded
-                          ? "Show less"
-                          : `View all ${files.length}`}
-                      </Button>
+                        Show less
+                      </button>
                     ) : null}
                   </div>
                 ) : null}
+              </section>
 
-                <div className="space-y-2">
+              {/* 3 · Look */}
+              <section className="flex min-h-0 flex-col gap-3 border-t border-border/70 pt-5 lg:col-span-4 lg:gap-2.5 lg:overflow-y-auto lg:border-t-0 lg:p-4 lg:pt-4">
+                <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-sm font-medium">Text style</p>
-                    <p className="text-[11px] text-muted-foreground">
-                      Sticky mid captions only (no hooks) · Editing type looks,
-                      or let END invent freeform designs
+                    <p className="text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+                      3 · Look
+                    </p>
+                    <p className="text-base font-semibold md:text-sm md:font-medium">
+                      Music & style
                     </p>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    <button
-                      type="button"
-                      disabled={busy || designBusy}
-                      onClick={randomizeStyleAll}
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition",
-                        styleMode === "random-all"
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border hover:border-primary/40",
-                      )}
-                    >
-                      <Dices className="size-3.5" aria-hidden />
-                      Randomise all
-                    </button>
-                    <button
-                      type="button"
-                      disabled={busy || designBusy}
-                      onClick={randomizeStyleEach}
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition",
-                        styleMode === "random-each"
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border hover:border-primary/40",
-                      )}
-                    >
-                      <Dices className="size-3.5" aria-hidden />
-                      Each clip different
-                    </button>
-                    <button
-                      type="button"
-                      disabled={busy || designBusy}
-                      onClick={() => void endDecideDesigns()}
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition",
-                        styleMode === "end-decide"
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border hover:border-primary/40",
-                      )}
-                      title="Claude invents freeform caption designs per clip"
-                    >
-                      {designBusy ? (
-                        <Loader2 className="size-3.5 animate-spin" aria-hidden />
-                      ) : (
-                        <Wand2 className="size-3.5" aria-hidden />
-                      )}
-                      Let END decide
-                    </button>
+                  <PhonePreview styleId={style} className="hidden xl:block" />
+                </div>
+
+                <div className="clip-gen-panel space-y-1.5 rounded-2xl border border-border bg-muted/25 p-3 md:rounded-lg md:p-2.5">
+                  <div className="flex items-center gap-1.5 text-[12px] font-medium">
+                    <Music2 className="size-3.5" aria-hidden />
+                    Music
                   </div>
-                  {styleMode === "end-decide" ? (
-                    <p className="text-[11px] text-muted-foreground">
-                      {plan.length
-                        ? designBusy
-                          ? "END is inventing caption designs…"
-                          : "Freeform designs on the queue — re-run anytime, then render."
-                        : "Armed — build the queue and END invents designs automatically."}
-                    </p>
-                  ) : styleMode === "random-each" ? (
-                    <p className="text-[11px] text-muted-foreground">
-                      Each queue card gets a different template — check the
-                      style chip + caption look on every thumb.
-                    </p>
-                  ) : null}
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-                    {CLIP_GEN_STYLES.map((s) => {
-                      const active =
-                        styleMode !== "end-decide" &&
-                        (styleMode === "random-each"
-                          ? plan.some((c) => c.styleId === s.id) || style === s.id
-                          : style === s.id);
-                      return (
-                        <button
-                          key={s.id}
-                          type="button"
-                          onClick={() => {
-                            setStyle(s.id);
-                            setStyleMode("pick");
-                            setPlan((prev) =>
-                              prev.map((c) => ({
-                                ...c,
-                                styleId: s.id,
-                                captionDesign: undefined,
-                              })),
-                            );
-                          }}
-                          className={cn(
-                            "group flex flex-col overflow-hidden rounded-xl border text-left transition",
-                            active
-                              ? "border-primary ring-2 ring-primary/20"
-                              : "border-border hover:border-primary/35",
-                          )}
-                        >
-                          {/* Square crop — mid sticky only; phone/queue stay 9:16 */}
-                          <div className="relative aspect-square overflow-hidden bg-black">
-                            <div className="absolute top-1/2 left-1/2 aspect-[9/16] h-[177.78%] w-full -translate-x-1/2 -translate-y-1/2">
-                              <StyleCaptionPreview styleId={s.id} />
-                            </div>
-                          </div>
-                          <div className="border-t border-border bg-background px-2 py-1.5">
-                            <p className="truncate text-[12px] font-medium leading-tight">
-                              {s.label}
-                            </p>
-                            <p className="mt-0.5 line-clamp-1 text-[10px] leading-snug text-muted-foreground">
-                              {s.hint}
-                            </p>
-                          </div>
-                        </button>
-                      );
-                    })}
+                  <div className="flex items-stretch gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setMusicOpen(true)}
+                      className="clip-gen-field flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-xl border border-border bg-background px-3.5 py-2.5 text-left transition hover:border-primary/40 active:bg-muted/40 md:min-h-0 md:rounded-lg md:px-3 md:py-2"
+                      aria-label="Choose background music"
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-medium">
+                          {musicSummary}
+                        </span>
+                        <span className="block truncate text-[11px] text-muted-foreground">
+                          {astryxReady
+                            ? `ASTRYX library · ${astryxTracks.length} tracks`
+                            : customMusicTracks.length
+                              ? `${customMusicTracks.length} in catalogue`
+                              : "Beds + your uploads"}
+                        </span>
+                      </span>
+                      <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMusicOpen(true)}
+                      className="clip-gen-field inline-flex w-12 shrink-0 items-center justify-center self-stretch rounded-xl border border-border bg-background text-muted-foreground transition hover:border-primary/40 hover:text-foreground md:w-11 md:rounded-lg"
+                      title="Browse music"
+                      aria-label="Browse music"
+                    >
+                      <Search className="size-3.5" aria-hidden />
+                    </button>
+                    <label
+                      className="clip-gen-field inline-flex w-12 shrink-0 cursor-pointer items-center justify-center self-stretch rounded-xl border border-border bg-background text-muted-foreground transition hover:border-primary/40 hover:text-foreground md:w-11 md:rounded-lg"
+                      title="Upload audio to catalogue"
+                    >
+                      <Upload className="size-3.5" aria-hidden />
+                      <span className="sr-only">Upload audio</span>
+                      <input
+                        type="file"
+                        accept={CUSTOM_MUSIC_ACCEPT}
+                        multiple
+                        className="sr-only"
+                        onChange={(e) => {
+                          addCustomMusicFiles(e.target.files);
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
                   </div>
                 </div>
 
-                <div className="space-y-2 rounded-xl border border-black/8 bg-gradient-to-br from-white to-muted/25 p-3.5 dark:border-white/10 dark:from-white/10 dark:to-transparent">
-                  <label className="flex items-center gap-1.5 text-sm font-medium">
-                    <span className="inline-flex size-6 items-center justify-center rounded-md bg-white text-foreground shadow-sm ring-1 ring-black/5 dark:bg-white/10 dark:ring-white/10">
-                      <Music2 className="size-3.5" aria-hidden />
-                    </span>
-                    Music
-                  </label>
-                  <Dropdown
-                    value={music}
-                    onChange={setMusic}
-                    options={musicOptions}
-                    ariaLabel="Background music"
-                    placeholder="Choose a bed…"
-                  />
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    disabled={busy || designBusy}
+                    onClick={randomizeStyleAll}
+                    className={cn(
+                      "inline-flex min-h-9 items-center gap-1 rounded-full border px-3 py-1.5 text-[12px] font-medium md:min-h-0 md:rounded-md md:px-2 md:py-1 md:text-[11px]",
+                      styleMode === "random-all"
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border",
+                    )}
+                  >
+                    <Dices className="size-3" />
+                    Random
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy || designBusy}
+                    onClick={randomizeStyleEach}
+                    className={cn(
+                      "inline-flex min-h-9 items-center gap-1 rounded-full border px-3 py-1.5 text-[12px] font-medium md:min-h-0 md:rounded-md md:px-2 md:py-1 md:text-[11px]",
+                      styleMode === "random-each"
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border",
+                    )}
+                  >
+                    <Dices className="size-3" />
+                    Each different
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy || designBusy}
+                    onClick={() => void endDecideDesigns()}
+                    className={cn(
+                      "inline-flex min-h-9 items-center gap-1 rounded-full border px-3 py-1.5 text-[12px] font-medium md:min-h-0 md:rounded-md md:px-2 md:py-1 md:text-[11px]",
+                      styleMode === "end-decide"
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border",
+                    )}
+                  >
+                    {designBusy ? (
+                      <Loader2 className="size-3 animate-spin" />
+                    ) : (
+                      <Wand2 className="size-3" />
+                    )}
+                    END decide
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-1.5">
+                  {(stylesExpanded
+                    ? [
+                        ...CLIP_GEN_FEATURED_STYLE_IDS.flatMap((id) => {
+                          const s = CLIP_GEN_STYLES.find((x) => x.id === id);
+                          return s ? [s] : [];
+                        }),
+                        ...CLIP_GEN_STYLES.filter(
+                          (s) => !CLIP_GEN_FEATURED_STYLE_ID_SET.has(s.id),
+                        ),
+                      ]
+                    : CLIP_GEN_FEATURED_STYLE_IDS.flatMap((id) => {
+                        const s = CLIP_GEN_STYLES.find((x) => x.id === id);
+                        return s ? [s] : [];
+                      })
+                  ).map((s) => {
+                    const active =
+                      styleMode !== "end-decide" &&
+                      (styleMode === "random-each"
+                        ? plan.some((c) => c.styleId === s.id) || style === s.id
+                        : style === s.id);
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => {
+                          setStyle(s.id);
+                          setStyleMode("pick");
+                          setPlan((prev) =>
+                            prev.map((c) => ({
+                              ...c,
+                              styleId: s.id,
+                              captionDesign: undefined,
+                            })),
+                          );
+                        }}
+                        className={cn(
+                          "group flex flex-col overflow-hidden rounded-lg border text-left transition",
+                          active
+                            ? "border-primary ring-2 ring-primary/20"
+                            : "border-border hover:border-primary/35",
+                        )}
+                        title={s.label}
+                      >
+                        <div className="relative aspect-[9/16] overflow-hidden bg-black">
+                          <StyleCaptionPreview styleId={s.id} />
+                        </div>
+                        <p className="truncate px-1 py-1 text-[10px] font-medium leading-tight">
+                          {s.label}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+                {CLIP_GEN_STYLES.length > CLIP_GEN_FEATURED_STYLE_IDS.length ? (
+                  <button
+                    type="button"
+                    className="text-left text-[11px] font-medium text-foreground underline-offset-2 hover:text-primary hover:underline"
+                    onClick={() => setStylesExpanded((v) => !v)}
+                  >
+                    {stylesExpanded
+                      ? "Show less templates"
+                      : `View more templates (${CLIP_GEN_STYLES.length - CLIP_GEN_FEATURED_STYLE_IDS.length})`}
+                  </button>
+                ) : null}
+
+                <div className="flex justify-center pt-1 xl:hidden">
+                  <PhonePreview styleId={style} className="w-[96px] sm:w-[112px]" />
                 </div>
               </section>
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-gradient-to-r from-white via-muted/20 to-white px-5 py-4 dark:from-white/5 dark:via-transparent dark:to-white/5 md:px-6">
-              <div className="min-w-0">
-                {error ? (
-                  <p className="text-sm text-destructive">{error}</p>
-                ) : (
-                  <p className="text-xs text-muted-foreground">
-                    Claude builds the visual queue · you approve before render
-                  </p>
-                )}
+            <div className="clip-gen-divider clip-gen-safe-bottom shrink-0 border-t border-border bg-background/95 px-4 py-3 backdrop-blur-md dark:bg-background/90 md:bg-muted/30 md:px-5 md:backdrop-blur-none dark:md:bg-gradient-to-r dark:md:from-white/5 dark:md:via-transparent dark:md:to-white/5">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  {error ? (
+                    <p className="text-sm text-destructive">{error}</p>
+                  ) : (
+                    <div className="flex flex-wrap items-center justify-center gap-y-1 sm:justify-start">
+                      <ReadyStep ok={hasSource} category="Script" />
+                      <ReadyStep ok={hasPack} category="Clips" />
+                      <ReadyStep ok={Boolean(style)} category="Style" />
+                      <ReadyStep
+                        ok={
+                          music !== "" &&
+                          (music !== "catalogue" ||
+                            customMusicTracks.length > 0) &&
+                          (!(music === "astryx" || music.startsWith("astryx:")) ||
+                            astryxReady)
+                        }
+                        category="Music"
+                        last
+                      />
+                    </div>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  disabled={planBusy || !hasSource}
+                  onClick={() => void buildQueue()}
+                  className={cn(
+                    buttonVariants({ size: "lg" }),
+                    "h-12 w-full gap-2 rounded-xl text-[15px] font-semibold sm:h-10 sm:w-auto sm:rounded-lg sm:text-sm sm:font-medium",
+                  )}
+                >
+                  {planBusy ? (
+                    <Loader2 className="size-4 animate-spin" aria-hidden />
+                  ) : (
+                    <GalleryVerticalEnd className="size-4" aria-hidden />
+                  )}
+                  {planBusy ? "Building…" : `Build ${clipCount}-clip queue`}
+                </button>
               </div>
-              <button
-                type="button"
-                disabled={planBusy}
-                onClick={() => void buildQueue()}
-                className={cn(buttonVariants({ size: "lg" }), "gap-2")}
-              >
-                {planBusy ? (
-                  <Loader2 className="size-4 animate-spin" aria-hidden />
-                ) : (
-                  <GalleryVerticalEnd className="size-4" aria-hidden />
-                )}
-                {planBusy ? "Building queue…" : `Build ${clipCount}-clip queue`}
-              </button>
             </div>
           </>
         ) : (
           <>
-            <div className="space-y-4 p-5 md:p-6">
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-y-contain p-4 md:p-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-sm font-medium">Visual queue</p>
+                  <p className="text-base font-semibold md:text-sm md:font-medium">
+                    Visual queue
+                  </p>
                   <p className="text-xs text-muted-foreground">
                     {plan.length} clips planned
                     {strategyNote ? ` · ${strategyNote}` : ""}
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+                  <select
+                    value={bulkStyleId}
+                    onChange={(e) =>
+                      setBulkStyleId(
+                        (e.target.value || "") as ClipGenStyleId | "",
+                      )
+                    }
+                    aria-label="Text style for every clip"
+                    className="h-8 min-w-[8.5rem] rounded-md border border-border bg-background px-2 text-[12px] outline-none focus:border-primary/30"
+                  >
+                    {STYLE_TEMPLATES.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.label}
+                      </option>
+                    ))}
+                  </select>
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="font-normal"
+                    className="h-8 px-2.5 text-[11px] font-normal"
+                    disabled={!plan.length || !bulkStyleId}
+                    onClick={() => {
+                      if (!bulkStyleId) return;
+                      setStyle(bulkStyleId);
+                      setStyleMode("pick");
+                      setPlan((prev) =>
+                        prev.map((c) => ({
+                          ...c,
+                          styleId: bulkStyleId,
+                          captionDesign: undefined,
+                        })),
+                      );
+                    }}
+                  >
+                    Apply all
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-9 rounded-full font-normal md:h-8"
                     disabled={planBusy}
                     onClick={() => setStep("brief")}
                   >
-                    Back to brief
+                    Back
                   </Button>
                   <Button
                     type="button"
@@ -1913,7 +3770,7 @@ export function ClipGenTool() {
                     {planBusy ? (
                       <Loader2 className="size-3.5 animate-spin" />
                     ) : null}
-                    Rebuild queue
+                    Rebuild
                   </Button>
                   <Button
                     type="button"
@@ -1924,7 +3781,7 @@ export function ClipGenTool() {
                     onClick={randomizeStyleEach}
                   >
                     <Dices className="size-3.5" />
-                    Styles · each different
+                    Each
                   </Button>
                   <Button
                     type="button"
@@ -1939,12 +3796,12 @@ export function ClipGenTool() {
                     ) : (
                       <Wand2 className="size-3.5" />
                     )}
-                    Let END decide
+                    END
                   </Button>
                 </div>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {plan.map((clip, index) => (
                   <QueueCard
                     key={clip.id}
@@ -1952,7 +3809,7 @@ export function ClipGenTool() {
                     styleId={style}
                     media={
                       queueMediaList.length
-                        ? queueMediaList[index % queueMediaList.length] ?? null
+                        ? queueMediaList[index] ?? null
                         : null
                     }
                     onChange={(next) =>
@@ -1968,8 +3825,8 @@ export function ClipGenTool() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-gradient-to-r from-white via-muted/20 to-white px-5 py-4 dark:from-white/5 dark:via-transparent dark:to-white/5 md:px-6">
-              <div className="min-w-0">
+            <div className="clip-gen-safe-bottom flex shrink-0 flex-col gap-3 border-t border-border bg-background/95 px-4 py-3 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between md:bg-gradient-to-r md:from-white md:via-muted/20 md:to-white md:px-6 md:py-4 md:backdrop-blur-none dark:md:from-white/5 dark:md:via-transparent dark:md:to-white/5">
+              <div className="min-w-0 text-center sm:text-left">
                 {error ? (
                   <p className="text-sm text-destructive">{error}</p>
                 ) : !hasPack ? (
@@ -1991,7 +3848,7 @@ export function ClipGenTool() {
                 onClick={() => void renderBatch()}
                 className={cn(
                   buttonVariants({ size: "lg" }),
-                  "gap-2 bg-gradient-to-r from-zinc-900 to-zinc-800 text-white shadow-lg shadow-black/10 hover:from-zinc-800 hover:to-zinc-700 dark:from-zinc-100 dark:to-white dark:text-zinc-900",
+                  "h-12 w-full gap-2 rounded-xl text-[15px] font-semibold sm:h-10 sm:w-auto sm:rounded-lg sm:text-sm sm:font-medium bg-gradient-to-r from-zinc-900 to-zinc-800 text-white shadow-lg shadow-black/10 hover:from-zinc-800 hover:to-zinc-700 dark:from-zinc-100 dark:to-white dark:text-zinc-900",
                 )}
               >
                 {busy ? (

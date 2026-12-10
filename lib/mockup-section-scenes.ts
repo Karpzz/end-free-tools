@@ -48,7 +48,7 @@ const FOOTER_SCENE: SectionScene = {
 
 /**
  * One mockup per page checked in the brief under “Which pages do you want?”
- * (Home excluded — covered by hero pass). Order matches the brief `pages` array.
+ * (Home excluded - covered by hero pass). Order matches the brief `pages` array.
  * A **Footer** frame is always appended last.
  */
 export function getSectionScenesForBrief(brief: BriefFormState): SectionScene[] {

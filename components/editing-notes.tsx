@@ -50,7 +50,7 @@ export function NotesPanel({
         </button>
       </div>
       <p className="text-[11px] text-muted-foreground">
-        Pause, type a note — timestamp fills from the playhead. Send notes copies them for paste.
+        Pause, type a note - timestamp fills from the playhead. Send notes copies them for paste.
       </p>
       <div className="flex gap-2">
         <input

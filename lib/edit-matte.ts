@@ -45,7 +45,7 @@ export function matteFilePath(jobId: string, t: number): string {
   return path.join(matteCacheDir(jobId), `pe-${key}.png`);
 }
 
-/** White person / transparent hole — for CSS / canvas alpha mask. */
+/** White person / transparent hole - for CSS / canvas alpha mask. */
 export function matteMaskFilePath(jobId: string, t: number): string {
   const key = quantizeMatteTime(t).toFixed(2);
   // me- = alpha with hard core + soft hair feather.
@@ -123,7 +123,7 @@ function hardenAlpha(
 }
 
 function behindSamples(doc: EditDoc): Sample[] {
-  // Cut a person matte on every grid frame the behind callout is live —
+  // Cut a person matte on every grid frame the behind callout is live -
   // including empty/placeholder text so toggling Behind always arms cutouts.
   const ranges = doc.callouts.filter((c) => c.depth === "behind");
   const kept = keptRanges(doc.cuts, doc.durationSec);
@@ -307,7 +307,7 @@ export async function ensurePersonMask(args: {
   const cut = await ensurePersonCutout(args);
   if (!cut) return null;
 
-  // Cutout may have been cached before masks existed — derive mask now.
+  // Cutout may have been cached before masks existed - derive mask now.
   const again = await fs.stat(mask).catch(() => null);
   if (again && again.size > 200) return mask;
   const ok = await writeLumaMaskFromCutout(cut, mask);

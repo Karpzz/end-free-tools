@@ -1,6 +1,6 @@
 /**
  * Local caption fonts (END homepage + mr.iliquid + White Pill Inter).
- * Files live in /public/caption-fonts — preview uses CSS @font-face;
+ * Files live in /public/caption-fonts - preview uses CSS @font-face;
  * export embeds the same faces into SVG for sharp/librsvg.
  */
 
@@ -17,7 +17,7 @@ type Face = {
   style?: "normal" | "italic";
 };
 
-/** Faces used by brand / Google downloads — sharp needs file:// URLs. */
+/** Faces used by brand / Google downloads - sharp needs file:// URLs. */
 const FACES: Face[] = [
   { family: "Inter", file: "Inter-Regular.otf", weight: 400 },
   { family: "Inter", file: "Inter-Medium.otf", weight: 500 },

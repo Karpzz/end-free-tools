@@ -88,7 +88,7 @@ export async function designClipCaptions(opts: {
     skillMarkdown,
     systemExtra: [
       "You are END Software's caption art director for sticky mid B-roll posts.",
-      "Invent freeform captionDesign objects — do not only copy Soft Lower or Letterbox.",
+      "Invent freeform captionDesign objects - do not only copy Soft Lower or Letterbox.",
       "Keep text phone-readable, centered, multi-line friendly.",
       "Return only JSON matching the schema.",
     ].join(" "),

@@ -1,6 +1,6 @@
 /**
  * Client-safe sticky caption SVG for Clip Content Machine.
- * Mid-frame captions only — no talking-head hooks.
+ * Mid-frame captions only - no talking-head hooks.
  */
 
 import { letterboxClipCenterY, LETTERBOX_BAR } from "@/lib/edit-hooks";
@@ -42,7 +42,7 @@ function esc(s: string): string {
     .replace(/"/g, "&quot;");
 }
 
-/** Soft sticky lines: ~4 words each, even lengths — no 4+1 orphan stacks. */
+/** Soft sticky lines: ~4 words each, even lengths - no 4+1 orphan stacks. */
 function wrapLines(
   text: string,
   maxChars: number,
@@ -163,6 +163,7 @@ type StickyPaint = {
   boxColor: string;
   italic: boolean;
   letterbox: boolean;
+  x: number;
   y: number;
   sizeScale: number;
   charW: number;
@@ -188,17 +189,34 @@ function paintFromTemplate(style: ClipGenStyleId): StickyPaint {
     boxColor: look.boxColor || "#0B0B0B",
     italic: Boolean(look.italic),
     letterbox: style === "letterbox-serif",
+    x:
+      typeof look.x === "number" && Number.isFinite(look.x)
+        ? clampStickyX(look.x)
+        : 0.5,
     y:
       typeof look.y === "number" && Number.isFinite(look.y)
-        ? Math.max(0.35, Math.min(0.65, look.y))
+        ? clampStickyY(look.y)
         : 0.5,
-    sizeScale:
+    sizeScale: clampStickyScale(
       typeof look.scale === "number" && Number.isFinite(look.scale)
         ? look.scale
         : 1,
+    ),
     charW: font.charW || 0.56,
     templateId: style,
   };
+}
+
+function clampStickyX(x: number): number {
+  return Math.max(0.08, Math.min(0.92, x));
+}
+
+function clampStickyY(y: number): number {
+  return Math.max(0.12, Math.min(0.9, y));
+}
+
+function clampStickyScale(scale: number): number {
+  return Math.max(0.45, Math.min(2.4, scale));
 }
 
 function paintFromDesign(design: ClipGenCaptionDesign): StickyPaint {
@@ -213,11 +231,74 @@ function paintFromDesign(design: ClipGenCaptionDesign): StickyPaint {
     boxColor: design.boxColor || "#0B0B0B",
     italic: Boolean(design.italic),
     letterbox: Boolean(design.letterbox),
-    y: typeof design.y === "number" ? design.y : 0.5,
-    sizeScale: typeof design.sizeScale === "number" ? design.sizeScale : 1,
+    x:
+      typeof design.x === "number" && Number.isFinite(design.x)
+        ? clampStickyX(design.x)
+        : 0.5,
+    y:
+      typeof design.y === "number" && Number.isFinite(design.y)
+        ? clampStickyY(design.y)
+        : 0.5,
+    sizeScale: clampStickyScale(
+      typeof design.sizeScale === "number" ? design.sizeScale : 1,
+    ),
     charW: 0.56,
   };
 }
+
+/** Seed a captionDesign from a template so drag/resize persists into render. */
+export function captionDesignFromStyle(
+  style: ClipGenStyleId,
+  overrides?: Partial<ClipGenCaptionDesign>,
+): ClipGenCaptionDesign {
+  const paint = paintFromTemplate(style);
+  const merged: ClipGenCaptionDesign = {
+    fontFamily: paint.family,
+    weight: paint.weight,
+    fill: paint.fill,
+    casing: paint.casing,
+    effect: paint.effect,
+    shadowColor: paint.shadow,
+    strokeColor: paint.stroke,
+    boxColor: paint.boxColor,
+    italic: paint.italic,
+    letterbox: paint.letterbox,
+    x: clampStickyX(paint.x),
+    y: clampStickyY(paint.y),
+    sizeScale: paint.sizeScale,
+    ...overrides,
+  };
+  if (typeof merged.x === "number") merged.x = clampStickyX(merged.x);
+  if (typeof merged.y === "number") merged.y = clampStickyY(merged.y);
+  if (typeof merged.sizeScale === "number") {
+    merged.sizeScale = clampStickyScale(merged.sizeScale);
+  }
+  return merged;
+}
+
+export function stickyTransformForPreview(
+  style: ClipGenStyleId,
+  design?: ClipGenCaptionDesign | null,
+): { x: number; y: number; scale: number; letterbox: boolean } {
+  const letterbox =
+    Boolean(design?.letterbox) || style === "letterbox-serif";
+  const paint = design ? paintFromDesign(design) : paintFromTemplate(style);
+  return {
+    x: letterbox ? 0.5 : paint.x,
+    y: letterbox ? letterboxClipCenterY() : paint.y,
+    scale: paint.sizeScale,
+    letterbox,
+  };
+}
+
+export function stickyYForPreview(
+  style: ClipGenStyleId,
+  design?: ClipGenCaptionDesign | null,
+): number {
+  return stickyTransformForPreview(style, design).y;
+}
+
+export { clampStickyX, clampStickyY, clampStickyScale };
 
 /**
  * Sticky mid-frame SVG for B-roll posts: smaller type, more lines, dead-center.
@@ -233,14 +314,20 @@ export function buildStickyScriptSvg(
     CAPTION_SIZES.find((s) => s.id === ("sm" as CaptionSizeId)) ??
     CAPTION_SIZES[0]!;
 
-  // Sticky posts sit quieter than talking-head hooks — bias down so 4–5 words fit.
+  // Sticky posts sit quieter than talking-head hooks - bias down so 4-5 words fit.
   const fontSize = Math.round(
-    Math.max(30, Math.min(52, sizePreset.captions * paint.sizeScale * 0.58)),
+    Math.max(22, Math.min(96, sizePreset.captions * paint.sizeScale * 0.58)),
   );
-  // Wide enough for ~4–5 words per line on 1080.
-  const maxChars = Math.max(18, Math.floor((W * 0.9) / (fontSize * paint.charW)));
+  const cx = paint.letterbox
+    ? Math.round(W / 2)
+    : Math.round(W * paint.x);
+  // Wide enough for ~4-5 words per line on 1080, scaled with size.
+  const maxChars = Math.max(
+    12,
+    Math.floor((W * 0.88) / (fontSize * paint.charW)),
+  );
   const maxLines = 8;
-  // Layout owns breaks — flatten model newlines so we don't keep 4+1 orphans.
+  // Layout owns breaks - flatten model newlines so we don't keep 4+1 orphans.
   const raw = applyCasing(
     (body.replace(/\r\n/g, "\n").trim() || "…").replace(/\n+/g, " "),
     paint.casing,
@@ -270,12 +357,12 @@ export function buildStickyScriptSvg(
     const padX = Math.round(fontSize * 0.55);
     const padY = Math.round(fontSize * 0.35);
     const rx = Math.round(fontSize * 0.35);
-    backdrop = `<rect x="${W / 2 - approxW / 2 - padX}" y="${blockTop - padY}" width="${approxW + padX * 2}" height="${blockH + padY * 2}" rx="${rx}" fill="${esc(paint.boxColor)}" fill-opacity="${paint.templateId === "pink-pill" ? 0.92 : 0.78}"/>`;
+    backdrop = `<rect x="${cx - approxW / 2 - padX}" y="${blockTop - padY}" width="${approxW + padX * 2}" height="${blockH + padY * 2}" rx="${rx}" fill="${esc(paint.boxColor)}" fill-opacity="${paint.templateId === "pink-pill" ? 0.92 : 0.78}"/>`;
   } else if (paint.effect === "glass" || paint.templateId === "glass-block") {
     const padX = Math.round(fontSize * 0.6);
     const padY = Math.round(fontSize * 0.4);
     const rx = Math.round(fontSize * 0.28);
-    backdrop = `<rect x="${W / 2 - approxW / 2 - padX}" y="${blockTop - padY}" width="${approxW + padX * 2}" height="${blockH + padY * 2}" rx="${rx}" fill="#FFFFFF" fill-opacity="0.14"/>`;
+    backdrop = `<rect x="${cx - approxW / 2 - padX}" y="${blockTop - padY}" width="${approxW + padX * 2}" height="${blockH + padY * 2}" rx="${rx}" fill="#FFFFFF" fill-opacity="0.14"/>`;
   }
 
   const textNodes = lines
@@ -284,20 +371,20 @@ export function buildStickyScriptSvg(
       const attrs = `font-family="${esc(paint.family)}" font-style="${paint.italic ? "italic" : "normal"}" font-weight="${paint.weight}" font-size="${fontSize}" text-anchor="middle" dominant-baseline="central"`;
       let under = "";
       if (paint.effect === "glow") {
-        under = `<text x="${W / 2}" y="${y}" ${attrs} fill="${esc(paint.shadow)}" fill-opacity="0.55" filter="url(#glow)">${esc(line)}</text>`;
+        under = `<text x="${cx}" y="${y}" ${attrs} fill="${esc(paint.shadow)}" fill-opacity="0.55" filter="url(#glow)">${esc(line)}</text>`;
       } else if (
         paint.effect === "shadow" ||
         paint.effect === "box" ||
         paint.effect === "glass"
       ) {
-        under = `<text x="${W / 2 + 2}" y="${y + 3}" ${attrs} fill="${esc(paint.shadow)}" fill-opacity="0.65">${esc(line)}</text>`;
+        under = `<text x="${cx + 2}" y="${y + 3}" ${attrs} fill="${esc(paint.shadow)}" fill-opacity="0.65">${esc(line)}</text>`;
       } else if (paint.effect === "stroke") {
-        under = `<text x="${W / 2}" y="${y}" ${attrs} fill="none" stroke="${esc(paint.stroke)}" stroke-width="${Math.max(4, Math.round(fontSize * 0.1))}" stroke-linejoin="round">${esc(line)}</text>`;
+        under = `<text x="${cx}" y="${y}" ${attrs} fill="none" stroke="${esc(paint.stroke)}" stroke-width="${Math.max(4, Math.round(fontSize * 0.1))}" stroke-linejoin="round">${esc(line)}</text>`;
       }
       const main =
         paint.effect === "stroke"
-          ? `<text x="${W / 2}" y="${y}" ${attrs} fill="${esc(paint.fill)}" stroke="${esc(paint.stroke)}" stroke-width="${Math.max(4, Math.round(fontSize * 0.1))}" stroke-linejoin="round" paint-order="stroke fill">${esc(line)}</text>`
-          : `<text x="${W / 2}" y="${y}" ${attrs} fill="${esc(paint.fill)}">${esc(line)}</text>`;
+          ? `<text x="${cx}" y="${y}" ${attrs} fill="${esc(paint.fill)}" stroke="${esc(paint.stroke)}" stroke-width="${Math.max(4, Math.round(fontSize * 0.1))}" stroke-linejoin="round" paint-order="stroke fill">${esc(line)}</text>`
+          : `<text x="${cx}" y="${y}" ${attrs} fill="${esc(paint.fill)}">${esc(line)}</text>`;
       return `${under}${main}`;
     })
     .join("");

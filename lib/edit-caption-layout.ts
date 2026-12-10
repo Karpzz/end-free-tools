@@ -35,7 +35,7 @@ function overlapsBand(
 }
 
 /**
- * Heuristic when vision is unavailable — talking-head → lower third,
+ * Heuristic when vision is unavailable - talking-head → lower third,
  * script/canvas → mid, wide/full-body → chest.
  */
 export function inferCaptionLayout(formatGuess?: string | null): CaptionLayoutHint {
@@ -60,7 +60,7 @@ export function inferCaptionLayout(formatGuess?: string | null): CaptionLayoutHi
       captionSlot: "chest",
     };
   }
-  // Default: phone talking-head — face upper-mid, captions lower third.
+  // Default: phone talking-head - face upper-mid, captions lower third.
   return {
     faceY: 0.36,
     faceTop: 0.16,
@@ -121,7 +121,7 @@ export function resolveCaptionY(
     .filter((y) => !overlapsBand(y, CAPTION_HALF, top, bot));
 
   if (!candidates.length) {
-    // Face dominates — park captions at the lower safe edge.
+    // Face dominates - park captions at the lower safe edge.
     return clamp01(Math.max(bot + CAPTION_HALF + 0.02, 0.72), 0.2, 0.84);
   }
 
@@ -130,7 +130,7 @@ export function resolveCaptionY(
 }
 
 /**
- * Opening hooks always sit in the top band. Face layout only moves captions —
+ * Opening hooks always sit in the top band. Face layout only moves captions -
  * never slides the hook into mid-frame.
  */
 export function resolveHookY(preferredY: number, _layout?: CaptionLayoutHint | null): number {

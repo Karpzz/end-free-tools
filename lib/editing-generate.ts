@@ -164,7 +164,7 @@ export async function generateEditingJobFromScript(args: {
 }): Promise<VideoAnalysis> {
   const script = args.script.replace(/\s+/g, " ").trim();
   if (script.length < 12) {
-    throw new Error("Script is too short — add at least a couple of sentences.");
+    throw new Error("Script is too short - add at least a couple of sentences.");
   }
   if (script.length > MAX_SCRIPT_CHARS) {
     throw new Error(`Keep the script under ${MAX_SCRIPT_CHARS} characters.`);
@@ -206,7 +206,7 @@ export async function generateEditingJobFromScript(args: {
     transcript: text || script,
     words,
     visualBrief:
-      "Synthetic vertical canvas with AI voiceover from a written script. No talking-head subject — prefer front callouts, popups, charts, and captions over behind-head mattes.",
+      "Synthetic vertical canvas with AI voiceover from a written script. No talking-head subject - prefer front callouts, popups, charts, and captions over behind-head mattes.",
     hookGuess: tokenizeScript(script).slice(0, 6).join(" ") || null,
     formatGuess: "script-to-video",
     whyItWorks:

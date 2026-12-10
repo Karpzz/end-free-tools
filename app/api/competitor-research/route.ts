@@ -89,7 +89,7 @@ const RESULT_SCHEMA = {
           },
           imageUrl: {
             type: ["string", "null"],
-            description: "Always null — avatars are enriched server-side",
+            description: "Always null - avatars are enriched server-side",
           },
         },
       },
@@ -233,7 +233,7 @@ export async function POST(req: Request) {
         percent: 10,
         label: nicheContext
           ? "Loaded niche pack"
-          : "No niche pack match — using brief only",
+          : "No niche pack match - using brief only",
         stepIndex: 0,
         completedCount: 1,
       });
@@ -263,7 +263,7 @@ export async function POST(req: Request) {
       if (!publicSnapshots.length) {
         progress({
           percent: 40,
-          label: "No public URLs to scrape — continuing with brief",
+          label: "No public URLs to scrape - continuing with brief",
           stepIndex: 1,
           completedCount: 2,
         });
@@ -335,7 +335,7 @@ export async function POST(req: Request) {
         "Produce a practical competitor research + content strategy brief for a content marketing operator.",
         "This must feel like an operating document they can print as a PDF and execute for 30 days.",
         publicEvidence
-          ? "Public evidence was fetched for the URLs above. Mirror the creator's real voice, offer, and themes. Competitors may still use category priors when not linked — label those as category priors, not scraped pages."
+          ? "Public evidence was fetched for the URLs above. Mirror the creator's real voice, offer, and themes. Competitors may still use category priors when not linked - label those as category priors, not scraped pages."
           : "No public URLs were fetchable. Mark this as a prior-based brief (v0) and do not invent profile contents.",
         "Return exactly 10 competitors (no more, no fewer).",
         "Prefer real accounts from knownCompetitors / public evidence when present. Fill remaining slots with credible niche rivals for this location.",
@@ -343,21 +343,21 @@ export async function POST(req: Request) {
         "Set profileUrl to Instagram / site URL when known; otherwise null. Always set imageUrl to null (server fills avatars from the handle).",
         "Mix local and category/international rivals when useful; label geoScope accurately.",
         "Focus on short-form content: hooks, formats, pillars, weekly cadence, filming notes, and convert-ready CTAs.",
-        "Do not invent fake URLs — use null for website when unknown.",
-        "When own Instagram media + analysis is present, patternInsights and filmingNotes must reference real outperformers (best / weak / recent) by theme — do not invent view counts.",
-        "Tailor everything to the intake above — no generic 'post consistently' advice.",
+        "Do not invent fake URLs - use null for website when unknown.",
+        "When own Instagram media + analysis is present, patternInsights and filmingNotes must reference real outperformers (best / weak / recent) by theme - do not invent view counts.",
+        "Tailor everything to the intake above - no generic 'post consistently' advice.",
         (() => {
           const tg = body.socialLinks?.telegram?.trim();
           return tg
-            ? `Primary owned channel is Telegram (${tg}). In patternInsights.howToUse, recommendedAngles hooks/CTAs, and filmingNotes: (1) make the hook the caption's first line, (2) title Shorts with that hook, (3) point every bio and caption CTA to Telegram — never to Instagram/TikTok/YouTube as the destination.`
+            ? `Primary owned channel is Telegram (${tg}). In patternInsights.howToUse, recommendedAngles hooks/CTAs, and filmingNotes: (1) make the hook the caption's first line, (2) title Shorts with that hook, (3) point every bio and caption CTA to Telegram - never to Instagram/TikTok/YouTube as the destination.`
             : "In patternInsights.howToUse: make the hook the caption's first line, and title Shorts with that hook. CTA to the operator's primary owned channel when known.";
         })(),
         "",
         "summary (executive brief) voice rules:",
-        "- Write like a content director Slack note to the operator — blunt, specific, useful.",
+        "- Write like a content director Slack note to the operator - blunt, specific, useful.",
         "- Exactly 2 short paragraphs separated by a blank line (\\n\\n).",
         "- Para 1: the diagnosis (what is winning in this niche / what this account is missing), naming real platforms, formats, or rivals when known.",
-        "- Para 2: the move for the next 30 days (cadence, pillars, or gap to own) — one clear bet, not a laundry list.",
+        "- Para 2: the move for the next 30 days (cadence, pillars, or gap to own) - one clear bet, not a laundry list.",
         "- Ban: 'In today's…', 'landscape', 'leverage', 'robust', 'comprehensive', 'delve', 'it's important to', 'plays a crucial role', 'unlock', 'elevate', 'empower', 'cutting-edge', restating the business name + niche as an intro, and any sentence that could fit any brand.",
         "- Prefer short sentences and concrete nouns over adjectives.",
       ]

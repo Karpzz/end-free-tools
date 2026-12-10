@@ -113,7 +113,7 @@ export function formatIgAnalysesForPrompt(
   if (!analyses.length) return null;
   const blocks = analyses.map((a, idx) => {
     if (a.error) {
-      return `${idx + 1}. ${a.url} — analysis failed: ${a.error}`;
+      return `${idx + 1}. ${a.url} - analysis failed: ${a.error}`;
     }
     return [
       `${idx + 1}. ${a.url}`,

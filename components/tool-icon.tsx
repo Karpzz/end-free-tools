@@ -6,6 +6,8 @@ import {
   GalleryVerticalEnd,
   LayoutTemplate,
   type LucideIcon,
+  Megaphone,
+  ScrollText,
   Sparkles,
   TextQuote,
 } from "lucide-react";
@@ -15,9 +17,10 @@ import { cn } from "@/lib/utils";
 const TOOL_ICONS: Record<string, LucideIcon> = {
   "competitor-research": Binoculars,
   "lander-mockups": LayoutTemplate,
-  "viral-scripts": Sparkles,
+  "viral-scripts": ScrollText,
   editing: Clapperboard,
   "clip-generator": GalleryVerticalEnd,
+  "ads-research": Megaphone,
   "niche-scripts": TextQuote,
 };
 
